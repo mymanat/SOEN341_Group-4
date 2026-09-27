@@ -8,6 +8,7 @@ const REGISTER_URL = "/api/auth/register";
 const initialForm = {
   firstName: "",
   lastName: "",
+  userName: "",
   email: "",
   password: "",
   confirmPassword: "",
@@ -38,6 +39,10 @@ function Register() {
 
     if (!form.lastName.trim()) {
       errors.lastName = "Last name is required.";
+    }
+
+    if (!form.userName.trim()){
+      errors.userName = "Username is required.";
     }
 
     if (!form.email.trim()) {
@@ -82,6 +87,7 @@ function Register() {
       await axios.post(REGISTER_URL, {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
+        userName: form.userName.trim(),
         email: form.email.trim(),
         password: form.password,
         role: form.role,
@@ -149,6 +155,22 @@ function Register() {
                 <span className="field-error">{fieldErrors.lastName}</span>
               )}
             </div>
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="userName">Username</label>
+            <input
+              id="userName"
+              name="userName"
+              type="text"
+              autoComplete="username"
+              value={form.userName}
+              onChange={handleChange}
+              className={fieldErrors.userName ? "error" : ""}
+            />
+            {fieldErrors.userName && (
+              <span className="field-error">{fieldErrors.userName}</span>
+            )}
           </div>
 
           <div className="form-field">
