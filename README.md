@@ -74,7 +74,7 @@ cd client\
 npm install\
 npm run dev
 
-The backend runs on http://localhost:<server-port> and the frontend on http://localhost:<client-port>. The SQLite database is a local file (server/database/careerconnect.db) created automatically by the first migration — no separate database server to install.
+The backend runs on http://localhost:server-port and the frontend on http://localhost:client-port. The SQLite database is a local file (server/database/careerconnect.db) created automatically by the first migration — no separate database server to install.
 
 ## Environment Variables
 DATABASE_URL="file:./.dbcareerconnect"\
@@ -85,3 +85,6 @@ We use Gitflow: feature/* branches merge into dev via pull request (1 approval r
 
 ## AI logs
 All AI-generated work is logged under AI_Log/<team-member-name>/, following the course's required log format (task, purpose, prompt/response, validation, decision, reflection). See that directory for full entries, including the AI-generated user stories and the links to them.
+
+## GitHub Repository Link
+https://github.com/mymanat/SOEN341_Group-4
