@@ -31,11 +31,7 @@ a {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
-}
-
-body {
-  display: flex;
-  place-items: center;
 }

@@ -1,0 +1,149 @@
+.register-page {
+  max-width: 560px;
+  margin: 20px auto;
+}
+
+.register-header {
+  margin-bottom: 32px;
+}
+
+.page-label {
+  margin: 0 0 8px;
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.register-header h1 {
+  margin: 0;
+  font-size: 36px;
+  color: #111827;
+}
+
+.register-header > p:last-child {
+  margin-top: 12px;
+  color: #6b7280;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.register-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #111827;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.form-field input.error,
+.form-field select.error {
+  border-color: #dc2626;
+}
+
+.field-error {
+  font-size: 13px;
+  color: #dc2626;
+}
+
+.form-message {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-message.error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.form-message.success {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.register-submit {
+  margin-top: 6px;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-submit:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.register-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.login-redirect {
+  margin: 18px 0 0;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.login-redirect a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.login-redirect a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
