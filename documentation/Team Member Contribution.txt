@@ -4,6 +4,7 @@ Sprint 1:
   Ethan:
   - Created Meeting Minutes Template 
   - Organized and Formatted Sprint Backlog
+  - Participated in the brainstorming of user stories
 
   Mymanat:
 
