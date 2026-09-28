@@ -2,8 +2,8 @@ Team Member Contributions:
 
 Sprint 1:
   Ethan:
-  - Created Meeting Minutes Template 
-  - Organized and Formatted Sprint Backlog
+  - Created meeting minutes template 
+  - Organized and formatted sprint backlog
   - Participated in the brainstorming of user stories
 
   Mymanat:
