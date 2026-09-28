@@ -18,3 +18,5 @@ Sprint 1:
   Hichem:
 
   David:
+  - Brainstormed user stories as well as asked AI to generate the 10 user stories
+  - Added tasks and subtasks for user stories 8-11
