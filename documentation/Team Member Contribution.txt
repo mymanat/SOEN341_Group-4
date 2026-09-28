@@ -12,6 +12,8 @@ Sprint 1:
   Luciano:
 
   Louis:
+  - Participated in the brainstorming of user stories
+  - Implemented the frontend page of the user registration page
 
   Hichem:
 
