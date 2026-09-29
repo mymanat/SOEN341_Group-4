@@ -22,6 +22,7 @@ Sprint 1:
   Louis:
   - Participated in the brainstorming of user stories
   - Implemented the frontend page of the user registration page
+  - Implemented the frontend page of the user profile page
 
   Hichem:
   - User stories brainstorming
