@@ -87,13 +87,13 @@ function Register() {
       await axios.post(REGISTER_URL, {
         firstName: form.firstName.trim(),
         lastName: form.lastName.trim(),
-        userName: form.userName.trim(),
-        email: form.email.trim(),
+        userName: form.userName.trim().toLowerCase(),
+        email: form.email.trim().toLowerCase(),
         password: form.password,
         role: form.role,
       });
 
-      setSuccessMessage("Account created. You can sign in once login is available.");
+      setSuccessMessage("Account created. Head to the sign in page to log in.");
       setForm(initialForm);
     } catch (error) {
       if (error.response?.data?.message) {
