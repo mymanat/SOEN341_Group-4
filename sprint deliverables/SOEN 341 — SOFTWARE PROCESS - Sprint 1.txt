@@ -123,29 +123,34 @@ https://github.com/mymanat/SOEN341_Group-4
 
 APPENDIX A — SPRINT 1 WORK PLAN
 
-
-| Issue Title                                                                 | Issue Type | Responsible Member | Priority | Current Status |
-|------------------------------------------------------------------------------|------------|--------------------|----------|----------------|
-| [TASK-5.7] Return appropriate success and error responses                    | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5.6] Update user session upon successful login                         | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5.5] Check password against stored hash                                | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5.4] Check if user exists                                               | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5.3] Validate required login fields                                     | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5.2] Create login controller                                            | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5.1] Create login route                                                 | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-6] User Login Form (Frontend / React Layer)                             | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-5] User Login API (Backend / Express Layer)                             | Task       | Hichem Sahib       | High     | Done           |
-| [TASK-2.6] Return appropriate profile success and error responses             | Task       | Louis Racine       | High     | Done           |
-| [TASK-2.5] Prevent users from editing other users' profiles                   | Task       | Louis Racine       | High     | Done           |
-| [TASK-2.4] Update the user's profile in the database                          | Task       | Louis Racine       | High     | Done           |
-| [TASK-2.2] Create profile controller                                          | Task       | Louis Racine       | High     | Done           |
-| [TASK-2.1] Create profile routes                                              | Task       | Louis Racine       | High     | Done           |
-| [TASK-3.2] Add registration form fields                                       | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-3.1] Create registration page/component                                 | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.7] Return appropriate success and error responses                     | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.6] Insert the new user into the database                              | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.5] Hash the user's password using bcrypt                              | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.4] Check whether email already exists                                 | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.3] Validate required registration fields                              | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.2] Create registration controller                                     | Task       | Mymanat Mohammed   | High     | Done           |
-| [TASK-2.1] Create registration route                                          | Task       | Mymanat Mohammed   | High     | Done           |
+| Issue Title                                                                                  | Issue Type | Responsible Member | Priority | Current Status |
+|----------------------------------------------------------------------------------------------|------------|--------------------|----------|----------------|
+| [TASK-5.7] Return appropriate success and error responses                                    | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-5.6] Update user session upon successful login                                         | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-5.5] Check password against stored hash                                                | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-5.4] Check if user exists                                                              | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-5.3] Validate required login fields                                                    | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-5.2] Create login controller                                                           | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-5.1] Create login route                                                                | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-6] User Login Form (Frontend / React Layer)                                            | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-5] User Login API (Backend / Express Layer)                                            | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-3.5] Connect the profile form to the backend API                                       | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.6] Return appropriate profile success and error responses                            | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.5] Prevent users from editing other users' profiles                                  | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.4] Update the user's profile in the database                                         | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.3] Validate profile update fields & retrieve user's profile information              | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.2] Create profile controller                                                         | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.1] Create profile routes                                                             | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2] Profile Management API (Backend / Express Layer)                                    | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-1] Profile Schema & Migration (Database Layer)                                         | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-3.2] Add registration form fields                                                      | Task       | Louis Racine       | High     | Done           |
+| [TASK-3.1] Create registration page/component                                                | Task       | Louis Racine       | High     | Done           |
+| [TASK-2.7] Return appropriate success and error responses                                    | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.6] Insert the new user into the database                                             | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.5] Hash the user's password using bcrypt                                             | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.4] Check whether email already exists                                                | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.3] Validate required registration fields                                             | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.2] Create registration controller                                                    | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2.1] Create registration route                                                         | Task       | Hichem Sehabi      | High     | Done           |
+| [TASK-2] Authentication & Registration API (Backend / Express Layer)                         | Task       | Hichem Sehabi      | High     | Done           |
+| Profile management                                                                           | Task       | Hichem Sehabi      | High     | Done           |
