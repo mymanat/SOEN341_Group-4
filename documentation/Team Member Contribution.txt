@@ -7,6 +7,13 @@ Sprint 1:
   - Participated in the brainstorming of user stories
 
   Mymanat:
+   - Participated in the brainstorming of user stories
+  - Set up and organized the GitHub repository structure (Create repository, add team members, create project board, organize folders for documentation, AI logs and sprint deliverables)
+  - Created the README file(Project description, identified problem, proposed solution, team members, technologies, setup instructions)
+  - Completed the Team Process Definition (Define workflow, branching strategy, pull request process, code review process, Definition of Ready, and Definition of Done)
+  - Created the initial frontend application structure and base UI, including routing, navigation, common layout, and placeholder pages
+  - Worked on the Login frontend
+
 
   Himesh:
 

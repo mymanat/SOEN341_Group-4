@@ -38,47 +38,49 @@ Version control: Git + GitHub, Gitflow branching (main, dev, feature/*)
 - Teams are encouraged to design creative and meaningful AI-based functionality that enhances the application.
 
 ## Implemented in Sprint 1
-- User Registration / Login
-- Resume Upload
-
-## Repository structure
-SOEN341_GROUP-4/\
-  client/             #React app (Vite)\
-  server/             #Node/Express API\
-    config/\
-    controllers/\
-    database/         #schema.sql + initDB.js (SQLite setup); careerconnect.db is generated locally, not committed\
-    middleware/\
-    routes/\
-    server.js\
-  documentation/       #Sprint plans, meeting minutes\
-  sprint deliverables/ #Per-sprint submission documents\
-  AI_Log/              #One subdirectory per team member, AI usage logs per sprint
+- User Registration & Login
 
 ## Setup Instructions
-Prerequisites: Node (LTS), Git, npm
+Before running the project, install:
+- Git
+- Node.js LTS
+- npm
+- VS Code or another code editor
 
-### Clone the repository
-git clone <your-repo-url>\
-cd SOEN341_GROUP-4
+### 1. Clone the repository
+git clone https://github.com/mymanat/SOEN341_Group-4.git\
+cd SOEN341_Group-4
 
-### Install and set up the backend
+### 2. Switch to the Development branch
+git checkout \
+git pull origin dev
+
+### 3. Install and set up the backend
 cd server\
 npm install\
-cp .env.example .env\
-node database/initDB.js   #creates careerconnect.db and applies schema.sql (safe to re-run — checks if tables already exist)\
-npm run dev               
 
-### In a separate terminal, install and run the frontend
+### 4. Configure environment variables
+cp .env.example .env\
+
+### 5. Initialize the SQLite Database
+npm run db:init\
+This creates the local SQLite database and applies the database schema.\
+The generated database file is stored locally and should not be committed to GitHub.
+
+### 6. In a separate terminal, install and setup the frontend
 cd client\
 npm install\
+
+### 7. Running the full application
+#### Terminal 1 - Backend
+cd server\
 npm run dev
 
-The backend runs on http://localhost:server-port and the frontend on http://localhost:client-port. The SQLite database is a local file (server/database/careerconnect.db) created automatically by the first migration — no separate database server to install.
+#### Terminal 2 - Frontend
+cd client\
+npm run dev
 
-## Environment Variables
-DATABASE_URL="file:./.dbcareerconnect"\
-PORT=5000
+The backend runs on http://localhost:5000 and the frontend on http://localhost:5173. The SQLite database is a local file (server/database/careerconnect.db) created automatically by the first migration — no separate database server to install.
 
 ## Branching & Workflow
 We use Gitflow: feature/* branches merge into dev via pull request (1 approval required) and dev merges into main right before a sprint deadline (2 approvals) once the sprint's features are working. See documentation/ for the full definition of ready, the definition of done and PR review process.
