@@ -17,6 +17,10 @@ Sprint 1:
   - Implemented the frontend page of the user registration page
 
   Hichem:
+  - User stories brainstorming
+  - Implemented registration backend
+  - Implemented login backend
+  - Implemented profile page backend
 
   David:
   - Brainstormed user stories as well as asked AI to generate the 10 user stories
