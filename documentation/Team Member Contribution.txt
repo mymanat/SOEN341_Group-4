@@ -28,7 +28,8 @@ Sprint 1:
   - User stories brainstorming
   - Implemented registration backend
   - Implemented login backend
-  - Implemented profile page backend
+  - Implemented profile info retrieval/editing backend
+  - Frontend-backend integration for login and profile pages
 
   David:
   - Brainstormed user stories as well as asked AI to generate the 10 user stories
