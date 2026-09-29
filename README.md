@@ -57,10 +57,10 @@ git pull origin dev
 
 ### 3. Install and set up the backend
 cd server\
-npm install\
+npm install
 
 ### 4. Configure environment variables
-cp .env.example .env\
+cp .env.example .env
 
 ### 5. Initialize the SQLite Database
 npm run db:init\
@@ -69,7 +69,7 @@ The generated database file is stored locally and should not be committed to Git
 
 ### 6. In a separate terminal, install and setup the frontend
 cd client\
-npm install\
+npm install
 
 ### 7. Running the full application
 #### Terminal 1 - Backend
