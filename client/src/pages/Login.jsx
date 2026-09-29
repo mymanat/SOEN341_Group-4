@@ -1,14 +1,29 @@
 import { useState } from "react";
+import axios from "axios";
 import "./Login.css";
+
+const LOGIN_URL = "/api/auth/login";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Backend connection will be added later.
+    try {
+      // Send login request to the server
+      await axios.post(LOGIN_URL, {
+        email: email.trim().toLowerCase(),
+        password: password,
+      });
+
+      console.log("Login successful");
+
+    } catch (error) {
+       console.error("Login error:", error.response?.data);
+    }
+
     console.log({
       email,
       password,

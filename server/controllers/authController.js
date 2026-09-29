@@ -2,115 +2,268 @@ const db = require("../config/db.js");
 const bcrypt = require("bcryptjs");
 
 const register = async (req, res) => {
-  let { firstName, lastName, userName, email, password, role } = req.body;
+  try {
+    let { firstName, lastName, userName, email, password, role } = req.body;
 
-  // Check that fields are valid format
+    // Check that fields are valid format
+    if (
+      typeof firstName !== "string" ||
+      typeof lastName !== "string" ||
+      typeof userName !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      typeof role !== "string"
+    ) {
+      return res.status(400).json({
+        message: "Invalid input types",
+      });
+    }
+
+    // check if any fields are empty
+    if (!firstName || !lastName || !userName || !email || !password || !role) {
+      return res.status(400).json({
+        message: "All fields are required",
+      });
+    }
+
+    // Username validation
+    if (userName.length < 3 || userName.length > 30) {
+      return res.status(400).json({
+        message: "Username must be between 3 and 30 characters",
+      });
+    }
+
+    if (!/^[a-z0-9_]+$/.test(userName)) {
+      return res.status(400).json({
+        message: "Username contains invalid characters",
+      });
+    }
+
+    // Email validation
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        message: "Invalid email address",
+      });
+    }
+
+    // Password validation
+    if (password.length < 8) {
+      return res.status(400).json({
+        message: "Password must be at least 8 characters",
+      });
+    }
+
+    // Role validation
+    const validRoles = ["JOB_SEEKER", "RECRUITER"];
+    if (!validRoles.includes(role)) {
+      return res.status(400).json({
+        message: "Invalid role",
+      });
+    }
+
+    // check if email already exists
+    const existingEmail = db
+      .prepare("SELECT * FROM users WHERE email = ?")
+      .get(email);
+
+    if (existingEmail) {
+      return res.status(400).json({
+        message: "Email already exists",
+      });
+    }
+
+    // check if user already exists
+    const existingUser = db
+      .prepare("SELECT * FROM profiles WHERE username = ?")
+      .get(userName);
+
+    if (existingUser) {
+      return res.status(400).json({
+        message: "Username already exists",
+      });
+    }
+
+    // hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // insert the new user into the database
+    db.transaction(() => {
+      const result = db
+        .prepare("INSERT INTO users (email, password, role) VALUES (?, ?, ?)")
+        .run(email, hashedPassword, role);
+
+      console.log("result: ", result);
+
+      const userId = result.lastInsertRowid;
+
+      db.prepare(
+        "INSERT INTO profiles (user_id, username, first_name, last_name) VALUES (?, ?, ?, ?)",
+      ).run(userId, userName, firstName, lastName);
+
+      return userId;
+    })();
+
+    res.status(201).json({ message: "User registered successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+const login = async (req, res) => {
+  try {
+    let { email, password } = req.body;
+
+    // Check that fields are valid format
+    if (typeof email !== "string" || typeof password !== "string") {
+      return res.status(400).json({
+        message: "Invalid input types",
+      });
+    }
+
+    // Normalize
+    email = email.trim().toLowerCase();
+
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password are required",
+      });
+    }
+
+    // check if user exists
+    const user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+
+    if (!user) {
+      return res.status(400).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    // check if password is correct
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(400).json({
+        message: "Invalid email or password",
+      });
+    }
+
+    // Successful login
+    req.session.regenerate((err) => {
+      if (err) {
+        console.error(err);
+        return res.status(500).json({ message: "Session regeneration error" });
+      }
+
+      req.session.userId = user.id;
+      req.session.role = user.role;
+
+      req.session.save((err) => {
+        if (err) {
+          console.error(err);
+          return res.status(500).json({ message: "Session save error" });
+        }
+
+        return res.status(200).json({
+          message: "Login successful",
+          user: {
+            id: user.id,
+            role: user.role,
+          },
+        });
+      });
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Login error", error });
+  }
+};
+
+const updateProfile = (req, res) => {
+  let { firstname, lastname, location, bio, skills, experience, education } =
+    req.body;
+
+  const userId = req.session.userId;
+
+  // validate input types
   if (
-    typeof firstName !== "string" ||
-    typeof lastName !== "string" ||
-    typeof userName !== "string" ||
-    typeof email !== "string" ||
-    typeof password !== "string" ||
-    typeof role !== "string"
+    typeof firstname !== "string" ||
+    typeof lastname !== "string" ||
+    typeof location !== "string" ||
+    typeof bio !== "string" ||
+    typeof skills !== "string" ||
+    typeof experience !== "string" ||
+    typeof education !== "string"
   ) {
     return res.status(400).json({
       message: "Invalid input types",
     });
   }
 
-  // Normalize
-  firstName = firstName.trim();
-  lastName = lastName.trim();
-  userName = userName.trim();
-  email = email.trim();
+  // normalize input
+  firstname = firstname.trim();
+  lastname = lastname.trim();
+  location = location.trim().toLocaleLowerCase();
+  bio = bio.trim();
+  skills = skills.trim();
+  experience = experience.trim();
+  education = education.trim();
 
-  // Lowercase username and email
-  userName = userName.toLowerCase();
-  email = email.toLowerCase();
-
-  // check if any fields are empty
-  if (!firstName || !lastName || !userName || !email || !password || !role) {
-    return res.status(400).json({
-      message: "All fields are required",
-    });
-  }
-
-  // Username validation
-  if (userName.length < 3 || userName.length > 30) {
-    return res.status(400).json({
-      message: "Username must be between 3 and 30 characters",
-    });
-  }
-
-  if (!/^[a-z0-9_]+$/.test(userName)) {
-    return res.status(400).json({
-      message: "Username contains invalid characters",
-    });
-  }
-
-  // Email validation
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({
-      message: "Invalid email address",
-    });
-  }
-
-  // Password validation
-  if (password.length < 8) {
-    return res.status(400).json({
-      message: "Password must be at least 8 characters",
-    });
-  }
-
-  // Role validation
-  const validRoles = ["JOB_SEEKER", "RECRUITER"];
-  if (!validRoles.includes(role)) {
-    return res.status(400).json({
-      message: "Invalid role",
-    });
-  }
-
-  // check if email already exists
-  const existingEmail = db
-    .prepare("SELECT * FROM users WHERE email = ?")
-    .get(email);
-
-  if (existingEmail) {
-    return res.status(400).json({
-      message: "Email already exists",
-    });
-  }
-
-  // check if user already exists
-  const existingUser = db
-    .prepare("SELECT * FROM profiles WHERE username = ?")
-    .get(userName);
-
-  if (existingUser) {
-    return res.status(400).json({
-      message: "Username already exists",
-    });
-  }
-
-  // hash the password
-  const hashedPassword = await bcrypt.hash(password, 10);
-
-  // insert the new user into the database
-  const createUser = db.transaction(() => {
-    const result = db
-      .prepare("INSERT INTO users (email, password, role) VALUES (?, ?, ?)")
-      .run(email, hashedPassword, role);
-
-    const userId = result.lastInsertRowid;
-
-    db.prepare(
-      "INSERT INTO profiles (user_id, username, first_name, last_name) VALUES (?, ?, ?)",
-    ).run(userId, userName, firstName, lastName);
-
-    return userId;
-  });
-
-  res.status(201).json({ message: "User registered successfully" });
+  // update profile in db
+  db.prepare(
+    `
+        UPDATE profiles
+        SET first_name = ?, last_name = ?, location = ?, bio = ?, skills = ?, experience = ?, education = ?
+        WHERE user_id = ?
+    `,
+  ).run(
+    firstname,
+    lastname,
+    location,
+    bio,
+    skills,
+    experience,
+    education,
+    userId,
+  );
 };
 
-module.exports = { register };
+const getProfile = (req, res) => {
+  let { username } = req.params;
+
+  // check if user exists
+  const user = db
+    .prepare("SELECT * FROM profiles WHERE username = ?")
+    .get(username);
+
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
+
+  // check ownership
+  req.session.userId == user.user_id ? (isOwner = true) : (isOwner = false);
+
+  return res.status(200).json({
+    message: "Login successful",
+    user: {
+      user: user.userName,
+      isOwner: isOwner,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      location: user.location,
+      bio: user.bio,
+      skills: user.skills,
+      experience: user.experience,
+      education: user.education,
+    },
+  });
+};
+
+module.exports = {
+  register,
+  login,
+  updateProfile,
+  getProfile,
+};
