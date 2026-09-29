@@ -4,7 +4,7 @@ import "./Profile.css";
 
 const Profile = () => {
   // Replace with logged-in user's username or dynamic route param (:username)
-  const currentUsername = localStorage.getItem("username") || "demo_user";
+  const currentUserId = localStorage.getItem("userId") || "1";
 
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -21,7 +21,7 @@ const Profile = () => {
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const res = await axios.get(`http://localhost:5000/api/profile/${currentUsername}`);
+      const res = await axios.get(`http://localhost:5000/api/profile/${currentUserId}`);
       setProfile(res.data);
       setFormData({
         firstName: res.data.first_name || "",
@@ -43,7 +43,7 @@ const Profile = () => {
 
   useEffect(() => {
     fetchProfile();
-  }, [currentUsername]);
+  }, [currentUserId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -53,7 +53,7 @@ const Profile = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.put(`http://localhost:5000/api/profile/${currentUsername}`, formData);
+      await axios.put(`http://localhost:5000/api/profile/${currentUserId}`, formData);
       setStatusMessage({ type: "success", text: "Profile updated successfully!" });
       setIsEditing(false);
       fetchProfile();
@@ -89,7 +89,7 @@ const Profile = () => {
             <h2>
               {profile.first_name} {profile.last_name}
             </h2>
-            <span className="username">@{profile.username}</span>
+            <span className="username">@{profile.email}</span>
             <span className="badge">{profile.role}</span>
           </div>
           <button
