@@ -1,0 +1,151 @@
+SOEN 341 — SOFTWARE PROCESS
+FALL 2026
+
+CAREERCONNECT
+Job Search and Application Tracking Platform
+
+SPRINT 1 SUBMISSION
+
+Group 4 (FL)
+
+Team Members:
+- Mymanat Mohammed
+- Luciano Lomelin Montalvo
+- David Raj Chinnam
+- Himesh Premalal
+- Louis Racine
+- Ethan Rahal
+- Hichem Sehabi
+
+Submission Date:
+September 28, 2026
+
+GitHub Repository:
+https://github.com/mymanat/SOEN341_Group-4
+
+GitHub Project Board:
+https://github.com/users/mymanat/projects/1
+
+========================================================================================
+
+README.md
+
+CareerConnect
+CareerConnect is a web-based platform that helps job seekers manage their job search and helps recruiters post and track applicants. The platform aims to centralize job-search activities and help users stay organized throughout their career development journey.
+
+Problem
+Job seekers typically juggle their search across scattered tools — spreadsheets, email threads, and multiple job boards — with no single place to track where they've applied, what stage each application is in, or when a deadline is coming up.
+
+Solution
+CareerConnect centralizes the job-search workflow for both sides of the market: job seekers can build a profile, upload a resume, search and save postings, submit applications, and track status (Applied, Interview, Offered, Rejected) from one dashboard with deadline reminders. Recruiters can create and manage job postings and review applicants against those postings. An AI-assisted feature (resume feedback / job-matching) helps job seekers improve their applications and find better-fit roles.
+
+Team members
+Mymanat Mohammed
+Luciano Lomelin Montalvo
+David Raj Chinnam
+Himesh Premalal
+Louis Racine
+Ethan Rahal
+Hichem Sehabi
+Tech Stack
+Frontend: React (Vite)
+Backend: Node.js + Express
+Database: SQLite, accessed via Prisma ORM (SQLite chosen for the team's existing SQL familiarity and the relational structure of the data: users, resumes, job postings, and applications reference one another directly)
+Version control: Git + GitHub, Gitflow branching (main, dev, feature/*)
+
+Features
+User registration, authentication, and profile management.
+Resume upload and management.
+Job posting management for recruiters.
+Job search and filtering capabilities.
+Job application submission.
+Application status tracking (Applied, Interview, Offered, Rejected).
+Application history dashboard.
+Notifications and reminders for application deadlines.
+Saved jobs and favourites.
+AI-assisted resume feedback or job matching suggestions (optional advanced feature).
+Teams are encouraged to design creative and meaningful AI-based functionality that enhances the application.
+
+Implemented in Sprint 1
+User Registration & Login
+
+Setup Instructions
+Before running the project, install:
+Git
+Node.js LTS
+npm
+VS Code or another code editor
+
+1. Clone the repository
+git clone https://github.com/mymanat/SOEN341_Group-4.git\ cd SOEN341_Group-4
+
+2. Switch to the Development branch
+git checkout
+git pull origin dev
+
+3. Install and set up the backend
+cd server
+npm install
+
+4. Configure environment variables
+cp .env.example .env
+
+5. Initialize the SQLite Database
+npm run db:init
+This creates the local SQLite database and applies the database schema.
+The generated database file is stored locally and should not be committed to GitHub.
+
+6. In a separate terminal, install and setup the frontend
+cd client
+npm install
+
+7. Running the full application
+Terminal 1 - Backend
+cd server
+npm run dev
+
+Terminal 2 - Frontend
+cd client
+npm run dev
+
+The backend runs on http://localhost:5000 and the frontend on http://localhost:5173. The SQLite database is a local file (server/database/careerconnect.db) created automatically by the first migration — no separate database server to install.
+
+Branching & Workflow
+We use Gitflow: feature/* branches merge into dev via pull request (1 approval required) and dev merges into main right before a sprint deadline (2 approvals) once the sprint's features are working. See documentation/ for the full definition of ready, the definition of done and PR review process.
+
+AI logs
+All AI-generated work is logged under AI_Log//, following the course's required log format (task, purpose, prompt/response, validation, decision, reflection). See that directory for full entries, including the AI-generated user stories and the links to them.
+
+GitHub Repository Link
+https://github.com/mymanat/SOEN341_Group-4
+
+================================================================================
+
+APPENDIX A — SPRINT 1 WORK PLAN
+
+
+| Issue Title                                                                 | Issue Type | Responsible Member | Priority | Current Status |
+|------------------------------------------------------------------------------|------------|--------------------|----------|----------------|
+| [TASK-5.7] Return appropriate success and error responses                    | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5.6] Update user session upon successful login                         | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5.5] Check password against stored hash                                | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5.4] Check if user exists                                               | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5.3] Validate required login fields                                     | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5.2] Create login controller                                            | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5.1] Create login route                                                 | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-6] User Login Form (Frontend / React Layer)                             | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-5] User Login API (Backend / Express Layer)                             | Task       | Hichem Sahib       | High     | Done           |
+| [TASK-2.6] Return appropriate profile success and error responses             | Task       | Louis Racine       | High     | Done           |
+| [TASK-2.5] Prevent users from editing other users' profiles                   | Task       | Louis Racine       | High     | Done           |
+| [TASK-2.4] Update the user's profile in the database                          | Task       | Louis Racine       | High     | Done           |
+| [TASK-2.2] Create profile controller                                          | Task       | Louis Racine       | High     | Done           |
+| [TASK-2.1] Create profile routes                                              | Task       | Louis Racine       | High     | Done           |
+| [TASK-3.2] Add registration form fields                                       | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-3.1] Create registration page/component                                 | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.7] Return appropriate success and error responses                     | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.6] Insert the new user into the database                              | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.5] Hash the user's password using bcrypt                              | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.4] Check whether email already exists                                 | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.3] Validate required registration fields                              | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.2] Create registration controller                                     | Task       | Mymanat Mohammed   | High     | Done           |
+| [TASK-2.1] Create registration route                                          | Task       | Mymanat Mohammed   | High     | Done           |
