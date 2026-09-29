@@ -1,0 +1,36 @@
+Team Member Contributions:
+
+Sprint 1:
+  Ethan:
+  - Created meeting minutes template 
+  - Organized and formatted sprint backlog
+  - Participated in the brainstorming of user stories
+
+  Mymanat:
+   - Participated in the brainstorming of user stories
+  - Set up and organized the GitHub repository structure (Create repository, add team members, create project board, organize folders for documentation, AI logs and sprint deliverables)
+  - Created the README file(Project description, identified problem, proposed solution, team members, technologies, setup instructions)
+  - Completed the Team Process Definition (Define workflow, branching strategy, pull request process, code review process, Definition of Ready, and Definition of Done)
+  - Created the initial frontend application structure and base UI, including routing, navigation, common layout, and placeholder pages
+  - Worked on the Login frontend
+
+
+  Himesh:
+
+  Luciano:
+
+  Louis:
+  - Participated in the brainstorming of user stories
+  - Implemented the frontend page of the user registration page
+  - Implemented the frontend page of the user profile page
+
+  Hichem:
+  - User stories brainstorming
+  - Implemented registration backend
+  - Implemented login backend
+  - Implemented profile info retrieval/editing backend
+  - Frontend-backend integration for login and profile pages
+
+  David:
+  - Brainstormed user stories as well as asked AI to generate the 10 user stories
+  - Added tasks and subtasks for user stories 8-11
