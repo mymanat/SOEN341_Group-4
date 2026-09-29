@@ -1,23 +1,12 @@
-require("dotenv").config();
-
 const express = require("express");
 const authRoutes = require("./routes/auth");
 
 const cors = require("cors");
-const session = require("express-session");
 
 require("dotenv").config();
 
 const PORT = 5000;
 const app = express();
-
-app.use(
-  session({
-    secret: process.env.SESSION_SECRET,
-    resave: false,
-    saveUninitialized: false,
-  }),
-);
 
 app.use(cors());
 

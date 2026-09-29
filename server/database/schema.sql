@@ -17,8 +17,6 @@ CREATE TABLE IF NOT EXISTS profiles (
     location TEXT,
     bio TEXT,
     skills TEXT,
-    experience TEXT,
-    education TEXT,
     FOREIGN KEY (user_id)
         REFERENCES users(id)
         ON DELETE CASCADE
