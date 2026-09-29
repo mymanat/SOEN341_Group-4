@@ -1,10 +1,207 @@
-function Profile() {
+import { useState, useEffect } from "react";
+import axios from "axios";
+import "./Profile.css";
+
+const Profile = () => {
+  // Replace with logged-in user's username or dynamic route param (:username)
+  const currentUsername = localStorage.getItem("username") || "demo_user";
+
+  const [profile, setProfile] = useState(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    location: "",
+    bio: "",
+    skills: "",
+  });
+  const [loading, setLoading] = useState(true);
+  const [statusMessage, setStatusMessage] = useState({ type: "", text: "" });
+
+  const fetchProfile = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(`http://localhost:5000/api/profile/${currentUsername}`);
+      setProfile(res.data);
+      setFormData({
+        firstName: res.data.first_name || "",
+        lastName: res.data.last_name || "",
+        location: res.data.location || "",
+        bio: res.data.bio || "",
+        skills: res.data.skills || "",
+      });
+    } catch (err) {
+      console.error(err);
+      setStatusMessage({
+        type: "error",
+        text: err.response?.data?.message || "Failed to load profile.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProfile();
+  }, [currentUsername]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      await axios.put(`http://localhost:5000/api/profile/${currentUsername}`, formData);
+      setStatusMessage({ type: "success", text: "Profile updated successfully!" });
+      setIsEditing(false);
+      fetchProfile();
+    } catch (err) {
+      setStatusMessage({
+        type: "error",
+        text: err.response?.data?.message || "Error saving profile.",
+      });
+    }
+  };
+
+  if (loading) return <div className="profile-container"><p>Loading profile...</p></div>;
+  if (!profile) return <div className="profile-container"><p>Profile not found.</p></div>;
+
+  const skillsList = profile.skills
+    ? profile.skills.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+
   return (
-    <div>
-      <h1>Profile</h1>
-      <p>Profile page coming soon.</p>
+    <div className="profile-container">
+      <div className="profile-card">
+        {statusMessage.text && (
+          <div className={`status-banner ${statusMessage.type}`}>
+            {statusMessage.text}
+          </div>
+        )}
+
+        <div className="profile-header">
+          <div className="avatar-placeholder">
+            {profile.first_name?.[0]?.toUpperCase() || profile.username?.[0]?.toUpperCase()}
+          </div>
+          <div className="profile-title">
+            <h2>
+              {profile.first_name} {profile.last_name}
+            </h2>
+            <span className="username">@{profile.username}</span>
+            <span className="badge">{profile.role}</span>
+          </div>
+          <button
+            type="button"
+            className="btn btn-secondary edit-toggle"
+            onClick={() => {
+              setIsEditing(!isEditing);
+              setStatusMessage({ type: "", text: "" });
+            }}
+          >
+            {isEditing ? "Cancel" : "Edit Profile"}
+          </button>
+        </div>
+
+        {!isEditing ? (
+          <div className="profile-details">
+            <section className="detail-section">
+              <h4>Contact & Location</h4>
+              <p><strong>Email:</strong> {profile.email}</p>
+              <p><strong>Location:</strong> {profile.location || "Not specified"}</p>
+              <p><strong>Member Since:</strong> {new Date(profile.created_at).toLocaleDateString()}</p>
+            </section>
+
+            <section className="detail-section">
+              <h4>About</h4>
+              <p className="bio-text">{profile.bio || "No bio added yet."}</p>
+            </section>
+
+            <section className="detail-section">
+              <h4>Skills</h4>
+              <div className="skills-container">
+                {skillsList.length > 0 ? (
+                  skillsList.map((skill, idx) => (
+                    <span key={idx} className="skill-pill">
+                      {skill}
+                    </span>
+                  ))
+                ) : (
+                  <p className="empty-hint">No skills listed yet.</p>
+                )}
+              </div>
+            </section>
+          </div>
+        ) : (
+          <form className="profile-form" onSubmit={handleSubmit}>
+            <div className="form-row">
+              <div className="form-group">
+                <label htmlFor="firstName">First Name</label>
+                <input
+                  id="firstName"
+                  name="firstName"
+                  value={formData.firstName}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="lastName">Last Name</label>
+                <input
+                  id="lastName"
+                  name="lastName"
+                  value={formData.lastName}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="location">Location</label>
+              <input
+                id="location"
+                name="location"
+                placeholder="e.g. Montreal, QC"
+                value={formData.location}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="skills">Skills (comma-separated)</label>
+              <input
+                id="skills"
+                name="skills"
+                placeholder="e.g. JavaScript, React, Node.js, SQL"
+                value={formData.skills}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="bio">Bio</label>
+              <textarea
+                id="bio"
+                name="bio"
+                rows="4"
+                placeholder="Write a brief introduction..."
+                value={formData.bio}
+                onChange={handleChange}
+              />
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="btn btn-primary">
+                Save Changes
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
-}
+};
 
 export default Profile;
