@@ -1,15 +1,19 @@
 import { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 import "./Login.css";
 
 const LOGIN_URL = "/api/auth/login";
 
 function Login() {
+  const navigate = useNavigate();
+  const [errorMessage, setErrorMessage] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    setErrorMessage("");
 
     try {
       // Send login request to the server
@@ -18,16 +22,10 @@ function Login() {
         password: password,
       });
 
-      console.log("Login successful");
-
+      navigate("/profile", { replace: true });
     } catch (error) {
-       console.error("Login error:", error.response?.data);
+      setErrorMessage(error.response?.data?.message || "Unable to sign in. Please try again.");
     }
-
-    console.log({
-      email,
-      password,
-    });
   };
 
   return (
@@ -44,6 +42,7 @@ function Login() {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit}>
+          {errorMessage && <p role="alert">{errorMessage}</p>}
           <div className="form-group">
             <label htmlFor="email">Email address</label>
 

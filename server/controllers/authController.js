@@ -179,6 +179,21 @@ const login = async (req, res) => {
   }
 };
 
+const getOwnProfile = (req, res) => {
+  const profile = db.prepare(`
+    SELECT profiles.*, users.email, users.role, users.created_at
+    FROM profiles
+    JOIN users ON users.id = profiles.user_id
+    WHERE profiles.user_id = ?
+  `).get(req.session.userId);
+
+  if (!profile) {
+    return res.status(404).json({ message: "Profile not found" });
+  }
+
+  return res.status(200).json(profile);
+};
+
 const updateProfile = (req, res) => {
   let { firstname, lastname, location, bio, skills, experience, education } =
     req.body;
@@ -226,6 +241,8 @@ const updateProfile = (req, res) => {
     education,
     userId,
   );
+
+  return res.status(200).json({ message: "Profile updated successfully" });
 };
 
 const getProfile = (req, res) => {
@@ -266,4 +283,5 @@ module.exports = {
   login,
   updateProfile,
   getProfile,
+  getOwnProfile,
 };

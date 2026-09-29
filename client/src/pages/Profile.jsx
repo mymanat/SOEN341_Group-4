@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "./Profile.css";
 
 const Profile = () => {
-  // Replace with logged-in user's username or dynamic route param (:username)
-  const currentUserId = localStorage.getItem("userId") || "1";
+  const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -18,32 +18,39 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState({ type: "", text: "" });
 
-  const fetchProfile = async () => {
-    try {
-      setLoading(true);
-      const res = await axios.get(`http://localhost:5000/api/profile/${currentUserId}`);
-      setProfile(res.data);
-      setFormData({
-        firstName: res.data.first_name || "",
-        lastName: res.data.last_name || "",
-        location: res.data.location || "",
-        bio: res.data.bio || "",
-        skills: res.data.skills || "",
-      });
-    } catch (err) {
-      console.error(err);
-      setStatusMessage({
-        type: "error",
-        text: err.response?.data?.message || "Failed to load profile.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    let cancelled = false;
+    const fetchProfile = async () => {
+      try {
+        setLoading(true);
+        const res = await axios.get("/api/auth/profile");
+        if (cancelled) return;
+        setProfile(res.data);
+        setFormData({
+          firstName: res.data.first_name || "",
+          lastName: res.data.last_name || "",
+          location: res.data.location || "",
+          bio: res.data.bio || "",
+          skills: res.data.skills || "",
+        });
+      } catch (err) {
+        if (cancelled) return;
+        if (err.response?.status === 401) {
+          navigate("/login", { replace: true });
+          return;
+        }
+        setStatusMessage({
+          type: "error",
+          text: err.response?.data?.message || "Failed to load profile.",
+        });
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
     fetchProfile();
-  }, [currentUserId]);
+    return () => { cancelled = true; };
+  }, [navigate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -53,10 +60,19 @@ const Profile = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.put(`http://localhost:5000/api/profile/${currentUserId}`, formData);
+      await axios.put("/api/auth/profile", {
+        firstname: formData.firstName,
+        lastname: formData.lastName,
+        location: formData.location,
+        bio: formData.bio,
+        skills: formData.skills,
+        experience: profile.experience || "",
+        education: profile.education || "",
+      });
+      const res = await axios.get("/api/auth/profile");
+      setProfile(res.data);
       setStatusMessage({ type: "success", text: "Profile updated successfully!" });
       setIsEditing(false);
-      fetchProfile();
     } catch (err) {
       setStatusMessage({
         type: "error",
@@ -66,7 +82,7 @@ const Profile = () => {
   };
 
   if (loading) return <div className="profile-container"><p>Loading profile...</p></div>;
-  if (!profile) return <div className="profile-container"><p>Profile not found.</p></div>;
+  if (!profile) return <div className="profile-container"><p role="alert">{statusMessage.text || "Profile not found."}</p></div>;
 
   const skillsList = profile.skills
     ? profile.skills.split(",").map((s) => s.trim()).filter(Boolean)
@@ -89,7 +105,7 @@ const Profile = () => {
             <h2>
               {profile.first_name} {profile.last_name}
             </h2>
-            <span className="username">@{profile.email}</span>
+            <span className="username">@{profile.username}</span>
             <span className="badge">{profile.role}</span>
           </div>
           <button
