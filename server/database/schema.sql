@@ -70,3 +70,33 @@ CREATE TABLE IF NOT EXISTS application_status_history (
         REFERENCES applications(id)
         ON DELETE CASCADE
 );
+CREATE TABLE IF NOT EXISTS jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    recruiter_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    company TEXT NOT NULL,
+    location TEXT,
+    employment_type TEXT,
+    description TEXT NOT NULL,
+    requirements TEXT,
+    salary TEXT,
+    category TEXT,
+    status TEXT NOT NULL DEFAULT 'OPEN',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (recruiter_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_jobs_status
+ON jobs(status);
+
+CREATE INDEX IF NOT EXISTS idx_jobs_location
+ON jobs(location);
+
+CREATE INDEX IF NOT EXISTS idx_jobs_category
+ON jobs(category);
+
+CREATE INDEX IF NOT EXISTS idx_jobs_employment_type
+ON jobs(employment_type);
+
+CREATE INDEX IF NOT EXISTS idx_jobs_created_at
+ON jobs(created_at);
