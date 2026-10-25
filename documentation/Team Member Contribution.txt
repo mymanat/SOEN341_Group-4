@@ -16,8 +16,14 @@ Sprint 1:
 
 
   Himesh:
+- Participated in the brainstorming and definition of user stories.
+- Maintained and updated the official team Meeting Minutes on the GitHub Project board.
+- Generated and structured the granular task and sub-task breakdowns for User Stories 12 through 17 using AI assistance.
+- Populated the GitHub Project board with the 4-layer engineering tasks (Database, Backend, Frontend, Testing) for US-12 to US-17.
 
   Luciano:
+ - Participated in the organization and creation of the Project backlog 
+ - Organized the tasks and subtasks for User Stories (2-7) 
 
   Louis:
   - Participated in the brainstorming of user stories
