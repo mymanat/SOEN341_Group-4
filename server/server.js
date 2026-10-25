@@ -1,4 +1,5 @@
 require("dotenv").config();
+require("./database/initDB");
 
 const express = require("express");
 const authRoutes = require("./routes/auth");
