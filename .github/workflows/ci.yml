@@ -76,10 +76,12 @@ jobs:
       - name: Initialize SQLite database
         run: npm run db:init
 
+      
       - name: Smoke test backend
-        env:
-          SESSION_SECRET: ci-test-secret-not-for-production
         run: |
+          # Generate a temporary secret for this CI run
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+
           node server.js > server.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
@@ -94,3 +96,4 @@ jobs:
 
           cat server.log
           exit 1
+
