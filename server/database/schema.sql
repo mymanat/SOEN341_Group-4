@@ -24,6 +24,52 @@ CREATE TABLE IF NOT EXISTS profiles (
         ON DELETE CASCADE
 );
 
+
+CREATE TABLE IF NOT EXISTS applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    job_id INTEGER NOT NULL,
+    resume_id INTEGER NOT NULL,
+    cover_letter TEXT,
+
+    status TEXT NOT NULL DEFAULT 'Applied'
+        CHECK (status IN (
+            'Applied',
+            'Under Review',
+            'Interview',
+            'Offered',
+            'Rejected'
+        )),
+
+    applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (job_id) REFERENCES jobs(id),
+    FOREIGN KEY (resume_id) REFERENCES resumes(id),
+
+    UNIQUE(user_id, job_id)
+);
+
+
+CREATE TABLE IF NOT EXISTS application_status_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    application_id INTEGER NOT NULL,
+
+    status TEXT NOT NULL
+        CHECK (status IN (
+            'Applied',
+            'Under Review',
+            'Interview',
+            'Offered',
+            'Rejected'
+        )),
+
+    changed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (application_id)
+        REFERENCES applications(id)
+        ON DELETE CASCADE
+);
 CREATE TABLE IF NOT EXISTS jobs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     recruiter_id INTEGER NOT NULL,
