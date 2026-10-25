@@ -3,12 +3,14 @@ require("dotenv").config();
 const express = require("express");
 const authRoutes = require("./routes/auth");
 
+const applicationRoutes = require("./routes/applications");
+
 const cors = require("cors");
 const session = require("express-session");
 
 require("dotenv").config();
 
-const PORT = 5000;
+const PORT = 3000;
 const app = express();
 
 app.use(
@@ -34,5 +36,7 @@ app.get("/", (req, res) => {
 const server = app.listen(PORT, () => {
   console.log(`Listening on port ${PORT}.`);
 });
+
+app.use("/api", applicationRoutes);
 
 module.exports = server;
