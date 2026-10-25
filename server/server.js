@@ -1,15 +1,18 @@
 require("dotenv").config();
+require("./database/initDB");
 
 const express = require("express");
 const authRoutes = require("./routes/auth");
 const jobsRoutes = require("./routes/jobs");
+
+const applicationRoutes = require("./routes/applications");
 
 const cors = require("cors");
 const session = require("express-session");
 
 require("dotenv").config();
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 const app = express();
 
 app.use(
@@ -26,6 +29,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobsRoutes);
+app.use("/api", applicationRoutes);
 
 app.get("/", (req, res) => {
   res.json({
@@ -36,5 +40,6 @@ app.get("/", (req, res) => {
 const server = app.listen(PORT, () => {
   console.log(`Listening on port ${PORT}.`);
 });
+
 
 module.exports = server;

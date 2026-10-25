@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "db:init": "node database/initDb.js",
+    "db:init": "node database/initDB.js",
     "db:seed": "node database/seedJobs.js",
     "test": "vitest run",
     "test:watch": "vitest"
