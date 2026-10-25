@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const authRoutes = require("./routes/auth");
+const jobsRoutes = require("./routes/jobs");
 
 const cors = require("cors");
 const session = require("express-session");
@@ -24,6 +25,7 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRoutes);
+app.use("/api/jobs", jobsRoutes);
 
 app.get("/", (req, res) => {
   res.json({
