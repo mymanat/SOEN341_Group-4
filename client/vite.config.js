@@ -1,3 +1,4 @@
+import process from "node:process";
 import react from "@vitejs/plugin-react";
 import { defineConfig, loadEnv } from "vite";
 
@@ -19,6 +20,10 @@ export default defineConfig(({ mode }) => {
         usePolling: true,
         interval: 500,
       },
+    },
+    test: {
+      environment: "jsdom",
+      setupFiles: "./src/test/setup.js",
     },
   };
 });
