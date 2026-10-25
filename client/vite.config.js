@@ -13,4 +13,8 @@ export default defineConfig({
       interval: 500,
     },
   },
+  test: {
+    environment: "jsdom",
+    setupFiles: "./src/test/setup.js",
+  },
 });
