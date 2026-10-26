@@ -53,7 +53,7 @@ function JobDetails() {
       }
     };
 
-    fetchJob();
+    void fetchJob();
     return () => { cancelled = true; };
   }, [id]);
 
@@ -74,7 +74,7 @@ function JobDetails() {
       }
     };
 
-    fetchViewer();
+    void fetchViewer();
     return () => { cancelled = true; };
   }, []);
 
@@ -109,7 +109,7 @@ function JobDetails() {
       }
     };
 
-    fetchApplicationState();
+    void fetchApplicationState();
     return () => { cancelled = true; };
   }, [id, isAuthenticated, viewerRole]);
 
@@ -228,9 +228,9 @@ function JobDetails() {
       <Link to={backLink} className="job-details-back">&larr; Back to jobs</Link>
 
       {applySuccess && (
-        <p className="job-details-banner success" role="status">
+        <output className="job-details-banner success">
           {applySuccess}
-        </p>
+        </output>
       )}
 
       {applyError && !showApplyDialog && (
@@ -315,107 +315,107 @@ function JobDetails() {
       </div>
 
       {showWithdrawDialog && (
-        <div className="apply-dialog-overlay" onClick={closeWithdrawDialog}>
-          <div
-            className="apply-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="withdraw-dialog-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h2 id="withdraw-dialog-title">Cancel this application?</h2>
-            <p>
-              This will remove your application for <strong>{job.title}</strong>{" "}
-              at <strong>{job.company}</strong>. You can apply again later.
-            </p>
+        <dialog
+          className="apply-dialog"
+          open
+          aria-labelledby="withdraw-dialog-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeWithdrawDialog();
+          }}
+        >
+          <h2 id="withdraw-dialog-title">Cancel this application?</h2>
+          <p>
+            This will remove your application for <strong>{job.title}</strong>{" "}
+            at <strong>{job.company}</strong>. You can apply again later.
+          </p>
+          <div className="apply-dialog-actions">
+            <button
+              type="button"
+              className="apply-dialog-cancel"
+              onClick={closeWithdrawDialog}
+              disabled={isWithdrawing}
+            >
+              Keep application
+            </button>
+            <button
+              type="button"
+              className="job-details-withdraw"
+              onClick={handleWithdrawApplication}
+              disabled={isWithdrawing}
+            >
+              {isWithdrawing ? "Removing..." : "Remove application"}
+            </button>
+          </div>
+        </dialog>
+      )}
+
+      {showApplyDialog && (
+        <dialog
+          className="apply-dialog"
+          open
+          aria-labelledby="apply-dialog-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeApplyDialog();
+          }}
+        >
+          <h2 id="apply-dialog-title">Apply for this job</h2>
+          <p>
+            You are applying to <strong>{job.title}</strong> at{" "}
+            <strong>{job.company}</strong>. Cover letter and resume are optional.
+            Submit or cancel.
+          </p>
+
+          <form onSubmit={handleConfirmApply}>
+            <label htmlFor="coverLetter">Cover letter (optional)</label>
+            <textarea
+              id="coverLetter"
+              name="coverLetter"
+              rows="5"
+              maxLength="2000"
+              value={coverLetter}
+              onChange={(event) => setCoverLetter(event.target.value)}
+              placeholder="Add a short note to the recruiter"
+            />
+
+            <label className="apply-resume-option">
+              <input
+                type="checkbox"
+                checked={attachResume}
+                disabled={!savedResume}
+                onChange={(event) => setAttachResume(event.target.checked)}
+              />
+              {savedResume
+                ? `Attach resume (${savedResume.originalFilename})`
+                : "No resume on file (optional)"}
+            </label>
+
+            {applyError && (
+              <p className="apply-dialog-error">
+                {applyError}
+              </p>
+            )}
+
             <div className="apply-dialog-actions">
               <button
                 type="button"
                 className="apply-dialog-cancel"
-                onClick={closeWithdrawDialog}
-                disabled={isWithdrawing}
+                onClick={closeApplyDialog}
+                disabled={isSubmitting}
               >
-                Keep application
+                Cancel
               </button>
               <button
-                type="button"
-                className="job-details-withdraw"
-                onClick={handleWithdrawApplication}
-                disabled={isWithdrawing}
+                type="submit"
+                className="apply-dialog-submit"
+                disabled={isSubmitting}
               >
-                {isWithdrawing ? "Removing..." : "Remove application"}
+                {isSubmitting ? "Submitting..." : "Submit application"}
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {showApplyDialog && (
-        <div className="apply-dialog-overlay" onClick={closeApplyDialog}>
-          <div
-            className="apply-dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="apply-dialog-title"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <h2 id="apply-dialog-title">Apply for this job</h2>
-            <p>
-              You are applying to <strong>{job.title}</strong> at{" "}
-              <strong>{job.company}</strong>. Cover letter and resume are optional.
-              Submit or cancel.
-            </p>
-
-            <form onSubmit={handleConfirmApply}>
-              <label htmlFor="coverLetter">Cover letter (optional)</label>
-              <textarea
-                id="coverLetter"
-                name="coverLetter"
-                rows="5"
-                maxLength="2000"
-                value={coverLetter}
-                onChange={(event) => setCoverLetter(event.target.value)}
-                placeholder="Add a short note to the recruiter"
-              />
-
-              <label className="apply-resume-option">
-                <input
-                  type="checkbox"
-                  checked={attachResume}
-                  disabled={!savedResume}
-                  onChange={(event) => setAttachResume(event.target.checked)}
-                />
-                {savedResume
-                  ? `Attach resume (${savedResume.originalFilename})`
-                  : "No resume on file (optional)"}
-              </label>
-
-              {applyError && (
-                <p className="apply-dialog-error" role="alert">
-                  {applyError}
-                </p>
-              )}
-
-              <div className="apply-dialog-actions">
-                <button
-                  type="button"
-                  className="apply-dialog-cancel"
-                  onClick={closeApplyDialog}
-                  disabled={isSubmitting}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="apply-dialog-submit"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Submitting..." : "Submit application"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </dialog>
       )}
     </div>
   );
