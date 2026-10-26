@@ -47,7 +47,7 @@ function Home() {
       }
     };
 
-    loadApplications();
+    void loadApplications();
     return () => {
       cancelled = true;
     };
