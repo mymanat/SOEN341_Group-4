@@ -51,9 +51,10 @@ function renderPage(url = "/jobs") {
 
 // Params sent in the most recent API call
 function lastRequestParams() {
-  const [url, config] = axios.get.mock.calls.at(-1);
-  expect(url).toBe("/api/jobs");
-  return Object.fromEntries(config.params);
+  const calls = axios.get.mock.calls.filter(([url]) => url === "/api/jobs");
+  const call = calls.at(-1);
+  expect(call).toBeTruthy();
+  return Object.fromEntries(call[1].params);
 }
 
 beforeEach(() => {
@@ -86,6 +87,7 @@ describe("JobSearch page", () => {
     expect(first.getByText("Software Engineering")).toBeInTheDocument();
     expect(first.getByText("$65,000 - $75,000")).toBeInTheDocument();
     expect(first.getByText("Build web applications with React.")).toBeInTheDocument();
+    expect(first.getByText("Opened")).toBeInTheDocument();
   });
 
   it("shows a placeholder when a job has no salary", async () => {
