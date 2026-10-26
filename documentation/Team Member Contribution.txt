@@ -41,20 +41,20 @@ Sprint 1:
   - Brainstormed user stories as well as asked AI to generate the 10 user stories
   - Added tasks and subtasks for user stories 8-11
 
-Sprint 2: 
+Sprint 2:
 Ethan Rahal & Hichem Sehabi:
-- Worked on Feature 1 by building the resume upload system, setting up the user profile page, and writing the backend code to connect them.   
-- Started setting up the basics for the recruiter dashboard (Feature 4). 
+- Implemented User Profile and Resume Management (US-03) with multer validation and profile views.   
+- Initiated Recruiter Dashboard architecture and job posting management (US-06 / US-07 groundwork).   
 
-Luciano Montalvo & David Chinnam:
-- Built the job search page (Feature 2), added the search bar, category/location filters, and page numbers.  
-- Automated the test suite using Playwright and saved screenshot proof for the acceptance tests (AT-04).   
+Luciano Lomelin Montalvo & David Chinnam:
+- Developed Job Search and Job Listing Interface (US-04) with keyword search, category/location filters, and pagination.   
+- Scripted and executed automated Playwright acceptance tests with visual screenshot documentation (AT-04.1 to AT-04.3).   
 
 Mymanat Mohammed & Louis Racine:
-- Built the job application and tracking system (Feature 3).   
-- Set up the database tables to save applications, created the dashboard where applicants can see their status, and added form validations.   
+- Built Job Application Submission and Tracking (US-06 & US-07) with application database schemas and applicant status dashboards.
+- Implemented frontend application forms and integrated applicant status tracking across review lifecycle stages. 
 
 Himesh Premalal:
-- Managed project governance and backlog tracking.   
-- Kept the meeting minutes updated across lab and online sessions.   
-- Wrote and synthesized the 1-page Sprint 2 summary report.
+- GitHub backlog task tracking and status board updates (Done / In Progress tracking).   
+- Maintained meeting minutes across lab and online sessions.   
+- Wrote and put together the 1-page Sprint 2 summary report.
