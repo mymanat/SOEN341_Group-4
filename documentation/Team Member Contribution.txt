@@ -51,7 +51,8 @@ Luciano Lomelin Montalvo & David Chinnam:
 - Scripted and executed automated Playwright acceptance tests with visual screenshot documentation (AT-04.1 to AT-04.3).   
 
 Mymanat Mohammed & Louis Racine:
-- Built Job Application Submission and Tracking (US-06 & US-07) with application database schemas and applicant status dashboards.   
+- Built Job Application Submission and Tracking (US-06 & US-07) with application database schemas and applicant status dashboards.
+- Implemented frontend application forms and integrated applicant status tracking across review lifecycle stages. 
 
 Himesh Premalal:
 - GitHub backlog task tracking and status board updates (Done / In Progress tracking).   
