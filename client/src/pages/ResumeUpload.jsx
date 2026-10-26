@@ -5,6 +5,19 @@ import "./ResumeUpload.css";
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
+const handleApiError = (error, fallbackMessage, navigate, setMessage) => {
+  if (error.response?.status === 401) {
+    navigate("/login", { replace: true });
+  } else if (error.response?.status === 403) {
+    navigate("/profile", { replace: true });
+  } else {
+    setMessage({
+      type: "error",
+      text: error.response?.data?.message || fallbackMessage,
+    });
+  }
+};
+
 function ResumeUpload() {
   const navigate = useNavigate();
   const fileInput = useRef(null);
@@ -19,17 +32,10 @@ function ResumeUpload() {
     axios.get("/api/resume")
       .then((response) => setResume(response.data))
       .catch((error) => {
-        if (error.response?.status === 401) {
-          navigate("/login", { replace: true });
-        } else if (error.response?.status === 403) {
-          navigate("/profile", { replace: true });
-        } else if (error.response?.status === 404) {
+        if (error.response?.status === 404) {
           setResume(null);
         } else {
-          setMessage({
-            type: "error",
-            text: error.response?.data?.message || "Failed to load resume.",
-          });
+          handleApiError(error, "Failed to load resume.", navigate, setMessage);
         }
       })
       .finally(() => setLoading(false));
@@ -75,16 +81,7 @@ function ResumeUpload() {
       if (fileInput.current) fileInput.current.value = "";
       setMessage({ type: "success", text: response.data.message });
     } catch (error) {
-      if (error.response?.status === 401) {
-        navigate("/login", { replace: true });
-      } else if (error.response?.status === 403) {
-        navigate("/profile", { replace: true });
-      } else {
-        setMessage({
-          type: "error",
-          text: error.response?.data?.message || "Failed to upload resume.",
-        });
-      }
+      handleApiError(error, "Failed to upload resume.", navigate, setMessage);
     } finally {
       setUploading(false);
     }
@@ -101,16 +98,7 @@ function ResumeUpload() {
       if (fileInput.current) fileInput.current.value = "";
       setMessage({ type: "success", text: response.data.message });
     } catch (error) {
-      if (error.response?.status === 401) {
-        navigate("/login", { replace: true });
-      } else if (error.response?.status === 403) {
-        navigate("/profile", { replace: true });
-      } else {
-        setMessage({
-          type: "error",
-          text: error.response?.data?.message || "Failed to delete resume.",
-        });
-      }
+      handleApiError(error, "Failed to delete resume.", navigate, setMessage);
     }
   };
 
