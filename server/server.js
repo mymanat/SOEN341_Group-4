@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const jobsRoutes = require("./routes/jobs");
 
 const applicationRoutes = require("./routes/applications");
+const resumeRoutes = require("./routes/resume");
 
 const cors = require("cors");
 const session = require("express-session");
@@ -30,6 +31,8 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobsRoutes);
 app.use("/api", applicationRoutes);
+// Resume endpoints share the app's session middleware and live under /api/resume.
+app.use("/api/resume", resumeRoutes);
 
 app.get("/", (req, res) => {
   res.json({
