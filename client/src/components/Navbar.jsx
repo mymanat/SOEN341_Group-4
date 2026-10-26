@@ -12,6 +12,7 @@ function Navbar() {
 
         <nav className="navbar-links">
           <Link to="/">Home</Link>
+          <Link to="/jobs">Jobs</Link>
           <Link to="/resume">Resume</Link>
           <Link to="/profile">Profile</Link>
 
