@@ -40,3 +40,20 @@ Sprint 1:
   David:
   - Brainstormed user stories as well as asked AI to generate the 10 user stories
   - Added tasks and subtasks for user stories 8-11
+
+Sprint 2:
+Ethan Rahal & Hichem Sehabi:
+- Implemented User Profile and Resume Management (US-03) with multer validation and profile views.   
+- Initiated Recruiter Dashboard architecture and job posting management (US-06 / US-07 groundwork).   
+
+Luciano Lomelin Montalvo & David Chinnam:
+- Developed Job Search and Job Listing Interface (US-04) with keyword search, category/location filters, and pagination.   
+- Scripted and executed automated Playwright acceptance tests with visual screenshot documentation (AT-04.1 to AT-04.3).   
+
+Mymanat Mohammed & Louis Racine:
+- Built Job Application Submission and Tracking (US-06 & US-07) with application database schemas and applicant status dashboards.   
+
+Himesh Premalal:
+- GitHub backlog task tracking and status board updates (Done / In Progress tracking).   
+- Maintained meeting minutes across lab and online sessions.   
+- Wrote and put together the 1-page Sprint 2 summary report.
