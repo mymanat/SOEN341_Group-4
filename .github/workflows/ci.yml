@@ -82,6 +82,8 @@ jobs:
       - name: Initialize SQLite database
         run: npm run db:init
 
+      - name: Run backend automated tests
+        run: npm test
       
       - name: Smoke test backend
         run: |
