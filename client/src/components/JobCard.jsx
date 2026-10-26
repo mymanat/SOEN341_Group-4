@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
-import { formatPostedDate } from "../utils/jobs";
+import { applicationStatusLabel, formatPostedDate } from "../utils/jobs";
 import "./JobCard.css";
 
-function JobCard({ job, searchQuery }) {
+function JobCard({ job, searchQuery, applicationStatus = "Opened" }) {
+  const status = applicationStatusLabel(applicationStatus);
+  const statusClass = status.toLowerCase().replace(" ", "-");
+
   return (
     <Link
       to={`/jobs/${job.id}`}
@@ -18,6 +21,8 @@ function JobCard({ job, searchQuery }) {
           <h3>{job.title}</h3>
           <p className="job-card-company">{job.company}</p>
         </div>
+
+        <span className={`job-status job-status-${statusClass}`}>{status}</span>
       </div>
 
       <div className="job-tags">

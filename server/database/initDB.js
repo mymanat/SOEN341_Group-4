@@ -45,7 +45,58 @@ function initializeDatabase() {
 
   const schema = fs.readFileSync(schemaPath, "utf8");
   db.exec(schema);
+  makeResumeOptional(db);
   db.close();
+}
+
+function makeResumeOptional(db) {
+  const table = db
+    .prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'applications'",
+    )
+    .get();
+  if (!table) {
+    return;
+  }
+
+  const resumeColumn = db
+    .prepare("PRAGMA table_info(applications)")
+    .all()
+    .find((column) => column.name === "resume_id");
+  if (!resumeColumn || resumeColumn.notnull === 0) {
+    return;
+  }
+
+  db.pragma("foreign_keys = OFF");
+  db.exec(`
+    CREATE TABLE applications_new (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      job_id INTEGER NOT NULL,
+      resume_id INTEGER,
+      cover_letter TEXT,
+      status TEXT NOT NULL DEFAULT 'Applied'
+        CHECK (status IN (
+          'Applied',
+          'Under Review',
+          'Interview',
+          'Offered',
+          'Rejected'
+        )),
+      applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id),
+      FOREIGN KEY (job_id) REFERENCES jobs(id),
+      FOREIGN KEY (resume_id) REFERENCES resumes(id),
+      UNIQUE(user_id, job_id)
+    );
+    INSERT INTO applications_new
+      (id, user_id, job_id, resume_id, cover_letter, status, applied_at)
+    SELECT id, user_id, job_id, resume_id, cover_letter, status, applied_at
+    FROM applications;
+    DROP TABLE applications;
+    ALTER TABLE applications_new RENAME TO applications;
+  `);
+  db.pragma("foreign_keys = ON");
 }
 
 initializeDatabase();

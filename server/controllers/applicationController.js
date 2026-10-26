@@ -3,8 +3,12 @@ const db = require("../config/db");
 
 const applyToJob = (req, res) => {
   const userId = req.session.userId;
-  const { resumeId, coverLetter = "" } = req.body;
   const jobId = Number(req.params.id);
+  const coverLetter =
+    req.body.coverLetter === undefined || req.body.coverLetter === null
+      ? ""
+      : req.body.coverLetter;
+  const rawResumeId = req.body.resumeId;
 
   // Only job seekers can submit applications
   if (req.session.role !== "JOB_SEEKER") {
@@ -13,22 +17,26 @@ const applyToJob = (req, res) => {
     });
   }
 
-  if (
-    !Number.isSafeInteger(jobId) || jobId <= 0 ||
-    !Number.isSafeInteger(resumeId) || resumeId <= 0
-  ) {
+  if (!Number.isSafeInteger(jobId) || jobId <= 0) {
     return res.status(400).json({
-      message: "Valid job and resume IDs are required"
+      message: "A valid job ID is required"
     });
   }
 
-  if (
-    typeof coverLetter !== "string" ||
-    coverLetter.length > 2000
-  ) {
+  if (typeof coverLetter !== "string" || coverLetter.length > 2000) {
     return res.status(400).json({
       message: "Invalid cover letter"
     });
+  }
+
+  let resumeId = null;
+  if (rawResumeId !== undefined && rawResumeId !== null && rawResumeId !== "") {
+    resumeId = Number(rawResumeId);
+    if (!Number.isSafeInteger(resumeId) || resumeId <= 0) {
+      return res.status(400).json({
+        message: "Invalid resume selection"
+      });
+    }
   }
 
   try {
@@ -49,15 +57,16 @@ const applyToJob = (req, res) => {
       });
     }
 
-    // Verify resume ownership
-    const resume = db.prepare(
-      "SELECT id FROM resumes WHERE id = ? AND user_id = ?"
-    ).get(resumeId, userId);
+    if (resumeId) {
+      const resume = db.prepare(
+        "SELECT id FROM resumes WHERE id = ? AND user_id = ?"
+      ).get(resumeId, userId);
 
-    if (!resume) {
-      return res.status(400).json({
-        message: "Invalid resume selection"
-      });
+      if (!resume) {
+        return res.status(400).json({
+          message: "Invalid resume selection"
+        });
+      }
     }
 
     const existing = db.prepare(`
@@ -189,8 +198,59 @@ const getApplicationDetails = (req, res) => {
   }
 };
 
+const withdrawApplication = (req, res) => {
+  const userId = req.session.userId;
+  const jobId = Number(req.params.id);
+
+  if (req.session.role !== "JOB_SEEKER") {
+    return res.status(403).json({
+      message: "Only job seekers can withdraw applications",
+    });
+  }
+
+  if (!Number.isSafeInteger(jobId) || jobId <= 0) {
+    return res.status(400).json({
+      message: "A valid job ID is required",
+    });
+  }
+
+  try {
+    const application = db
+      .prepare(
+        "SELECT id FROM applications WHERE user_id = ? AND job_id = ?",
+      )
+      .get(userId, jobId);
+
+    if (!application) {
+      return res.status(404).json({
+        message: "Application not found",
+      });
+    }
+
+    db.transaction(() => {
+      db.prepare(
+        "DELETE FROM application_status_history WHERE application_id = ?",
+      ).run(application.id);
+      db.prepare("DELETE FROM applications WHERE id = ? AND user_id = ?").run(
+        application.id,
+        userId,
+      );
+    })();
+
+    return res.status(200).json({
+      message: "Application withdrawn",
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Failed to withdraw application",
+    });
+  }
+};
+
 module.exports = {
   applyToJob,
   getMyApplications,
-  getApplicationDetails
+  getApplicationDetails,
+  withdrawApplication,
 };

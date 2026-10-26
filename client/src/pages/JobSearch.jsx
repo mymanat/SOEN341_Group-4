@@ -23,6 +23,7 @@ function JobSearch() {
   const [formData, setFormData] = useState(() => readFilters(searchParams));
 
   const [jobs, setJobs] = useState([]);
+  const [applicationStatuses, setApplicationStatuses] = useState({});
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -44,6 +45,20 @@ function JobSearch() {
         if (cancelled) return;
         setJobs(res.data.data);
         setPagination(res.data.pagination);
+
+        try {
+          const applicationsRes = await axios.get("/api/applications/me");
+          if (cancelled) return;
+          if (Array.isArray(applicationsRes.data)) {
+            const statuses = {};
+            for (const application of applicationsRes.data) {
+              statuses[application.job_id] = application.status;
+            }
+            setApplicationStatuses(statuses);
+          }
+        } catch {
+          if (!cancelled) setApplicationStatuses({});
+        }
       } catch (err) {
         if (cancelled) return;
         setJobs([]);
@@ -200,7 +215,12 @@ function JobSearch() {
 
           <div className="jobs-grid">
             {jobs.map((job) => (
-              <JobCard key={job.id} job={job} searchQuery={queryString} />
+              <JobCard
+                key={job.id}
+                job={job}
+                searchQuery={queryString}
+                applicationStatus={applicationStatuses[job.id] || "Opened"}
+              />
             ))}
           </div>
 
