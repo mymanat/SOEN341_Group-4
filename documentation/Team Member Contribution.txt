@@ -40,3 +40,21 @@ Sprint 1:
   David:
   - Brainstormed user stories as well as asked AI to generate the 10 user stories
   - Added tasks and subtasks for user stories 8-11
+
+Sprint 2: 
+Ethan Rahal & Hichem Sehabi:
+- Worked on Feature 1 by building the resume upload system, setting up the user profile page, and writing the backend code to connect them.   
+- Started setting up the basics for the recruiter dashboard (Feature 4). 
+
+Luciano Montalvo & David Chinnam:
+- Built the job search page (Feature 2), added the search bar, category/location filters, and page numbers.  
+- Automated the test suite using Playwright and saved screenshot proof for the acceptance tests (AT-04).   
+
+Mymanat Mohammed & Louis Racine:
+- Built the job application and tracking system (Feature 3).   
+- Set up the database tables to save applications, created the dashboard where applicants can see their status, and added form validations.   
+
+Himesh Premalal:
+- Managed project governance and backlog tracking.   
+- Kept the meeting minutes updated across lab and online sessions.   
+- Wrote and synthesized the 1-page Sprint 2 summary report.
