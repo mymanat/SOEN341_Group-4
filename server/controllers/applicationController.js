@@ -173,6 +173,7 @@ const getMyApplications = (req, res) => {
         a.id,
         a.job_id,
         j.title AS job_title,
+        j.company AS company,
         a.status,
         a.applied_at
       FROM applications a
