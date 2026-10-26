@@ -1,122 +1,163 @@
 
 const db = require("../config/db");
 
-const applyToJob = (req, res) => {
-  const userId = req.session.userId;
-  const jobId = Number(req.params.id);
-  const coverLetter =
-    req.body.coverLetter === undefined || req.body.coverLetter === null
-      ? ""
-      : req.body.coverLetter;
-  const rawResumeId = req.body.resumeId;
+function isPositiveId(value) {
+  return Number.isSafeInteger(value) && value > 0;
+}
 
-  // Only job seekers can submit applications
-  if (req.session.role !== "JOB_SEEKER") {
-    return res.status(403).json({
-      message: "Only job seekers can apply"
-    });
-  }
-
-  if (!Number.isSafeInteger(jobId) || jobId <= 0) {
-    return res.status(400).json({
-      message: "A valid job ID is required"
-    });
+function parseCoverLetter(coverLetter) {
+  if (coverLetter == null) {
+    return { value: "" };
   }
 
   if (typeof coverLetter !== "string" || coverLetter.length > 2000) {
-    return res.status(400).json({
-      message: "Invalid cover letter"
+    return { error: { status: 400, message: "Invalid cover letter" } };
+  }
+
+  return { value: coverLetter };
+}
+
+function parseResumeId(rawResumeId) {
+  if (rawResumeId == null || rawResumeId === "") {
+    return { value: null };
+  }
+
+  const resumeId = Number(rawResumeId);
+  if (!isPositiveId(resumeId)) {
+    return { error: { status: 400, message: "Invalid resume selection" } };
+  }
+
+  return { value: resumeId };
+}
+
+function parseApplyRequest(req) {
+  const jobId = Number(req.params.id);
+  if (!isPositiveId(jobId)) {
+    return { error: { status: 400, message: "A valid job ID is required" } };
+  }
+
+  const coverLetter = parseCoverLetter(req.body.coverLetter);
+  if (coverLetter.error) {
+    return coverLetter;
+  }
+
+  const resumeId = parseResumeId(req.body.resumeId);
+  if (resumeId.error) {
+    return resumeId;
+  }
+
+  return {
+    userId: req.session.userId,
+    jobId,
+    coverLetter: coverLetter.value,
+    resumeId: resumeId.value,
+  };
+}
+
+function getApplyConflict({ userId, jobId, resumeId }) {
+  const job = db.prepare("SELECT id, status FROM jobs WHERE id = ?").get(jobId);
+  if (!job) {
+    return { status: 404, message: "Job not found" };
+  }
+
+  if (job.status !== "OPEN") {
+    return { status: 400, message: "This job is not accepting applications" };
+  }
+
+  if (resumeId) {
+    const resume = db
+      .prepare("SELECT id FROM resumes WHERE id = ? AND user_id = ?")
+      .get(resumeId, userId);
+
+    if (!resume) {
+      return { status: 400, message: "Invalid resume selection" };
+    }
+  }
+
+  const existing = db
+    .prepare(
+      "SELECT id FROM applications WHERE user_id = ? AND job_id = ?",
+    )
+    .get(userId, jobId);
+
+  if (existing) {
+    return { status: 409, message: "You have already applied for this job" };
+  }
+
+  return null;
+}
+
+function insertApplication(userId, jobId, resumeId, coverLetter) {
+  return db.transaction(() => {
+    const result = db
+      .prepare(
+        `INSERT INTO applications
+          (user_id, job_id, resume_id, cover_letter)
+        VALUES (?, ?, ?, ?)`,
+      )
+      .run(userId, jobId, resumeId, coverLetter);
+
+    const applicationId = Number(result.lastInsertRowid);
+
+    db.prepare(
+      `INSERT INTO application_status_history
+        (application_id, status)
+      VALUES (?, 'Applied')`,
+    ).run(applicationId);
+
+    return applicationId;
+  })();
+}
+
+function sendApplyError(res, error) {
+  if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
+    return res.status(409).json({
+      message: "You have already applied for this job",
     });
   }
 
-  let resumeId = null;
-  if (rawResumeId !== undefined && rawResumeId !== null && rawResumeId !== "") {
-    resumeId = Number(rawResumeId);
-    if (!Number.isSafeInteger(resumeId) || resumeId <= 0) {
-      return res.status(400).json({
-        message: "Invalid resume selection"
-      });
-    }
+  console.error(error);
+  return res.status(500).json({
+    message: "Failed to submit application",
+  });
+}
+
+const applyToJob = (req, res) => {
+  if (req.session.role !== "JOB_SEEKER") {
+    return res.status(403).json({
+      message: "Only job seekers can apply",
+    });
+  }
+
+  const parsed = parseApplyRequest(req);
+  if (parsed.error) {
+    return res.status(parsed.error.status).json({
+      message: parsed.error.message,
+    });
   }
 
   try {
-    // Adapt 'status' to the actual jobs table schema
-    const job = db.prepare(
-      "SELECT id, status FROM jobs WHERE id = ?"
-    ).get(jobId);
-
-    if (!job) {
-      return res.status(404).json({
-        message: "Job not found"
+    const conflict = getApplyConflict(parsed);
+    if (conflict) {
+      return res.status(conflict.status).json({
+        message: conflict.message,
       });
     }
 
-    if (job.status !== "OPEN") {
-      return res.status(400).json({
-        message: "This job is not accepting applications"
-      });
-    }
-
-    if (resumeId) {
-      const resume = db.prepare(
-        "SELECT id FROM resumes WHERE id = ? AND user_id = ?"
-      ).get(resumeId, userId);
-
-      if (!resume) {
-        return res.status(400).json({
-          message: "Invalid resume selection"
-        });
-      }
-    }
-
-    const existing = db.prepare(`
-      SELECT id FROM applications
-      WHERE user_id = ? AND job_id = ?
-    `).get(userId, jobId);
-
-    if (existing) {
-      return res.status(409).json({
-        message: "You have already applied for this job"
-      });
-    }
-
-    // Both inserts must succeed together
-    const createApplication = db.transaction(() => {
-      const result = db.prepare(`
-        INSERT INTO applications
-          (user_id, job_id, resume_id, cover_letter)
-        VALUES (?, ?, ?, ?)
-      `).run(userId, jobId, resumeId, coverLetter);
-
-      const applicationId = Number(result.lastInsertRowid);
-
-      db.prepare(`
-        INSERT INTO application_status_history
-          (application_id, status)
-        VALUES (?, 'Applied')
-      `).run(applicationId);
-
-      return applicationId;
-    });
-
-    const applicationId = createApplication();
+    const applicationId = insertApplication(
+      parsed.userId,
+      parsed.jobId,
+      parsed.resumeId,
+      parsed.coverLetter,
+    );
 
     return res.status(201).json({
       message: "Application submitted successfully",
       applicationId,
-      status: "Applied"
+      status: "Applied",
     });
   } catch (error) {
-    if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
-      return res.status(409).json({
-        message: "You have already applied for this job"
-      });
-    }
-
-    console.error(error);
-    return res.status(500).json({
-      message: "Failed to submit application"
-    });
+    return sendApplyError(res, error);
   }
 };
 
