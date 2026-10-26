@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import axios from "axios";
 import JobDetails from "./JobDetails";
@@ -29,13 +30,36 @@ function renderPage(entry = "/jobs/3") {
   );
 }
 
+function mockGets({ jobData = job, profile = { role: "JOB_SEEKER" }, applications = [] } = {}) {
+  axios.get.mockImplementation((url) => {
+    if (typeof url === "string" && url.startsWith("/api/jobs/")) {
+      return Promise.resolve({ data: jobData });
+    }
+    if (url === "/api/auth/profile") {
+      if (!profile) {
+        return Promise.reject({ response: { status: 401 } });
+      }
+      return Promise.resolve({ data: profile });
+    }
+    if (url === "/api/applications/me") {
+      return Promise.resolve({ data: applications });
+    }
+    if (url === "/api/resume") {
+      return Promise.reject({ response: { status: 404 } });
+    }
+    return Promise.reject(new Error(`unexpected GET ${url}`));
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
+  axios.post = vi.fn();
+  axios.delete = vi.fn();
 });
 
 describe("JobDetails page", () => {
   it("requests the job using the id from the URL", async () => {
-    axios.get.mockResolvedValue({ data: job });
+    mockGets();
     renderPage();
     await screen.findByRole("heading", { name: "Data Analyst" });
 
@@ -43,7 +67,7 @@ describe("JobDetails page", () => {
   });
 
   it("shows the full job description and details", async () => {
-    axios.get.mockResolvedValue({ data: job });
+    mockGets();
     renderPage();
 
     expect(await screen.findByRole("heading", { name: "Data Analyst" })).toBeInTheDocument();
@@ -54,10 +78,11 @@ describe("JobDetails page", () => {
     expect(screen.getByText("$70,000 - $82,000")).toBeInTheDocument();
     expect(screen.getByText(job.description)).toBeInTheDocument();
     expect(screen.getByText(job.requirements)).toBeInTheDocument();
+    expect(screen.getByText("Opened")).toBeInTheDocument();
   });
 
   it("shows placeholders for missing optional fields", async () => {
-    axios.get.mockResolvedValue({ data: { ...job, salary: null, requirements: null } });
+    mockGets({ jobData: { ...job, salary: null, requirements: null } });
     renderPage();
     await screen.findByRole("heading", { name: "Data Analyst" });
 
@@ -66,8 +91,13 @@ describe("JobDetails page", () => {
   });
 
   it("shows a not found message for a missing or closed job", async () => {
-    axios.get.mockRejectedValue({
-      response: { status: 404, data: { message: "Open job not found." } },
+    axios.get.mockImplementation((url) => {
+      if (typeof url === "string" && url.startsWith("/api/jobs/")) {
+        return Promise.reject({
+          response: { status: 404, data: { message: "Open job not found." } },
+        });
+      }
+      return Promise.reject({ response: { status: 401 } });
     });
     renderPage("/jobs/999");
 
@@ -78,8 +108,13 @@ describe("JobDetails page", () => {
   });
 
   it("shows the API message for an invalid id", async () => {
-    axios.get.mockRejectedValue({
-      response: { status: 400, data: { message: "Job ID must be a positive integer." } },
+    axios.get.mockImplementation((url) => {
+      if (typeof url === "string" && url.startsWith("/api/jobs/")) {
+        return Promise.reject({
+          response: { status: 400, data: { message: "Job ID must be a positive integer." } },
+        });
+      }
+      return Promise.reject({ response: { status: 401 } });
     });
     renderPage("/jobs/abc");
 
@@ -87,7 +122,7 @@ describe("JobDetails page", () => {
   });
 
   it("links back to the search results the user came from", async () => {
-    axios.get.mockResolvedValue({ data: job });
+    mockGets();
     render(
       <MemoryRouter initialEntries={[{ pathname: "/jobs/3", state: { from: "search=data" } }]}>
         <Routes>
@@ -98,5 +133,60 @@ describe("JobDetails page", () => {
 
     await screen.findByRole("heading", { name: "Data Analyst" });
     expect(screen.getByRole("link", { name: /Back to jobs/ })).toHaveAttribute("href", "/jobs?search=data");
+  });
+
+  it("lets a job seeker submit without a cover letter or resume", async () => {
+    const user = userEvent.setup();
+    mockGets();
+    axios.post.mockResolvedValue({
+      data: { message: "Application submitted successfully", applicationId: 9, status: "Applied" },
+    });
+    renderPage();
+
+    const applyButton = await screen.findByRole("button", { name: "Apply" });
+    await waitFor(() => expect(applyButton).toBeEnabled());
+    await user.click(applyButton);
+    await user.click(screen.getByRole("button", { name: "Submit application" }));
+
+    expect(axios.post).toHaveBeenCalledWith("/api/jobs/3/apply", { coverLetter: "" });
+    expect(await screen.findByRole("status")).toHaveTextContent("Application submitted successfully");
+    expect(screen.getByRole("button", { name: "Applied" })).toBeDisabled();
+  });
+
+  it("cancels without submitting", async () => {
+    const user = userEvent.setup();
+    mockGets();
+    renderPage();
+
+    const applyButton = await screen.findByRole("button", { name: "Apply" });
+    await waitFor(() => expect(applyButton).toBeEnabled());
+    await user.click(applyButton);
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalled();
+  });
+
+  it("lets a job seeker withdraw an application", async () => {
+    const user = userEvent.setup();
+    mockGets({
+      applications: [{ id: 4, job_id: 3, status: "Applied" }],
+    });
+    axios.delete.mockResolvedValue({ data: { message: "Application withdrawn" } });
+    renderPage();
+
+    await user.click(await screen.findByRole("button", { name: "Cancel application" }));
+    await user.click(screen.getByRole("button", { name: "Remove application" }));
+
+    expect(axios.delete).toHaveBeenCalledWith("/api/jobs/3/apply");
+    expect(await screen.findByRole("status")).toHaveTextContent("Application withdrawn");
+    expect(await screen.findByRole("button", { name: "Apply" })).toBeEnabled();
+  });
+
+  it("hides the apply button for recruiters", async () => {
+    mockGets({ profile: { role: "RECRUITER" } });
+    renderPage();
+
+    await screen.findByRole("heading", { name: "Data Analyst" });
+    expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument();
   });
 });

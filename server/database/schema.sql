@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS applications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     job_id INTEGER NOT NULL,
-    resume_id INTEGER NOT NULL,
+    resume_id INTEGER,
     cover_letter TEXT,
 
     status TEXT NOT NULL DEFAULT 'Applied'

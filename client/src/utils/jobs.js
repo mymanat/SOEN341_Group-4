@@ -15,6 +15,19 @@ export const EMPLOYMENT_TYPES = [
   "Contract",
 ];
 
+export const APPLICATION_STATUSES = [
+  "Opened",
+  "Applied",
+  "Under Review",
+  "Interview",
+  "Offered",
+  "Rejected",
+];
+
+export function applicationStatusLabel(status) {
+  return APPLICATION_STATUSES.includes(status) ? status : "Opened";
+}
+
 // SQLite stores created_at in UTC as "YYYY-MM-DD HH:MM:SS"
 export function formatPostedDate(createdAt) {
   if (!createdAt) return "";
