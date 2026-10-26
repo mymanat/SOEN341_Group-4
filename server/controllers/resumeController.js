@@ -44,6 +44,32 @@ const metadata = (resume) => ({
 const cleanOriginalFilename = (filename) =>
   path.basename(filename.replace(/\\/g, "/")).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 255);
 
+const saveResumeDetails = async (existing, originalFilename, storedFilename, mimeType, size, userId) => {
+  try {
+    if (existing) {
+      const updateResult = db.prepare(`
+        UPDATE resumes
+        SET original_filename = ?, stored_filename = ?, mime_type = ?, size_bytes = ?,
+            uploaded_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND user_id = ?
+      `).run(originalFilename, storedFilename, mimeType, size, existing.id, userId);
+      // Preserve the resume ID because existing applications may reference it.
+      if (updateResult.changes !== 1) throw new Error("Resume row changed during replacement");
+    } else {
+      db.prepare(`
+        INSERT INTO resumes (user_id, original_filename, stored_filename, mime_type, size_bytes)
+        VALUES (?, ?, ?, ?, ?)
+      `).run(userId, originalFilename, storedFilename, mimeType, size);
+    }
+
+    return true;
+  } catch (error) {
+    await deleteResumeFile(storedFilename).catch(console.error);
+    console.error(error);
+    return false;
+  }
+};
+
 const getResume = (req, res) => {
   try {
     // Never accept an owner ID from the request: the session determines whose resume is returned.
@@ -89,26 +115,16 @@ const uploadResume = async (req, res) => {
     return res.status(500).json({ message: "Failed to store resume" });
   }
 
-  try {
-    // The UNIQUE user_id constraint means this is either an insert or a replacement, never a list.
-    if (existing) {
-      const updateResult = db.prepare(`
-        UPDATE resumes
-        SET original_filename = ?, stored_filename = ?, mime_type = ?, size_bytes = ?,
-            uploaded_at = CURRENT_TIMESTAMP
-        WHERE id = ? AND user_id = ?
-      `).run(originalFilename, storedFilename, mimeType, req.file.size, existing.id, userId);
-      // Keep the resume ID stable because application rows reference it.
-      if (updateResult.changes !== 1) throw new Error("Resume row changed during replacement");
-    } else {
-      db.prepare(`
-        INSERT INTO resumes (user_id, original_filename, stored_filename, mime_type, size_bytes)
-        VALUES (?, ?, ?, ?, ?)
-      `).run(userId, originalFilename, storedFilename, mimeType, req.file.size);
-    }
-  } catch (error) {
-    await deleteResumeFile(storedFilename).catch(console.error);
-    console.error(error);
+  // Store one row for this user, updating it when replacing an existing resume.
+  const saved = await saveResumeDetails(
+    existing,
+    originalFilename,
+    storedFilename,
+    mimeType,
+    req.file.size,
+    userId,
+  );
+  if (!saved) {
     return res.status(500).json({ message: "Failed to save resume details" });
   }
 
