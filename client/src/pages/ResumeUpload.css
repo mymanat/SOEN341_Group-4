@@ -3,28 +3,22 @@
   margin: 20px auto;
 }
 
-.resume-header {
-  margin-bottom: 32px;
-}
-
-.page-label {
+.resume-label {
   margin: 0 0 8px;
   color: #2563eb;
-  font-weight: 600;
   font-size: 14px;
+  font-weight: 600;
+}
+
+.resume-header {
+  margin-bottom: 12px;
+  text-align: center;
 }
 
 .resume-header h1 {
   margin: 0;
-  font-size: 36px;
+  font-size: 28px;
   color: #111827;
-}
-
-.resume-header > p:last-child {
-  margin-top: 12px;
-  color: #6b7280;
-  font-size: 17px;
-  line-height: 1.6;
 }
 
 .resume-card {
@@ -37,64 +31,95 @@
     0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
-.upload-area {
+.resume-upload-panel {
+  box-sizing: border-box;
+  width: 100%;
   min-height: 300px;
   border: 2px dashed #d1d5db;
   border-radius: 12px;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-
   padding: 40px;
+  text-align: center;
+  gap: 8px;
+}
+
+.current-resume-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+
+.current-resume-name {
+  color: #334155;
+  font-size: 1.1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 
-.upload-icon {
-  width: 54px;
-  height: 54px;
-  margin-bottom: 18px;
+.delete-resume-button {
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 4px 10px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
 
+.selected-file-name {
   display: flex;
+  flex: 1;
   align-items: center;
   justify-content: center;
-
-  border-radius: 50%;
-  background: #eff6ff;
-  color: #2563eb;
-  font-size: 28px;
+  min-height: 150px;
+  margin: 0;
+  color: #334155;
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.upload-area h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
+.resume-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.upload-area p {
-  max-width: 420px;
-  margin: 0 0 22px;
-  color: #6b7280;
-}
-
-.upload-area button {
+.resume-upload-panel button,
+.choose-file-button {
+  display: inline-block;
   border: none;
   border-radius: 8px;
   padding: 11px 20px;
-
   background: #2563eb;
   color: white;
-
   font-weight: 600;
   cursor: pointer;
 }
 
-.upload-area button:disabled {
-  opacity: 1;
+.resume-file-input:focus-visible + .choose-file-button {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
 }
 
-.upload-area span {
-  margin-top: 12px;
+.resume-upload-panel button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.resume-file-constraints {
+  margin-bottom: 8px;
   font-size: 13px;
   color: #9ca3af;
 }

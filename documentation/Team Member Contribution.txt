@@ -53,6 +53,7 @@ Luciano Lomelin Montalvo & David Chinnam:
 Mymanat Mohammed & Louis Racine:
 - Built Job Application Submission and Tracking (US-06 & US-07) with application database schemas and applicant status dashboards.
 - Implemented frontend application forms and integrated applicant status tracking across review lifecycle stages. 
+- Completed the Continuous Integration script to automate frontend and backend tests after every PR.
 
 Himesh Premalal:
 - GitHub backlog task tracking and status board updates (Done / In Progress tracking).   

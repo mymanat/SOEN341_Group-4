@@ -1,0 +1,233 @@
+.home-page {
+  max-width: 860px;
+}
+
+.home-header h1 {
+  margin: 0;
+  font-size: 36px;
+  color: #111827;
+}
+
+.home-header p {
+  margin: 12px 0 0;
+  color: #6b7280;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.home-note {
+  margin: 28px 0 0;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.home-note a,
+.home-section-header a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.home-note a:hover,
+.home-section-header a:hover {
+  color: #1d4ed8;
+}
+
+.home-applications-section {
+  margin-top: 36px;
+}
+
+.home-section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.home-section-header h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #111827;
+}
+
+.home-banner {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.home-applications {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-application {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.home-application-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-application-title {
+  color: #111827;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.home-application-title:hover {
+  color: #2563eb;
+}
+
+.home-application-company {
+  margin: 4px 0 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.job-status {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.job-status-applied {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.job-status-under-review {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.job-status-interview {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.job-status-offered {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.job-status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.home-cancel {
+  flex-shrink: 0;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-cancel:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.home-cancel:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+dialog.home-dialog {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  z-index: 200;
+  width: calc(100% - 48px);
+  max-width: 480px;
+  max-height: calc(100vh - 48px);
+  margin: 0;
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: none;
+  background: white;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.16);
+}
+
+.home-dialog::backdrop {
+  background: rgba(17, 24, 39, 0.45);
+}
+
+.home-dialog h2 {
+  margin: 0 0 10px;
+  font-size: 22px;
+  color: #111827;
+}
+
+.home-dialog p {
+  margin: 0 0 18px;
+  color: #4b5563;
+  line-height: 1.6;
+}
+
+.home-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.home-dialog-keep {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: white;
+  color: #374151;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-dialog-keep:hover:not(:disabled) {
+  background: #f9fafb;
+}
+
+.home-dialog-keep:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .home-application {
+    flex-wrap: wrap;
+  }
+
+  .home-cancel {
+    margin-left: auto;
+  }
+}
