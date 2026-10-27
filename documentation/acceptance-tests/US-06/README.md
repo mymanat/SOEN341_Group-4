@@ -26,14 +26,14 @@ The scenarios below follow the format used in `documentation/acceptance-tests/US
 | 4 | With another open job and a resume already uploaded, select **Attach resume**, enter a cover letter, and submit. | HTTP **201**; the chosen owned resume ID and cover letter are stored with the application. | To be recorded | ✅ PASS |
 
 **Evidence:**  
-1. Apply dialog showing optional resume and cover letter submission:
+- Apply dialog showing optional resume and cover letter submission:
 <img width="1286" height="779" alt="apply dialog" src="https://github.com/user-attachments/assets/a83296d8-690b-4b3a-9e3e-13ee72a07459" />
 
 
-2. Confirmation and Applied badge:
+- Confirmation and Applied badge:
 <img width="1198" height="777" alt="application confirmation and badge" src="https://github.com/user-attachments/assets/71bd7a72-93cd-48ef-b368-5d551db3c15a" />
 
-3. Applied job shows up on the saved jobs list:
+- Applied job shows up on the saved jobs list:
 <img width="1202" height="737" alt="saved applications" src="https://github.com/user-attachments/assets/da1da1f1-8aca-4519-b7b9-a866266e8c18" />
 
 ## AT-06.2: Prevent duplicate and invalid applications (issue to create)
@@ -53,11 +53,17 @@ The scenarios below follow the format used in `documentation/acceptance-tests/US
 - `server/tests/applications.test.js` — `returns 409 and does not create duplicates or extra history`; `returns 400 for a CLOSED job`; `returns 404 for a job that does not exist`; `rejects resume IDs belonging to another user`; `rejects a non-existent resume ID`; `rejects cover letters longer than 2000 characters`; `rejects unauthenticated users with 401`; `rejects recruiters with 403`.  
 - `server/tests/applicationController.unit.test.js` — rejects invalid job IDs, resume IDs, cover-letter inputs, and recruiter role.
 
-**Evidence to capture (files not created yet):**  
-- `AT-06.2-step1-duplicate.png` — HTTP 409 and unchanged record count.  
-- `AT-06.2-step2-closed-missing-job.png` — HTTP 400/404 responses.  
-- `AT-06.2-step3-invalid-input.png` — Invalid resume/cover-letter validation.  
-- `AT-06.2-step4-authz.png` — HTTP 401/403 responses.
+**Evidence:**  
+- Applied jobs cannot be reapplied (button cannot be clicked, shows code 409 in console for a job that has already been applied to)
+<img width="1299" height="752" alt="Capture d’écran, le 2026-10-26 à 21 06 37" src="https://github.com/user-attachments/assets/6e8c188e-b2d7-402b-a7bf-55201cc8f400" />
+
+- it is not possible to exceed 2000 characters when writing a cover letter in the box. the website simply won't allow it
+<img width="703" height="745" alt="Capture d’écran, le 2026-10-26 à 21 18 03" src="https://github.com/user-attachments/assets/02b124fc-03f4-4913-869c-a2729ecfa163" />
+
+- When applying, a job seeker can only apply with its own uploaded resume. it is not possible to apply with any other resume
+- When applying without having logged in, a user will immediately be redirected to the login page
+
+
 
 ## AT-06.3: Withdraw and reapply to a job (issue to create)
 
@@ -73,13 +79,13 @@ The scenarios below follow the format used in `documentation/acceptance-tests/US
 | 4 | Attempt to withdraw a nonexistent application or a different user's application. | HTTP **404**; other users' applications remain unchanged. | To be recorded | ✅ PASS |
 
 **Evidence:**  
-1. Withdraw option, dialog and confirmation:
+- Withdraw option, dialog and confirmation:
 <img width="1202" height="737" alt="saved applications" src="https://github.com/user-attachments/assets/7ad152ba-6a24-47bd-ae4c-edf1e9cf965f" />
 
 <img width="1239" height="751" alt="cancel confirmation" src="https://github.com/user-attachments/assets/8a9dfd3c-97aa-4ef1-bc43-3e7e7dda5969" />
 
-2. Successful withdrawal (job is opened and ready for application):
+- Successful withdrawal (job is opened and ready for application):
 <img width="1211" height="732" alt="Capture d’écran, le 2026-10-26 à 20 30 08" src="https://github.com/user-attachments/assets/fe041c89-3cd0-428f-a973-4847c754a5c0" />
 
-3. Job application/cancellation is not carried over a second user's profile and page (we can see in second user page that all jobs are opened):
+- Job application/cancellation is not carried over a second user's profile and page (we can see in second user page that all jobs are opened):
 <img width="1196" height="774" alt="ownership" src="https://github.com/user-attachments/assets/1244f269-b494-4e21-9e2a-05bbd78e07b0" />
