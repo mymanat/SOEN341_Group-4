@@ -1,0 +1,9 @@
+Date: 2026-10-26
+Category: Debugging and validation inquiry
+Task: Resolve SonarQube findings on PR #524.
+Purpose: Address reliability, readability, accessibility and test-query findings while preserving recruiter behavior.
+Prompts: "aparently some tests failed, check it and tell me which"; "specifically the sonarqube in the pr"; "can these be easily fixed"; "fix them and resend pr"
+AI response / explanation: Read the actual PR check results and ten SonarQube annotations. Explained that the GitHub Actions jobs passed while the SonarQube reliability gate failed. Split dashboard rendering into smaller components, removed nested ternaries, explicitly ignored handled async work with void, used stable metadata keys, replaced status/group roles with native output/fieldset elements, and replaced waitFor plus getByRole with findByRole.
+Validation: Frontend lint and production build passed. Added a regression check that cancelling the close confirmation keeps the posting open and sends no PATCH. The network-drive test worker timed out before any tests ran. Running from an isolated local copy passed all 9 recruiter tests, including the new cancellation check. The PR's refreshed SonarQube result will be checked after pushing.
+Decision: Update the existing feature branch and PR #524. Preserve the original workflow and API contracts.
+Reflection: Use the specific static-analysis annotations to guide a refactor, then verify user behavior and the actual remote quality gate instead of assuming that local lint proves the gate will pass.
