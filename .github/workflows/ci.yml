@@ -82,6 +82,8 @@ jobs:
       - name: Initialize SQLite database
         run: npm run db:init
 
+      - name: Run backend automated tests
+        run: npm test
       
       - name: Smoke test backend
         run: |
@@ -93,7 +95,7 @@ jobs:
           trap 'kill "$pid" 2>/dev/null || true' EXIT
 
           for i in {1..10}; do
-            if curl --fail --silent http://127.0.0.1:5000/ | grep -q "CareerConnect API running"; then
+            if curl --fail --silent http://127.0.0.1:3000/ | grep -q "CareerConnect API running"; then
               echo "Backend smoke test passed"
               exit 0
             fi

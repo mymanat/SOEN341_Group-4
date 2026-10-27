@@ -32,6 +32,52 @@
   gap: 14px;
 }
 
+.job-card-header > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+.job-status {
+  flex-shrink: 0;
+  margin-left: auto;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.job-status-opened {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.job-status-applied {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.job-status-under-review {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.job-status-interview {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.job-status-offered {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.job-status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
 .job-card-logo {
   flex-shrink: 0;
   width: 48px;
