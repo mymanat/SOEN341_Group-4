@@ -23,6 +23,7 @@ function JobSearch() {
   const [formData, setFormData] = useState(() => readFilters(searchParams));
 
   const [jobs, setJobs] = useState([]);
+  const [applicationStatuses, setApplicationStatuses] = useState({});
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
@@ -44,6 +45,20 @@ function JobSearch() {
         if (cancelled) return;
         setJobs(res.data.data);
         setPagination(res.data.pagination);
+
+        try {
+          const applicationsRes = await axios.get("/api/applications/me");
+          if (cancelled) return;
+          if (Array.isArray(applicationsRes.data)) {
+            const statuses = {};
+            for (const application of applicationsRes.data) {
+              statuses[application.job_id] = application.status;
+            }
+            setApplicationStatuses(statuses);
+          }
+        } catch {
+          if (!cancelled) setApplicationStatuses({});
+        }
       } catch (err) {
         if (cancelled) return;
         setJobs([]);
@@ -85,6 +100,85 @@ function JobSearch() {
     setSearchParams(params);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  let jobsContent;
+  if (loading) {
+    jobsContent = (
+      <div className="jobs-state">
+        <div className="jobs-spinner" aria-hidden="true"></div>
+        <p>Loading jobs...</p>
+      </div>
+    );
+  } else if (errorMessage) {
+    jobsContent = (
+      <div className="jobs-state jobs-state-error" role="alert">
+        <h2>Something went wrong</h2>
+        <p>{errorMessage}</p>
+      </div>
+    );
+  } else if (jobs.length === 0) {
+    jobsContent = (
+      <div className="jobs-state">
+        <div className="jobs-state-icon">?</div>
+        <h2>No jobs found</h2>
+        <p>
+          {hasFilters
+            ? "Try different keywords or remove some filters."
+            : "There are no open positions right now. Check back soon."}
+        </p>
+        {hasFilters && (
+          <button type="button" className="jobs-button-secondary" onClick={handleClear}>
+            Clear filters
+          </button>
+        )}
+      </div>
+    );
+  } else {
+    jobsContent = (
+      <>
+        <p className="jobs-count">
+          {pagination.total} {pagination.total === 1 ? "job" : "jobs"} found
+        </p>
+
+        <div className="jobs-grid">
+          {jobs.map((job) => (
+            <JobCard
+              key={job.id}
+              job={job}
+              searchQuery={queryString}
+              applicationStatus={applicationStatuses[job.id] || "Opened"}
+            />
+          ))}
+        </div>
+
+        {pagination.totalPages > 1 && (
+          <nav className="jobs-pagination" aria-label="Pagination">
+            <button
+              type="button"
+              className="jobs-button-secondary"
+              onClick={() => goToPage(pagination.page - 1)}
+              disabled={pagination.page <= 1}
+            >
+              Previous
+            </button>
+
+            <span>
+              Page {pagination.page} of {pagination.totalPages}
+            </span>
+
+            <button
+              type="button"
+              className="jobs-button-secondary"
+              onClick={() => goToPage(pagination.page + 1)}
+              disabled={pagination.page >= pagination.totalPages}
+            >
+              Next
+            </button>
+          </nav>
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="jobs-page">
@@ -167,70 +261,7 @@ function JobSearch() {
         </div>
       </form>
 
-      {loading ? (
-        <div className="jobs-state">
-          <div className="jobs-spinner" aria-hidden="true"></div>
-          <p>Loading jobs...</p>
-        </div>
-      ) : errorMessage ? (
-        <div className="jobs-state jobs-state-error" role="alert">
-          <h2>Something went wrong</h2>
-          <p>{errorMessage}</p>
-        </div>
-      ) : jobs.length === 0 ? (
-        <div className="jobs-state">
-          <div className="jobs-state-icon">?</div>
-          <h2>No jobs found</h2>
-          <p>
-            {hasFilters
-              ? "Try different keywords or remove some filters."
-              : "There are no open positions right now. Check back soon."}
-          </p>
-          {hasFilters && (
-            <button type="button" className="jobs-button-secondary" onClick={handleClear}>
-              Clear filters
-            </button>
-          )}
-        </div>
-      ) : (
-        <>
-          <p className="jobs-count">
-            {pagination.total} {pagination.total === 1 ? "job" : "jobs"} found
-          </p>
-
-          <div className="jobs-grid">
-            {jobs.map((job) => (
-              <JobCard key={job.id} job={job} searchQuery={queryString} />
-            ))}
-          </div>
-
-          {pagination.totalPages > 1 && (
-            <nav className="jobs-pagination" aria-label="Pagination">
-              <button
-                type="button"
-                className="jobs-button-secondary"
-                onClick={() => goToPage(pagination.page - 1)}
-                disabled={pagination.page <= 1}
-              >
-                Previous
-              </button>
-
-              <span>
-                Page {pagination.page} of {pagination.totalPages}
-              </span>
-
-              <button
-                type="button"
-                className="jobs-button-secondary"
-                onClick={() => goToPage(pagination.page + 1)}
-                disabled={pagination.page >= pagination.totalPages}
-              >
-                Next
-              </button>
-            </nav>
-          )}
-        </>
-      )}
+      {jobsContent}
 
     </div>
   );

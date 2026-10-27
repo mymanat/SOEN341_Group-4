@@ -7,13 +7,14 @@ const jobsRoutes = require("./routes/jobs");
 
 const applicationRoutes = require("./routes/applications");
 const recruiterRoutes = require("./routes/recruiter");
+const resumeRoutes = require("./routes/resume");
 
 const cors = require("cors");
 const session = require("express-session");
 
 require("dotenv").config();
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 const app = express();
 
 app.use(
@@ -32,6 +33,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobsRoutes);
 app.use("/api", applicationRoutes);
 app.use("/api/recruiter", recruiterRoutes);
+// Resume endpoints share the app session middleware.
+app.use("/api/resume", resumeRoutes);
 
 app.get("/", (req, res) => {
   res.json({

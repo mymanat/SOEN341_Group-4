@@ -1,12 +1,14 @@
 import { useState } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "./Login.css";
 
 const LOGIN_URL = "/api/auth/login";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from;
   const [errorMessage, setErrorMessage] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -23,7 +25,7 @@ function Login() {
       });
 
       const destination = response.data.user.role === "RECRUITER" ? "/recruiter/dashboard" : "/profile";
-      navigate(destination, { replace: true });
+      navigate(redirectTo || destination, { replace: true });
     } catch (error) {
       setErrorMessage(error.response?.data?.message || "Unable to sign in. Please try again.");
     }

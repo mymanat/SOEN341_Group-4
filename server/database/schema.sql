@@ -24,12 +24,22 @@ CREATE TABLE IF NOT EXISTS profiles (
         ON DELETE CASCADE
 );
 
+-- One private resume per user; applications refer to its stable ID.
+CREATE TABLE IF NOT EXISTS resumes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    original_filename TEXT NOT NULL,
+    stored_filename TEXT NOT NULL,
+    mime_type TEXT NOT NULL,
+    size_bytes INTEGER NOT NULL,
+    uploaded_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
 CREATE TABLE IF NOT EXISTS applications (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     job_id INTEGER NOT NULL,
-    resume_id INTEGER NOT NULL,
+    resume_id INTEGER,
     cover_letter TEXT,
 
     status TEXT NOT NULL DEFAULT 'Applied'
