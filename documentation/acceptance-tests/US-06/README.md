@@ -25,11 +25,16 @@ The scenarios below follow the format used in `documentation/acceptance-tests/US
 | 3 | Inspect the matching SQLite application record and status history, or use the application API/test evidence. | The record stores the correct job/user, `resume_id = NULL`, `cover_letter = ""`, status **Applied**, and exactly one initial **Applied** history entry. | To be recorded | ✅ PASS |
 | 4 | With another open job and a resume already uploaded, select **Attach resume**, enter a cover letter, and submit. | HTTP **201**; the chosen owned resume ID and cover letter are stored with the application. | To be recorded | ✅ PASS |
 
-**Evidence to capture (files not created yet):**  
-- `AT-06.1-step1-apply-dialog.png` — Apply dialog on an open job.  
-- `AT-06.1-step2-success-confirmation.png` — Confirmation and **Applied** badge.  
-- `AT-06.1-step3-application-record.png` — Saved application / history or authenticated API output.  
-- `AT-06.1-step4-attached-resume.png` — Optional resume and cover letter submission result.
+**Evidence:**  
+1. Apply dialog showing optional resume and cover letter submission:
+<img width="1286" height="779" alt="apply dialog" src="https://github.com/user-attachments/assets/a83296d8-690b-4b3a-9e3e-13ee72a07459" />
+
+
+2. Confirmation and Applied badge:
+<img width="1198" height="777" alt="application confirmation and badge" src="https://github.com/user-attachments/assets/71bd7a72-93cd-48ef-b368-5d551db3c15a" />
+
+3. Applied job shows up on the saved jobs list:
+<img width="1202" height="737" alt="saved applications" src="https://github.com/user-attachments/assets/da1da1f1-8aca-4519-b7b9-a866266e8c18" />
 
 ## AT-06.2: Prevent duplicate and invalid applications (issue to create)
 
@@ -67,8 +72,14 @@ The scenarios below follow the format used in `documentation/acceptance-tests/US
 | 3 | Apply again for the same still-open job. | New submission succeeds (HTTP **201**) and a single current application exists for that user/job. | To be recorded | ✅ PASS |
 | 4 | Attempt to withdraw a nonexistent application or a different user's application. | HTTP **404**; other users' applications remain unchanged. | To be recorded | ✅ PASS |
 
-**Evidence to capture (files not created yet):**  
-- `AT-06.3-step1-withdraw-dialog.png`  
-- `AT-06.3-step2-withdraw-confirmation.png`  
-- `AT-06.3-step3-reapply.png`  
-- `AT-06.3-step4-ownership.png`
+**Evidence:**  
+1. Withdraw option, dialog and confirmation:
+<img width="1202" height="737" alt="saved applications" src="https://github.com/user-attachments/assets/7ad152ba-6a24-47bd-ae4c-edf1e9cf965f" />
+
+<img width="1239" height="751" alt="cancel confirmation" src="https://github.com/user-attachments/assets/8a9dfd3c-97aa-4ef1-bc43-3e7e7dda5969" />
+
+2. Successful withdrawal (job is opened and ready for application):
+<img width="1211" height="732" alt="Capture d’écran, le 2026-10-26 à 20 30 08" src="https://github.com/user-attachments/assets/fe041c89-3cd0-428f-a973-4847c754a5c0" />
+
+3. Job application/cancellation is not carried over a second user's profile and page (we can see in second user page that all jobs are opened):
+<img width="1196" height="774" alt="ownership" src="https://github.com/user-attachments/assets/1244f269-b494-4e21-9e2a-05bbd78e07b0" />
