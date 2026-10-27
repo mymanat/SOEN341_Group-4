@@ -26,10 +26,19 @@ The scenarios below use the same acceptance-test reporting template as `document
 | 4 | Call the endpoint as a new seeker who has no applications. | HTTP **200** with an empty list `[]` (not an error). | To be recorded | ✅ PASS |
 
 **Evidence to capture (files not created yet):**  
-- `AT-07.1-step1-applied-status.png` — Current status visible on job details.  
-- `AT-07.1-step2-applications-response.png` — `GET /api/applications/me` results.  
-- `AT-07.1-step3-user-isolation.png` — Distinct users and scoped results.  
-- `AT-07.1-step4-empty-list.png` — Empty-list response.
+
+- Application status and button changes to reflect application status
+<img width="1198" height="777" alt="application confirmation and badge" src="https://github.com/user-attachments/assets/0f86ca9b-19e0-48ca-a5d0-abaa5dbc641c" />
+
+- After applying to 2 jobs, console lists both applications, with title, company, etc
+<img width="1313" height="774" alt="Capture d’écran, le 2026-10-26 à 21 57 05" src="https://github.com/user-attachments/assets/5c988313-0ee2-4ed1-bcda-19c59e82a4ce" />
+
+- profile 1 (left) and profile 2 (right) opened side by side on chrome. console is opened for both. both console displays the profile and the applied jobs; data of profile 1 is not shared with profile 2 and vice versa
+<img width="1383" height="817" alt="Capture d’écran, le 2026-10-26 à 22 02 50" src="https://github.com/user-attachments/assets/68ef309c-3edd-4d28-86b0-82a6e9523eaa" />
+
+- profile 3 (did not apply to any jobs): console displays emptly list
+<img width="1315" height="748" alt="Capture d’écran, le 2026-10-26 à 22 06 24" src="https://github.com/user-attachments/assets/84634070-eaba-4c92-a14a-3af057043f96" />
+
 
 ## AT-07.2: Retrieve status history and all supported statuses (issue to create)
 
@@ -46,9 +55,14 @@ The scenarios below use the same acceptance-test reporting template as `document
 **Scope note:** The existing code records **Applied** automatically when an application is created and can **read** saved history. The tests simulate later statuses by creating fixtures directly in SQLite; there is not yet a recruiter status-update endpoint in this branch. Do not present this as proof of an end-to-end recruiter update workflow.
 
 **Evidence to capture (files not created yet):**  
-- `AT-07.2-step1-initial-history.png` — Initial **Applied** entry.  
-- `AT-07.2-step2-history-order.png` — Chronological entries in API/test output.  
-- `AT-07.2-step3-supported-statuses.png` — Parameterized test output for five statuses.
+- history: applied entry
+<img width="1327" height="769" alt="Capture d’écran, le 2026-10-26 à 22 17 01" src="https://github.com/user-attachments/assets/7467de1b-928c-4a30-8c2c-1be756d69b7b" />
+
+- terminal shows "returns one application and ordered status history" and "returns allowed application status [...]. They show the details endpoint can read saved history, not that a recruiter can change a status in the app
+<img width="623" height="680" alt="Capture d’écran, le 2026-10-26 à 22 22 45" src="https://github.com/user-attachments/assets/379796af-9e53-4ad8-859f-78950c706ac8" />
+
+
+
 
 ## AT-07.3: Restrict application tracking to its owner (issue to create)
 
@@ -63,7 +77,12 @@ The scenarios below use the same acceptance-test reporting template as `document
 | 3 | Request `GET /api/applications/abc` or `/0` with invalid application IDs. | HTTP **400**. | To be recorded | ✅ PASS |
 | 4 | Request `/api/applications/me` and `/api/applications/:id` without an authenticated session. | HTTP **401** for both. | To be recorded | ✅ PASS |
 
-**Evidence to capture (files not created yet):**  
-- `AT-07.3-step1-cross-user.png` — HTTP 404 on cross-user access.  
-- `AT-07.3-step2-missing-invalid.png` — HTTP 404/400.  
-- `AT-07.3-step3-auth-required.png` — HTTP 401 responses.
+**Evidence to capture (files not created yet):**
+- application owned by job seeker B is not shown in seeker A's profile (application not found):
+<img width="1327" height="767" alt="Capture d’écran, le 2026-10-26 à 22 29 46" src="https://github.com/user-attachments/assets/46facc9a-fc7d-4947-94f5-ff5dabedf174" />
+
+- invalid application IDs<img width="552" height="216" alt="Capture d’écran, le 2026-10-26 à 22 32 48" src="https://github.com/user-attachments/assets/d2945770-e932-4e50-8152-cb19e9479bcc" />
+
+- unauthenticated calls
+<img width="1328" height="760" alt="Capture d’écran, le 2026-10-26 à 22 31 17" src="https://github.com/user-attachments/assets/88b07f0d-dc51-4bc8-bbd1-0bafc192c1a1" />
+
