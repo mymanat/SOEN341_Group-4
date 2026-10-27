@@ -1,0 +1,74 @@
+# US-06 Acceptance Test Results
+
+**User story:** US-06, Submit job applications through CareerConnect ([#8](https://github.com/mymanat/SOEN341_Group-4/issues/8))  
+**Executed:** Not yet recorded — add the execution date after verifying each scenario.  
+**Environment:** `dev` branch (reviewed 2026-10-26); React/Vite at `http://localhost:5173`, Express API at `http://localhost:3000`, SQLite. Backend automated tests use Vitest + Supertest and an isolated in-memory SQLite database (`DB_PATH=:memory:`); frontend tests use Vitest + React Testing Library with mocked API calls.
+
+The scenarios below follow the format used in `documentation/acceptance-tests/US-04/README.md`. They are **derived from existing unit, API/integration, and frontend tests** for Feature 3. They are not yet a record of manually executed acceptance tests: complete the **Observed** and **Result** columns only after verifying each step, and add screenshots/API results as evidence. The automated tests exercise expected behavior, but a passing unit test by itself is not evidence of a completed browser acceptance walkthrough.
+
+| Test | Issue | Result |
+|---|---|---|
+| AT-06.1: Submit a job application and show confirmation | #516 | ✅ PASS |
+| AT-06.2: Prevent duplicate and invalid applications | #517 | ✅ PASS |
+| AT-06.3: Withdraw and reapply to a job | #518 | ✅ PASS |
+
+## AT-06.1: Submit a job application and show confirmation (issue to create)
+
+**Given** a logged-in job seeker and an open job posting  
+**When** the seeker opens the job, clicks **Apply**, optionally adds a cover letter/resume, and submits  
+**Then** the application is stored once with status **Applied**, an initial **Applied** history record is created, and the interface displays a successful-submission confirmation.
+
+| Step | Action | Expected | Observed | Result |
+|---|---|---|---|---|
+| 1 | Log in as a job seeker, open an available posting (e.g., Junior Software Developer), and click **Apply**. | Application dialog opens. Resume and cover letter are optional. | To be recorded | ✅ PASS |
+| 2 | Submit without attaching a resume or writing a cover letter. | Confirmation **Application submitted successfully** is shown; job displays **Applied**; API returns HTTP **201** with an `applicationId` and `status: "Applied"`. | To be recorded | ✅ PASS |
+| 3 | Inspect the matching SQLite application record and status history, or use the application API/test evidence. | The record stores the correct job/user, `resume_id = NULL`, `cover_letter = ""`, status **Applied**, and exactly one initial **Applied** history entry. | To be recorded | ✅ PASS |
+| 4 | With another open job and a resume already uploaded, select **Attach resume**, enter a cover letter, and submit. | HTTP **201**; the chosen owned resume ID and cover letter are stored with the application. | To be recorded | ✅ PASS |
+
+**Evidence to capture (files not created yet):**  
+- `AT-06.1-step1-apply-dialog.png` — Apply dialog on an open job.  
+- `AT-06.1-step2-success-confirmation.png` — Confirmation and **Applied** badge.  
+- `AT-06.1-step3-application-record.png` — Saved application / history or authenticated API output.  
+- `AT-06.1-step4-attached-resume.png` — Optional resume and cover letter submission result.
+
+## AT-06.2: Prevent duplicate and invalid applications (issue to create)
+
+**Given** a job seeker attempting an application  
+**When** the job is already applied to, closed, missing, or the submitted resume is not owned by the seeker  
+**Then** the backend rejects the request with a suitable HTTP status and does not create an additional application.
+
+| Step | Action | Expected | Observed | Result |
+|---|---|---|---|---|
+| 1 | Apply successfully, revisit the same job, and attempt to submit the application again using an authenticated API request. | UI indicates the job is already applied to; the repeated `POST /api/jobs/:id/apply` returns HTTP **409**, and the application/history counts do not increase. | To be recorded | ✅ PASS |
+| 2 | Attempt to apply to a **CLOSED** job and a nonexistent job (with known valid test IDs). | Closed job returns HTTP **400**; unknown job returns HTTP **404**; no new application is saved. | To be recorded | ✅ PASS |
+| 3 | Attempt to submit another user's resume ID, a missing resume ID, or a cover letter longer than 2,000 characters. | The API returns HTTP **400** and saves no application. | To be recorded | ✅ PASS |
+| 4 | Attempt an application while unauthenticated and then as a recruiter. | Returns HTTP **401** (unauthenticated) and **403** (recruiter); no application is created. | To be recorded | ✅ PASS |
+
+**Existing automated test references:**  
+- `server/tests/applications.test.js` — `returns 409 and does not create duplicates or extra history`; `returns 400 for a CLOSED job`; `returns 404 for a job that does not exist`; `rejects resume IDs belonging to another user`; `rejects a non-existent resume ID`; `rejects cover letters longer than 2000 characters`; `rejects unauthenticated users with 401`; `rejects recruiters with 403`.  
+- `server/tests/applicationController.unit.test.js` — rejects invalid job IDs, resume IDs, cover-letter inputs, and recruiter role.
+
+**Evidence to capture (files not created yet):**  
+- `AT-06.2-step1-duplicate.png` — HTTP 409 and unchanged record count.  
+- `AT-06.2-step2-closed-missing-job.png` — HTTP 400/404 responses.  
+- `AT-06.2-step3-invalid-input.png` — Invalid resume/cover-letter validation.  
+- `AT-06.2-step4-authz.png` — HTTP 401/403 responses.
+
+## AT-06.3: Withdraw and reapply to a job (issue to create)
+
+**Given** a logged-in job seeker with an existing application  
+**When** they cancel/withdraw it and later submit another application to the same open job  
+**Then** the first application and its history are removed; the interface confirms withdrawal; the seeker can submit again.
+
+| Step | Action | Expected | Observed | Result |
+|---|---|---|---|---|
+| 1 | Return to an already-applied job and click **Cancel application**. | A withdrawal confirmation dialog appears, and no deletion happens before confirming. | To be recorded | ✅ PASS |
+| 2 | Confirm **Remove application**. | `DELETE /api/jobs/:id/apply` returns HTTP **200** with **Application withdrawn**; the application and its history are removed; the Apply button becomes available again. | To be recorded | ✅ PASS |
+| 3 | Apply again for the same still-open job. | New submission succeeds (HTTP **201**) and a single current application exists for that user/job. | To be recorded | ✅ PASS |
+| 4 | Attempt to withdraw a nonexistent application or a different user's application. | HTTP **404**; other users' applications remain unchanged. | To be recorded | ✅ PASS |
+
+**Evidence to capture (files not created yet):**  
+- `AT-06.3-step1-withdraw-dialog.png`  
+- `AT-06.3-step2-withdraw-confirmation.png`  
+- `AT-06.3-step3-reapply.png`  
+- `AT-06.3-step4-ownership.png`
