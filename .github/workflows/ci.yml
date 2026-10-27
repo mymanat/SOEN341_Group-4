@@ -1,0 +1,107 @@
+
+name: CareerConnect CI
+
+# Run when a PR targets dev/main
+# or when code is pushed to dev/main
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+
+  # FRONTEND: React + Vite
+  frontend:
+    name: Frontend Checks
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Check code quality
+        run: npm run lint
+
+      - name: Build React application
+        run: npm run build
+
+
+  # BACKEND: Express + SQLite
+  backend:
+    name: Backend Checks
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      
+      - name: Install dependencies securely
+        run: npm ci --ignore-scripts
+
+      # Explicitly build the trusted native SQLite dependency
+      - name: Build SQLite native module
+        run: npm rebuild better-sqlite3
+
+
+      - name: Check JavaScript syntax
+        run: |
+          for file in server.js config/*.js controllers/*.js database/*.js middleware/*.js routes/*.js; do
+            node --check "$file"
+          done
+
+      - name: Initialize SQLite database
+        run: npm run db:init
+
+      - name: Run backend automated tests
+        run: npm test
+      
+      - name: Smoke test backend
+        run: |
+          # Generate a temporary secret for this CI run
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+
+          node server.js > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+
+          for i in {1..10}; do
+            if curl --fail --silent http://127.0.0.1:3000/ | grep -q "CareerConnect API running"; then
+              echo "Backend smoke test passed"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          cat server.log
+          exit 1
+

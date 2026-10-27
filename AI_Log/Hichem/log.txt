@@ -1,1 +1,65 @@
-create a pdf file with your ai logs and follow sprint 1 instructions
+CAREERCONNECT - SPRINT 2 AI USAGE LOG
+Author: Hichem Sehabi
+AI tool: ChatGPT / Codex (OpenAI)
+Conversation dates: 25-26 October 2026
+Scope: Architecture guidance; debugging; validation inquiry; explaining sprint details; implementation explanation.
+Prompts are excerpts from the conversation. Responses are summarized. Reflection notes are drafts for review.
+
+========================================================================
+1. Architecture guidance
+Date: 25 October 2026
+Task: Understand how recruiter functionality fits the existing project.
+Purpose: Plan a coherent implementation using the current application structure.
+Prompt (excerpt): "check the current file structure and tell me how to begin implementation in the existing file structure"
+AI response / explanation: Mapped React pages and navigation to Express routes, controllers and the shared SQLite connection. Explained the responsibilities of RecruiterDashboard, CreateJob and recruiter role middleware. Recommended using session.userId for posting ownership and enforcing the RECRUITER role on the server.
+Validation: Checked the actual folders, jobs schema, login/session behavior and public-job filtering. Confirmed that recruiter_id and OPEN/CLOSED status already support the proposed posting workflow.
+Decision: Reuse the existing React/Axios, Express/session and better-sqlite3 architecture; derive recruiter ownership from the authenticated session.
+Reflection (draft): Frontend route checks improve navigation, while backend role and ownership checks protect the data.
+
+========================================================================
+2. Debugging
+Date: 25-26 October 2026
+Task: Explain the page-loading failure and the later server-startup crash.
+Purpose: Identify the causes of the failures and explain the corrective steps.
+Prompt (excerpt): "cant get the page to load, find the issue"
+Prompt (excerpt): "server not starting, what did you do"
+AI response / explanation: Distinguished the working API from a stalled frontend process. Vite failed to resolve @vitejs/plugin-react from the network UNC path; running from the mapped X: drive restored serving on port 5173. Later, traced Express TypeError: argument handler must be a function to getMyJobs being undefined because recruiterController.js was empty. Explained why an invalid mounted handler prevents server startup.
+Validation: Confirmed HTTP 200 responses for the frontend and API after the path correction. After the handler repair, the router loaded, backend health returned 200 and an unauthenticated recruiter request returned 401. Corrected a regression-test fixture to share the controller's CommonJS in-memory database.
+Decision: Use the mapped project drive and provide/export the controller function required by the mounted route.
+Reflection (draft): Check startup errors and actual responses to distinguish environment failures from route or controller defects.
+
+========================================================================
+3. Validation inquiry
+Date: 26 October 2026
+Task: Clarify acceptance-test format and what the existing checks establish.
+Purpose: Understand the evidence needed to validate a user story.
+Prompt (excerpt): "how can we do this"
+Prompt (excerpt): "should be just text or actual automated scripts"
+AI response / explanation: Explained that the assignment explicitly requires at least two acceptance-test cases per Sprint 1/2 story as labeled GitHub issues linked to the story and tasks. Described preconditions, Given/When/Then, reproducible steps, expected results and an execution record. Distinguished written test cases, automated checks and evidence from an integrated acceptance run.
+Validation: Checked existing issue #504 and story/task links #11, #80, #81 and #82. Verified the automation interpretation against the full Sprint 2 brief. Earlier validation in this conversation recorded 11 focused frontend/Navbar tests, a successful build/lint check and 55 backend tests after the startup repair; mocked frontend tests do not establish end-to-end publishing.
+Decision: Document acceptance cases in GitHub and record actual execution results. Automated scripts can support CI; the brief does not explicitly require automated acceptance scripts.
+Reflection (draft): A passing unit or mocked-interface test should not be reported as proof that an unfinished integrated feature works.
+
+========================================================================
+4. Explaining sprint details
+Date: 25-26 October 2026
+Task: Interpret Sprint 2 feature scope and submission requirements.
+Purpose: Separate mandatory deliverables from suggested implementation scope.
+Prompt (excerpt): "what should we implement for this sprint (sprint 2) and how should we implement it"
+Prompt (excerpt): "here is the full detail for the sprint"
+AI response / explanation: Explained that profile/resume management, job search/details, and application submission/tracking must be completed in Sprint 2. Recruiter posting management must begin and may finish in Sprint 3. Suggested an initial recruiter increment of listing owned postings, creation and closing. Also explained CI demonstration, linked acceptance-test issues, assigned tasks, project-board upkeep, meeting minutes, individual contribution logs, AI documentation and the one-page summary report.
+Validation: Read all three pages of SOEN341_CareerConnect_Sprint2.pdf, including feature scope, delivery instructions, AI usage, submission requirements and grading. Confirmed that the document does not prescribe the exact CI tool or commands.
+Decision: Treat the first three feature groups as required completion work. Record the proposed recruiter split and GitHub Actions approach as recommendations, rather than additional assignment rules.
+Reflection (draft): Use the full brief when planning and keep recommendations distinct from explicit requirements.
+
+========================================================================
+5. Implementation explanation
+Date: 25-26 October 2026
+Task: Explain how logout and the recruiter interface operate within the existing application.
+Purpose: Understand the behavior and integration responsibilities of the generated implementation.
+Prompt (excerpt): "add a logout button"
+Prompt (excerpt): "create the front end and add the required files according to the existing front end styling"
+AI response / explanation: The implementation support included generated code and explanations. For logout, explained posting to the logout endpoint, destroying the Express session, clearing connect.sid, updating navigation and returning to Login. For the recruiter interface, explained profile-based role checks, loading the owner's postings, status filtering, form submission and confirmation before closing a posting. Reused the existing styling and job-option constants.
+Validation: Compared the frontend requests and payloads with the intended API contract. Explained why the UI updates after successful requests and retains form values on failure. At the last integration check, the listing endpoint worked but the creation and closing backend endpoints were pending; no full publishing acceptance pass was claimed.
+Decision: Use relative /api requests through the existing Vite proxy and session cookies. Keep role and ownership enforcement on the server. Complete missing backend operations before treating publishing and closing as integrated functionality.
+Reflection (draft): Understand the full request/session/data flow before relying on interface behavior alone.
