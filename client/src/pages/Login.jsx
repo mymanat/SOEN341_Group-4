@@ -8,7 +8,7 @@ const LOGIN_URL = "/api/auth/login";
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const redirectTo = location.state?.from || "/profile";
+  const redirectTo = location.state?.from;
   const [errorMessage, setErrorMessage] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,12 +19,13 @@ function Login() {
 
     try {
       // Send login request to the server
-      await axios.post(LOGIN_URL, {
+      const response = await axios.post(LOGIN_URL, {
         email: email.trim().toLowerCase(),
         password: password,
       });
 
-      navigate(redirectTo, { replace: true });
+      const destination = response.data.user.role === "RECRUITER" ? "/recruiter/dashboard" : "/profile";
+      navigate(redirectTo || destination, { replace: true });
     } catch (error) {
       setErrorMessage(error.response?.data?.message || "Unable to sign in. Please try again.");
     }

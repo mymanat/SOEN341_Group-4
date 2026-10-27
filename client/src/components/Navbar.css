@@ -55,3 +55,36 @@
 .register-button:hover {
   background-color: #1d4ed8;
 }
+.logout-button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 18px;
+  background-color: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.logout-button:hover {
+  background-color: #1d4ed8;
+}
+
+.logout-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.navbar-error {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px 12px;
+  color: #b91c1c;
+}
+
+/* Allow the recruiter navigation to wrap on smaller screens. */
+@media (max-width: 900px) {
+  .navbar-container { height: auto; min-height: 72px; padding: 16px 24px; flex-wrap: wrap; gap: 16px; }
+  .navbar-links { flex-wrap: wrap; gap: 16px; }
+  .login-link { margin-left: 0; }
+}
