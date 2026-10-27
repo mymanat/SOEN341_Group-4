@@ -1,8 +1,41 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import { applicationStatusLabel } from "../utils/jobs";
 import "./Home.css";
+
+function CancelDialog({ onClose, children }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+      return () => {
+        if (dialog.open) dialog.close();
+      };
+    }
+
+    dialog.setAttribute("open", "");
+    return undefined;
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="home-dialog"
+      aria-labelledby="cancel-application-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
 
 function Home() {
   const [authState, setAuthState] = useState("loading");
@@ -154,15 +187,7 @@ function Home() {
       )}
 
       {pendingCancel && (
-        <dialog
-          className="home-dialog"
-          open
-          aria-labelledby="cancel-application-title"
-          onCancel={(event) => {
-            event.preventDefault();
-            closeCancelDialog();
-          }}
-        >
+        <CancelDialog onClose={closeCancelDialog}>
           <h2 id="cancel-application-title">Cancel this application?</h2>
           <p>
             {`This will remove your application for ${pendingCancel.job_title}${
@@ -187,7 +212,7 @@ function Home() {
               {isCancelling ? "Removing..." : "Remove application"}
             </button>
           </div>
-        </dialog>
+        </CancelDialog>
       )}
     </div>
   );
