@@ -1,6 +1,6 @@
-const fs = require("fs");
-const path = require("path");
-const { randomUUID } = require("crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const { randomUUID } = require("node:crypto");
 const db = require("../config/db");
 
 // Keep private uploads outside client/public; downloads must pass through the authenticated API.
@@ -42,7 +42,7 @@ const metadata = (resume) => ({
 });
 
 const cleanOriginalFilename = (filename) =>
-  path.basename(filename.replace(/\\/g, "/")).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 255);
+  path.basename(filename.replaceAll("\\", "/")).replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 255);
 
 const saveResumeDetails = async (existing, originalFilename, storedFilename, mimeType, size, userId) => {
   try {

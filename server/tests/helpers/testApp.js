@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+const fs = require("node:fs");
+const path = require("node:path");
 const express = require("express");
 const db = require("../../config/db");
 const jobsRoutes = require("../../routes/jobs");

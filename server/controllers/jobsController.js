@@ -1,19 +1,29 @@
 const db = require("../config/db");
 
+
+function isInvalidPositiveInteger(value) {
+  return (
+    typeof value !== "string" ||
+    !/^[1-9]\d*$/.test(value) ||
+    !Number.isSafeInteger(Number(value))
+  );
+}
+
+
 function getJobs(req, res) {
   try {
-    const allowedParams = [
-      "search",
-      "location",
-      "category",
-      "employment_type",
-      "page",
-      "limit"
-    ];
+    const allowedParams = new Set([
+  "search",
+  "location",
+  "category",
+  "employment_type",
+  "page",
+  "limit"
+]);
 
     // Reject query parameters that are not supported
     const invalidParams = Object.keys(req.query).filter(
-      (param) => !allowedParams.includes(param)
+      (param) => !allowedParams.has(param)
     );
 
     if (invalidParams.length > 0) {
@@ -60,26 +70,17 @@ function getJobs(req, res) {
     const pageText = req.query.page ?? "1";
     const limitText = req.query.limit ?? "10";
 
-    if (
-      typeof pageText !== "string" ||
-      !/^[1-9]\d*$/.test(pageText) ||
-      !Number.isSafeInteger(Number(pageText))
-    ) {
-      return res.status(400).json({
-        message: "Page must be a positive integer."
-      });
-    }
+    if (isInvalidPositiveInteger(pageText)) {
+  return res.status(400).json({
+    message: "Page must be a positive integer."
+  });
+}
 
-    if (
-      typeof limitText !== "string" ||
-      !/^[1-9]\d*$/.test(limitText) ||
-      !Number.isSafeInteger(Number(limitText)) ||
-      Number(limitText) > 50
-    ) {
-      return res.status(400).json({
-        message: "Limit must be an integer between 1 and 50."
-      });
-    }
+if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
+  return res.status(400).json({
+    message: "Limit must be an integer between 1 and 50."
+  });
+}
 
     const page = Number(pageText);
     const limit = Number(limitText);

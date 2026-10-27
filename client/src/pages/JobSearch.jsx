@@ -68,7 +68,7 @@ function JobSearch() {
       }
     };
 
-    fetchJobs();
+    void fetchJobs();
     return () => { cancelled = true; };
   }, [queryString]);
 
