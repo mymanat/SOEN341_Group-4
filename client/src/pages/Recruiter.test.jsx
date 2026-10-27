@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within, fireEvent } from "@testing-library/react";
+import { render, screen, within, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import axios from "axios";
@@ -43,6 +43,16 @@ describe("Recruiter frontend", () => {
     expect(screen.getByRole("heading", { name: "Frontend Developer" })).toBeInTheDocument();
   });
 
+  it("keeps the posting open when the close confirmation is cancelled", async () => {
+    axios.get.mockResolvedValue({ data: [jobs[0]] });
+    showPage(<RecruiterDashboard />);
+    await userEvent.click(await screen.findByRole("button", { name: "Close posting" }));
+    expect(screen.getByRole("group", { name: "Close Frontend Developer" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Keep open" }));
+    expect(screen.queryByRole("group", { name: "Close Frontend Developer" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close posting" })).toBeEnabled();
+    expect(axios.patch).not.toHaveBeenCalled();
+  });
   it("preserves the open posting when closing fails", async () => {
     axios.get.mockResolvedValue({ data: [jobs[0]] });
     axios.patch.mockRejectedValue(new Error("Unavailable"));
@@ -107,6 +117,6 @@ describe("Recruiter frontend", () => {
   it("redirects expired sessions to login", async () => {
     axios.get.mockRejectedValue({ response: { status: 401 } });
     showPage(<RecruiterDashboard />);
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Login page" })).toBeInTheDocument());
+    expect(await screen.findByRole("heading", { name: "Login page" })).toBeInTheDocument();
   });
 });
