@@ -1,10 +1,10 @@
 const bcrypt = require("bcryptjs");
 const db = require("../config/db");
+require("dotenv").config();
 
 // Sample recruiter that owns the seeded job postings
 const recruiter = {
   email: "recruiter@careerconnect.dev",
-  password: "Recruiter123!",
   username: "sample_recruiter",
   firstName: "Sample",
   lastName: "Recruiter"
@@ -180,7 +180,13 @@ function getOrCreateRecruiter() {
     return existing.id;
   }
 
-  const hashedPassword = bcrypt.hashSync(recruiter.password, 10);
+  const demoPassword = process.env.DEMO_RECRUITER_PASSWORD;
+
+  if (!demoPassword) {
+    throw new Error("DEMO_RECRUITER_PASSWORD is required to seed a new recruiter");
+  }
+
+  const hashedPassword = bcrypt.hashSync(demoPassword, 10);
 
   return db.transaction(() => {
     const result = db
