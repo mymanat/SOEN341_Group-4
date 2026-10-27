@@ -1,8 +1,41 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import { applicationStatusLabel, formatPostedDate } from "../utils/jobs";
 import "./JobDetails.css";
+
+function FloatingDialog({ titleId, onClose, children }) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return undefined;
+
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+      return () => {
+        if (dialog.open) dialog.close();
+      };
+    }
+
+    dialog.setAttribute("open", "");
+    return undefined;
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="apply-dialog"
+      aria-labelledby={titleId}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      {children}
+    </dialog>
+  );
+}
 
 function JobDetails() {
   const { id } = useParams();
@@ -315,15 +348,7 @@ function JobDetails() {
       </div>
 
       {showWithdrawDialog && (
-        <dialog
-          className="apply-dialog"
-          open
-          aria-labelledby="withdraw-dialog-title"
-          onCancel={(event) => {
-            event.preventDefault();
-            closeWithdrawDialog();
-          }}
-        >
+        <FloatingDialog titleId="withdraw-dialog-title" onClose={closeWithdrawDialog}>
           <h2 id="withdraw-dialog-title">Cancel this application?</h2>
           <p>
             This will remove your application for <strong>{job.title}</strong>{" "}
@@ -347,19 +372,11 @@ function JobDetails() {
               {isWithdrawing ? "Removing..." : "Remove application"}
             </button>
           </div>
-        </dialog>
+        </FloatingDialog>
       )}
 
       {showApplyDialog && (
-        <dialog
-          className="apply-dialog"
-          open
-          aria-labelledby="apply-dialog-title"
-          onCancel={(event) => {
-            event.preventDefault();
-            closeApplyDialog();
-          }}
-        >
+        <FloatingDialog titleId="apply-dialog-title" onClose={closeApplyDialog}>
           <h2 id="apply-dialog-title">Apply for this job</h2>
           <p>
             You are applying to <strong>{job.title}</strong> at{" "}
@@ -415,7 +432,7 @@ function JobDetails() {
               </button>
             </div>
           </form>
-        </dialog>
+        </FloatingDialog>
       )}
     </div>
   );
