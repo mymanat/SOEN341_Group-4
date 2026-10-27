@@ -159,9 +159,18 @@
   cursor: not-allowed;
 }
 
-.home-dialog {
+dialog.home-dialog {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  z-index: 200;
   width: calc(100% - 48px);
   max-width: 480px;
+  max-height: calc(100vh - 48px);
+  margin: 0;
+  overflow: auto;
+  transform: translate(-50%, -50%);
   border: none;
   background: white;
   border-radius: 14px;
