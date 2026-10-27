@@ -179,16 +179,6 @@ const login = async (req, res) => {
   }
 };
 
-const logout = (req, res) => {
-  req.session.destroy((error) => {
-    if (error) {
-      return res.status(500).json({ message: "Unable to log out. Please try again." });
-    }
-    res.clearCookie("connect.sid", { path: "/" });
-    return res.status(200).json({ message: "Logout successful" });
-  });
-};
-
 const getOwnProfile = (req, res) => {
   const profile = db.prepare(`
     SELECT profiles.*, users.email, users.role, users.created_at
@@ -291,7 +281,6 @@ const getProfile = (req, res) => {
 module.exports = {
   register,
   login,
-  logout,
   updateProfile,
   getProfile,
   getOwnProfile,

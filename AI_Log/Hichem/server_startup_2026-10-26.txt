@@ -1,9 +1,0 @@
-Date: 2026-10-26
-Task: Diagnose and fix the server startup failure.
-Purpose: Restore backend startup after recruiter routes were mounted with an empty controller.
-Prompt: "server not starting, what did you do"
-Diagnosis: routes/recruiter.js registered GET /jobs with getMyJobs, but recruiterController.js was empty. Express threw TypeError: argument handler must be a function during module loading.
-Implementation: Added and exported getMyJobs. It selects only the authenticated recruiter's postings, includes OPEN and CLOSED states, and returns a JSON array matching the frontend. Added route registration, ownership isolation, empty-result, authentication, and role checks to recruiter.test.js. Updated frontend integration notes.
-Validation: Recruiter router loads successfully. Existing nodemon restarted the backend; GET / returned HTTP 200 and the frontend-proxied GET /api/recruiter/jobs returned HTTP 401 without a session. The first regression run revealed separate ESM and CommonJS database instances in the test fixture; the fixture now uses createRequire to share the controller's in-memory database. Backend suite rerun passed all 55 tests.
-Decision: Fix the missing handler instead of disabling recruiter routing. Creation and closing endpoints remain outside this startup fix.
-Reflection: An empty controller referenced by a mounted Express route blocks the whole server. Future frontend handoffs must explicitly flag startup blockers, not only missing feature integration.

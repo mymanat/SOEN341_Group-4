@@ -3,7 +3,6 @@ const requireAuth = require("../middleware/requireAuth.js");
 const {
   register,
   login,
-  logout,
   updateProfile,
   getProfile,
   getOwnProfile,
@@ -13,7 +12,6 @@ const router = express.Router();
 
 router.post("/register", register);
 router.post("/login", login);
-router.post("/logout", logout);
 
 router.get("/profile", requireAuth, getOwnProfile);
 router.put("/profile", requireAuth, updateProfile);
