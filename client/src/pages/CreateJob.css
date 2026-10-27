@@ -1,0 +1,23 @@
+.create-job-page { max-width: 860px; }
+.create-job-back { display: inline-block; margin-bottom: 24px; }
+.create-job-card { background: white; border: 1px solid #e5e7eb; border-radius: 14px; padding: 32px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04); }
+.create-job-required { color: #6b7280; font-size: 14px; margin: 0 0 28px; }
+.create-job-fields { display: grid; gap: 20px; border: 0; padding: 0; margin: 0 0 32px; min-width: 0; }
+.create-job-fields legend { font-size: 20px; color: #111827; font-weight: 600; padding: 0; margin-bottom: 20px; }
+.create-job-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.create-job-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.create-job-field label { font-size: 14px; font-weight: 600; color: #374151; }
+.create-job-field input, .create-job-field select, .create-job-field textarea { width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 8px; background: white; color: #111827; font: inherit; }
+.create-job-field textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.create-job-field input:focus, .create-job-field select:focus, .create-job-field textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.create-job-fields:disabled { opacity: 0.7; }
+.create-job-hint { color: #6b7280; font-size: 13px; line-height: 1.5; }
+.create-job-footer { border-top: 1px solid #e5e7eb; padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+.create-job-footer p { margin: 0; max-width: 300px; color: #6b7280; font-size: 14px; line-height: 1.6; }
+.create-job-actions { display: flex; gap: 12px; }
+@media (max-width: 600px) {
+  .create-job-card { padding: 20px; }
+  .create-job-grid { grid-template-columns: 1fr; }
+  .create-job-actions { width: 100%; }
+  .create-job-actions button { flex: 1; }
+}
