@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const jobsRoutes = require("./routes/jobs");
 
 const applicationRoutes = require("./routes/applications");
+const recruiterRoutes = require("./routes/recruiter");
 
 const cors = require("cors");
 const session = require("express-session");
@@ -30,6 +31,7 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobsRoutes);
 app.use("/api", applicationRoutes);
+app.use("/api/recruiter", recruiterRoutes);
 
 app.get("/", (req, res) => {
   res.json({
@@ -40,6 +42,5 @@ app.get("/", (req, res) => {
 const server = app.listen(PORT, () => {
   console.log(`Listening on port ${PORT}.`);
 });
-
 
 module.exports = server;

@@ -17,12 +17,13 @@ function Login() {
 
     try {
       // Send login request to the server
-      await axios.post(LOGIN_URL, {
+      const response = await axios.post(LOGIN_URL, {
         email: email.trim().toLowerCase(),
         password: password,
       });
 
-      navigate("/profile", { replace: true });
+      const destination = response.data.user.role === "RECRUITER" ? "/recruiter/dashboard" : "/profile";
+      navigate(destination, { replace: true });
     } catch (error) {
       setErrorMessage(error.response?.data?.message || "Unable to sign in. Please try again.");
     }
