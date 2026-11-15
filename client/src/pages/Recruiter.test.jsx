@@ -43,6 +43,21 @@ describe("Recruiter frontend", () => {
     expect(screen.getByRole("heading", { name: "Frontend Developer" })).toBeInTheDocument();
   });
 
+  it("saves an application deadline on an open posting", async () => {
+    axios.get.mockResolvedValue({ data: [jobs[0]] });
+    axios.patch.mockResolvedValue({
+      data: { applicationDeadline: "2026-12-01T15:00:00.000Z" },
+    });
+    showPage(<RecruiterDashboard />);
+    const input = await screen.findByLabelText("Application deadline for Frontend Developer");
+    fireEvent.change(input, { target: { value: "2026-12-01T10:00" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save deadline" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/recruiter/jobs/1/deadline", {
+      applicationDeadline: new Date("2026-12-01T10:00").toISOString(),
+    });
+    expect(await screen.findByText("Application deadline saved.")).toBeInTheDocument();
+  });
+
   it("keeps the posting open when the close confirmation is cancelled", async () => {
     axios.get.mockResolvedValue({ data: [jobs[0]] });
     showPage(<RecruiterDashboard />);

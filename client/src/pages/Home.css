@@ -50,6 +50,13 @@
   color: #111827;
 }
 
+.home-section-note {
+  margin: -4px 0 16px;
+  color: #6b7280;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .home-banner {
   margin: 0 0 16px;
   padding: 12px 14px;

@@ -34,7 +34,11 @@ function renderHome() {
   );
 }
 
-function mockViewer({ profile = { role: "JOB_SEEKER" }, applications: apps = applications } = {}) {
+function mockViewer({
+  profile = { role: "JOB_SEEKER" },
+  applications: apps = applications,
+  savedJobs = [],
+} = {}) {
   axios.get.mockImplementation((url) => {
     if (url === "/api/auth/profile") {
       if (!profile) {
@@ -44,6 +48,9 @@ function mockViewer({ profile = { role: "JOB_SEEKER" }, applications: apps = app
     }
     if (url === "/api/applications/me") {
       return Promise.resolve({ data: apps });
+    }
+    if (url === "/api/notifications/saved-jobs") {
+      return Promise.resolve({ data: savedJobs });
     }
     return Promise.reject(new Error(`unexpected GET ${url}`));
   });
@@ -103,6 +110,27 @@ describe("Home page applications", () => {
     expect(await screen.findByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
     expect(screen.queryByRole("heading", { name: "Your applications" })).not.toBeInTheDocument();
     expect(axios.get).not.toHaveBeenCalledWith("/api/applications/me");
+  });
+
+  it("lists saved jobs and removes one", async () => {
+    mockViewer({
+      savedJobs: [{
+        id: 5,
+        title: "UX Designer",
+        company: "Pixel Forge",
+        application_deadline: "2026-12-01T15:00:00.000Z",
+      }],
+    });
+    axios.delete.mockResolvedValue({ status: 204 });
+    const user = userEvent.setup();
+    renderHome();
+
+    expect(await screen.findByRole("link", { name: "UX Designer" })).toHaveAttribute("href", "/jobs/5");
+    expect(screen.getByText(/Deadline /)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Unsave" }));
+
+    expect(axios.delete).toHaveBeenCalledWith("/api/notifications/saved-jobs/5");
+    expect(screen.queryByRole("link", { name: "UX Designer" })).not.toBeInTheDocument();
   });
 
   it("hides the applications list from recruiters", async () => {

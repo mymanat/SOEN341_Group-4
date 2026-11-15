@@ -1,0 +1,135 @@
+.notifications {
+  position: relative;
+}
+
+.notifications-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: white;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notifications-button:hover,
+.notifications-button[aria-expanded="true"] {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.notifications-count {
+  min-width: 20px;
+  border-radius: 999px;
+  padding: 1px 6px;
+  background: #dc2626;
+  color: white;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.notifications-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 120;
+  width: min(380px, calc(100vw - 32px));
+  max-height: min(480px, calc(100vh - 96px));
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: white;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.notifications-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.notifications-panel-header h2 {
+  margin: 0;
+  font-size: 16px;
+  color: #111827;
+}
+
+.notifications-mark-all,
+.notifications-more {
+  border: 0;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notifications-mark-all:disabled,
+.notifications-more:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.notifications-error {
+  margin: 0 0 10px;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+.notifications-empty {
+  margin: 8px 0;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.notifications-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notification-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f9fafb;
+  color: #111827;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notification-item.unread {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.notification-item strong {
+  font-size: 14px;
+}
+
+.notification-item span,
+.notification-item time {
+  color: #4b5563;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.notifications-more {
+  margin-top: 10px;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import Notifications from "./Notifications";
 import "./Navbar.css";
 
 function Navbar() {
@@ -46,6 +47,7 @@ function Navbar() {
           <Link to="/resume">Resume</Link>
           <Link to="/profile">Profile</Link>
           {user?.role === "RECRUITER" && <Link to="/recruiter/dashboard">Dashboard</Link>}
+          {isSignedIn && <Notifications />}
           {isSignedIn ? (
             <button
               type="button"
