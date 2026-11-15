@@ -46,7 +46,27 @@ function initializeDatabase() {
   const schema = fs.readFileSync(schemaPath, "utf8");
   db.exec(schema);
   makeResumeOptional(db);
+  addSeekerStatus(db);
   db.close();
+}
+
+function addSeekerStatus(db) {
+  const columns = getColumns(db, "applications");
+  if (columns.length === 0 || columns.includes("seeker_status")) {
+    return;
+  }
+
+  db.exec(`
+    ALTER TABLE applications
+    ADD COLUMN seeker_status TEXT NOT NULL DEFAULT 'Applied'
+      CHECK (seeker_status IN (
+        'Applied',
+        'Under Review',
+        'Interview',
+        'Offered',
+        'Rejected'
+      ))
+  `);
 }
 
 function makeResumeOptional(db) {
