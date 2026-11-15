@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS applications (
             'Offered',
             'Rejected'
         )),
+    
+    interview_at TEXT,
 
     applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 

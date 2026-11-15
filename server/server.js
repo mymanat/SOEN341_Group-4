@@ -1,6 +1,8 @@
 require("dotenv").config();
 require("./database/initDB");
 
+const notificationRoutes = require("./routes/notifications");
+
 const express = require("express");
 const authRoutes = require("./routes/auth");
 const jobsRoutes = require("./routes/jobs");
@@ -35,6 +37,7 @@ app.use("/api", applicationRoutes);
 app.use("/api/recruiter", recruiterRoutes);
 // Resume endpoints share the app session middleware.
 app.use("/api/resume", resumeRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
   res.json({
