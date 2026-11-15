@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import { applicationStatusLabel } from "../utils/jobs";
+import {
+  SEEKER_APPLICATION_STATUSES,
+  applicationStatusClass,
+  applicationStatusLabel,
+  seekerStatusLabel,
+} from "../utils/jobs";
 import "./Home.css";
 
 function CancelDialog({ onClose, children }) {
@@ -44,6 +49,7 @@ function Home() {
   const [errorMessage, setErrorMessage] = useState("");
   const [pendingCancel, setPendingCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [updatingId, setUpdatingId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,6 +91,46 @@ function Home() {
       cancelled = true;
     };
   }, []);
+
+  async function updateSeekerStatus(application, nextStatus) {
+    const previous = seekerStatusLabel(application.seeker_status);
+    if (nextStatus === previous || updatingId != null) return;
+
+    setErrorMessage("");
+    setUpdatingId(application.id);
+    setApplications((current) =>
+      current.map((item) =>
+        item.id === application.id ? { ...item, seeker_status: nextStatus } : item,
+      ),
+    );
+
+    try {
+      const response = await axios.patch(
+        `/api/applications/${application.id}/seeker-status`,
+        { status: nextStatus },
+      );
+      const saved = seekerStatusLabel(response.data?.seeker_status);
+      setApplications((current) =>
+        current.map((item) =>
+          item.id === application.id ? { ...item, seeker_status: saved } : item,
+        ),
+      );
+    } catch (err) {
+      setApplications((current) =>
+        current.map((item) =>
+          item.id === application.id
+            ? { ...item, seeker_status: previous }
+            : item,
+        ),
+      );
+      setErrorMessage(
+        err.response?.data?.message ||
+          "Could not update your status. Please try again.",
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  }
 
   function closeCancelDialog() {
     if (isCancelling) return;
@@ -133,6 +179,9 @@ function Home() {
             <h2 id="applications-heading">Your applications</h2>
             <Link to="/jobs">Browse jobs</Link>
           </div>
+          <p className="home-section-note">
+            Note: You can customize your status on each application.
+          </p>
 
           {errorMessage && (
             <p className="home-banner" role="alert">
@@ -149,8 +198,9 @@ function Home() {
           {applications.length > 0 && (
             <ul className="home-applications">
               {applications.map((application) => {
-                const status = applicationStatusLabel(application.status);
-                const statusClass = status.toLowerCase().replace(" ", "-");
+                const recruiterStatus = applicationStatusLabel(application.status);
+                const personalStatus = seekerStatusLabel(application.seeker_status);
+                const isUpdating = updatingId === application.id;
 
                 return (
                   <li key={application.id} className="home-application">
@@ -166,15 +216,46 @@ function Home() {
                       )}
                     </div>
 
-                    <span className={`job-status job-status-${statusClass}`}>
-                      {status}
-                    </span>
+                    <div className="home-status-group">
+                      <span className="home-status-caption">Recruiter status</span>
+                      <span
+                        className={`job-status job-status-${applicationStatusClass(recruiterStatus)}`}
+                        aria-label={`Recruiter status for ${application.job_title}`}
+                      >
+                        {recruiterStatus}
+                      </span>
+                    </div>
+
+                    <div className="home-status-field">
+                      <label
+                        className="home-status-caption"
+                        htmlFor={`seeker-status-${application.id}`}
+                      >
+                        Your status
+                      </label>
+                      <select
+                        id={`seeker-status-${application.id}`}
+                        className={`home-status-select job-status job-status-${applicationStatusClass(personalStatus)}`}
+                        value={personalStatus}
+                        aria-label={`Your status for ${application.job_title}`}
+                        disabled={isUpdating || isCancelling}
+                        onChange={(event) =>
+                          updateSeekerStatus(application, event.target.value)
+                        }
+                      >
+                        {SEEKER_APPLICATION_STATUSES.map((option) => (
+                          <option key={option} value={option}>
+                            {option}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
                     <button
                       type="button"
                       className="home-cancel"
                       onClick={() => setPendingCancel(application)}
-                      disabled={isCancelling}
+                      disabled={isCancelling || isUpdating}
                     >
                       Cancel
                     </button>

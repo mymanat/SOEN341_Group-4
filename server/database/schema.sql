@@ -51,6 +51,17 @@ CREATE TABLE IF NOT EXISTS applications (
             'Rejected'
         )),
 
+    -- Personal tracking status. The job seeker can change this without
+    -- affecting the recruiter-managed status above.
+    seeker_status TEXT NOT NULL DEFAULT 'Applied'
+        CHECK (seeker_status IN (
+            'Applied',
+            'Under Review',
+            'Interview',
+            'Offered',
+            'Rejected'
+        )),
+
     applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 
     FOREIGN KEY (user_id) REFERENCES users(id),
