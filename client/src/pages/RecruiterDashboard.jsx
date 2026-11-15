@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { formatPostedDate, formatTimestamp } from "../utils/jobs";
+import { SEEKER_APPLICATION_STATUSES, formatPostedDate, formatTimestamp } from "../utils/jobs";
 import "./RecruiterDashboard.css";
 
 const STATUS_LABELS = { OPEN: "Open", CLOSED: "Closed" };
@@ -160,6 +160,122 @@ function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onCl
   );
 }
 
+function ApplicationCard({ application, disabled, onUpdated }) {
+  const [status, setStatus] = useState(application.status);
+  const [interviewAt, setInterviewAt] = useState(toDatetimeLocal(application.interview_at));
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const name = application.applicant_name;
+
+  async function save(event) {
+    event.preventDefault();
+    setErrorMessage("");
+    const body = { status };
+    if (status === "Interview" && interviewAt) {
+      const parsed = new Date(interviewAt);
+      if (Number.isNaN(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+        setErrorMessage("Interview time must be in the future.");
+        return;
+      }
+      body.interviewAt = parsed.toISOString();
+    }
+    setSaving(true);
+    try {
+      const { data } = await axios.patch(`/api/recruiter/applications/${application.id}/status`, body);
+      onUpdated(application.id, data);
+    } catch (error) {
+      setErrorMessage(error.response?.data?.message || "Could not update this application.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <article className="recruiter-posting" aria-labelledby={`application-${application.id}`}>
+      <div className="recruiter-posting-heading">
+        <div>
+          <p className="recruiter-company">{application.job_title}</p>
+          <h3 id={`application-${application.id}`}>{name}</h3>
+        </div>
+        <span className="recruiter-status recruiter-status-open">{application.status}</span>
+      </div>
+      <p className="recruiter-deadline-note">{application.applicant_email}</p>
+      {application.applied_at && (
+        <p className="recruiter-deadline-note">{`Applied ${formatTimestamp(application.applied_at)}`}</p>
+      )}
+      {application.interview_at && (
+        <p className="recruiter-deadline-note">{`Interview ${formatTimestamp(application.interview_at)}`}</p>
+      )}
+      {application.cover_letter && <p className="recruiter-description">{application.cover_letter}</p>}
+      <form className="recruiter-application-form" onSubmit={(event) => { void save(event); }}>
+        <label htmlFor={`status-${application.id}`}>
+          {`Status for ${name}`}
+          <select
+            id={`status-${application.id}`}
+            value={status}
+            disabled={disabled || saving}
+            onChange={(event) => setStatus(event.target.value)}
+          >
+            {SEEKER_APPLICATION_STATUSES.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+        </label>
+        {status === "Interview" && (
+          <label htmlFor={`interview-${application.id}`}>
+            {`Interview time for ${name}`}
+            <input
+              id={`interview-${application.id}`}
+              type="datetime-local"
+              value={interviewAt}
+              disabled={disabled || saving}
+              onChange={(event) => setInterviewAt(event.target.value)}
+            />
+          </label>
+        )}
+        <button className="recruiter-button recruiter-button-primary" type="submit" disabled={disabled || saving}>
+          {saving ? "Updating..." : `Update ${name}`}
+        </button>
+      </form>
+      {errorMessage && <p role="alert">{errorMessage}</p>}
+    </article>
+  );
+}
+
+function ApplicationsSection({ applications, errorMessage, disabled, onRetry, onUpdated }) {
+  let body = <p className="recruiter-section-note">No applications yet. When a candidate applies, you can update their status from here.</p>;
+  if (errorMessage) {
+    body = (
+      <div className="recruiter-state">
+        <p role="alert">{errorMessage}</p>
+        <button className="recruiter-button recruiter-button-secondary" onClick={onRetry}>Try again</button>
+      </div>
+    );
+  } else if (applications.length > 0) {
+    body = (
+      <div className="recruiter-postings">
+        {applications.map((application) => (
+          <ApplicationCard key={application.id} application={application} disabled={disabled} onUpdated={onUpdated} />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <section className="recruiter-applications" aria-labelledby="recruiter-applications-heading">
+      <div className="recruiter-toolbar">
+        <h2 id="recruiter-applications-heading">Applications <span>({applications.length})</span></h2>
+      </div>
+      {applications.length > 0 && (
+        <p className="recruiter-section-note">
+          Another status notifies the candidate of an application update. Interview sends an invitation, including the time when you set one.
+        </p>
+      )}
+      {body}
+    </section>
+  );
+}
+
 function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
   const visibleJobs = jobs.filter((job) => filter === "ALL" || job.status === filter);
   const openCount = jobs.filter((job) => job.status === "OPEN").length;
@@ -204,6 +320,8 @@ function RecruiterDashboard() {
   const navigate = useNavigate();
   const location = useLocation();
   const [jobs, setJobs] = useState([]);
+  const [applications, setApplications] = useState([]);
+  const [applicationsError, setApplicationsError] = useState("");
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState(location.state?.postingCreated ? "Your job posting has been published." : "");
@@ -216,23 +334,38 @@ function RecruiterDashboard() {
   useEffect(() => {
     let cancelled = false;
     const fetchJobs = async () => {
-      try {
-        const { data } = await axios.get("/api/recruiter/jobs");
-        if (cancelled) return;
-        if (!Array.isArray(data)) throw new Error("Invalid posting response");
-        setJobs(data);
-      } catch (error) {
-        if (cancelled) return;
-        if (error.response?.status === 401) {
-          navigate("/login", { replace: true });
-          return;
-        }
-        setErrorMessage(error.response?.status === 403
+      const jobsRequest = axios.get("/api/recruiter/jobs");
+      const applicationsRequest = axios.get("/api/recruiter/applications");
+      const [jobsResult, applicationsResult] = await Promise.allSettled([jobsRequest, applicationsRequest]);
+      if (cancelled) return;
+
+      const rejectedStatus = [jobsResult, applicationsResult]
+        .filter((result) => result.status === "rejected")
+        .map((result) => result.reason?.response?.status);
+      if (rejectedStatus.includes(401)) {
+        navigate("/login", { replace: true });
+        return;
+      }
+
+      if (jobsResult.status === "fulfilled" && Array.isArray(jobsResult.value.data)) {
+        setJobs(jobsResult.value.data);
+      } else {
+        setErrorMessage(jobsResult.reason?.response?.status === 403
           ? "You do not have permission to view these postings."
           : "We could not load your postings. Please try again.");
-      } finally {
-        if (!cancelled) setLoading(false);
       }
+
+      if (applicationsResult.status === "fulfilled" && Array.isArray(applicationsResult.value.data)) {
+        setApplications(applicationsResult.value.data);
+        setApplicationsError("");
+      } else {
+        setApplications([]);
+        setApplicationsError(applicationsResult.reason?.response?.status === 403
+          ? "You do not have permission to view these applications."
+          : "We could not load applications. Please try again.");
+      }
+
+      setLoading(false);
     };
     void fetchJobs();
     return () => { cancelled = true; };
@@ -241,7 +374,18 @@ function RecruiterDashboard() {
   const retry = () => {
     setLoading(true);
     setErrorMessage("");
+    setApplicationsError("");
     setAttempt((value) => value + 1);
+  };
+
+  const updateApplication = (id, data) => {
+    setApplications((current) => current.map((item) => (
+      item.id === id ? { ...item, status: data.status, interview_at: data.interviewAt ?? null } : item
+    )));
+    setActionError("");
+    setSuccessMessage(data.message === "No changes"
+      ? "That application is already up to date."
+      : "The candidate was notified of this update.");
   };
 
   const changeFilter = (status) => {
@@ -289,9 +433,13 @@ function RecruiterDashboard() {
   };
 
   let content = (
-    <PostingOverview jobs={jobs} filter={filter} onFilterChange={changeFilter}
-      confirmId={confirmId} closingId={closingId} onRequestClose={requestClose}
-      onCancel={cancelClose} onClose={closeJob} onDeadlineUpdated={updateDeadline} />
+    <>
+      <ApplicationsSection applications={applications} errorMessage={applicationsError}
+        disabled={closingId !== null} onRetry={retry} onUpdated={updateApplication} />
+      <PostingOverview jobs={jobs} filter={filter} onFilterChange={changeFilter}
+        confirmId={confirmId} closingId={closingId} onRequestClose={requestClose}
+        onCancel={cancelClose} onClose={closeJob} onDeadlineUpdated={updateDeadline} />
+    </>
   );
   if (loading) {
     content = <output className="recruiter-state">Loading your postings...</output>;
@@ -311,7 +459,7 @@ function RecruiterDashboard() {
         <div>
           <p className="recruiter-label">Recruiter workspace</p>
           <h1>Your job postings</h1>
-          <p>Create opportunities and manage your open positions.</p>
+          <p>Review applicants, send updates, and manage your open positions.</p>
         </div>
         <Link className="recruiter-button recruiter-button-primary" to="/recruiter/jobs/new">Create posting</Link>
       </header>

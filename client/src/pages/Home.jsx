@@ -120,7 +120,6 @@ function Home() {
     };
   }, []);
 
-<<<<<<< HEAD
   async function unsaveJob(job) {
     setSavedError("");
     setUnsavingId(job.id);
@@ -131,7 +130,9 @@ function Home() {
       setSavedError(err.response?.data?.message || "Could not remove this saved job.");
     } finally {
       setUnsavingId(null);
-=======
+    }
+  }
+
   async function updateSeekerStatus(application, nextStatus) {
     const previous = seekerStatusLabel(application.seeker_status);
     if (nextStatus === previous || updatingId != null) return;
@@ -169,7 +170,6 @@ function Home() {
       );
     } finally {
       setUpdatingId(null);
->>>>>>> origin/dev
     }
   }
 

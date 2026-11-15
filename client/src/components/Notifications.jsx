@@ -152,7 +152,7 @@ function Notifications() {
                 const className = unread ? "notification-item unread" : "notification-item";
                 const body = (
                   <>
-                    <strong>{item.title}</strong>
+                    {unread ? <strong>{item.title}</strong> : <span className="notification-title">{item.title}</span>}
                     <span>{item.message}</span>
                     <time dateTime={item.created_at}>{formatTimestamp(item.created_at)}</time>
                   </>

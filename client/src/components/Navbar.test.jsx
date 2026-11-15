@@ -92,6 +92,50 @@ describe("Navbar logout", () => {
     expect(await screen.findByRole("heading", { name: "Job page" })).toBeInTheDocument();
   });
 
+  it("keeps read notifications in the inbox and bolds only unread ones", async () => {
+    axios.get.mockImplementation((url) => {
+      if (url === "/api/auth/profile") {
+        return Promise.resolve({ data: { role: "JOB_SEEKER" } });
+      }
+      if (url === "/api/notifications/unread-count") {
+        return Promise.resolve({ data: { unreadCount: 1 } });
+      }
+      if (url === "/api/notifications") {
+        return Promise.resolve({
+          data: {
+            notifications: [
+              {
+                id: 4,
+                title: "Interview invitation",
+                message: "Your interview is scheduled.",
+                link: "/jobs/3",
+                is_read: 0,
+                created_at: "2026-11-15 18:00:00",
+              },
+              {
+                id: 3,
+                title: "Application status updated",
+                message: "Your application is now Under Review.",
+                link: "/jobs/2",
+                is_read: 1,
+                created_at: "2026-11-14 18:00:00",
+              },
+            ],
+            hasMore: false,
+            unreadCount: 1,
+          },
+        });
+      }
+      return Promise.reject(new Error(`unexpected GET ${url}`));
+    });
+    renderNavbar();
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Notifications, 1 unread" }));
+    expect(await screen.findByText("Interview invitation")).toHaveProperty("tagName", "STRONG");
+    expect(screen.getByText("Application status updated")).toHaveProperty("tagName", "SPAN");
+    expect(screen.getByRole("link", { name: /Your application is now Under Review/ })).toBeInTheDocument();
+  });
+
   it("shows guest links when there is no session", async () => {
     axios.get.mockRejectedValue({ response: { status: 401 } });
     renderNavbar("/login");
