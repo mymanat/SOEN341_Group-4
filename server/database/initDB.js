@@ -2,6 +2,10 @@ const fs = require("fs");
 const path = require("path");
 const Database = require("better-sqlite3");
 
+const {
+  ensureNotificationColumns,
+} = require("./ensureNotificationColumns");
+
 const dbPath = path.join(__dirname, "careerconnect.db");
 const schemaPath = path.join(__dirname, "schema.sql");
 
@@ -44,9 +48,14 @@ function initializeDatabase() {
   }
 
   const schema = fs.readFileSync(schemaPath, "utf8");
-  db.exec(schema);
-  makeResumeOptional(db);
-  db.close();
+
+db.exec(schema);
+makeResumeOptional(db);
+
+// Upgrade existing databases without deleting their data
+ensureNotificationColumns(db);
+
+db.close();
 }
 
 function makeResumeOptional(db) {
