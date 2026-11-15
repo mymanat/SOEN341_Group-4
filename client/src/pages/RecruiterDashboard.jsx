@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { formatPostedDate } from "../utils/jobs";
+import { formatPostedDate, formatTimestamp } from "../utils/jobs";
 import "./RecruiterDashboard.css";
 
 const STATUS_LABELS = { OPEN: "Open", CLOSED: "Closed" };
@@ -26,6 +26,79 @@ function EmptyPostings({ hasPostings, onShowAll }) {
   );
 }
 
+function toDatetimeLocal(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (part) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function DeadlineEditor({ job, disabled, onUpdated }) {
+  const [value, setValue] = useState(toDatetimeLocal(job.application_deadline));
+  const [saving, setSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function save(applicationDeadline) {
+    setSaving(true);
+    setErrorMessage("");
+    try {
+      const { data } = await axios.patch(`/api/recruiter/jobs/${job.id}/deadline`, {
+        applicationDeadline,
+      });
+      onUpdated(job.id, data.applicationDeadline ?? null);
+      setValue(toDatetimeLocal(data.applicationDeadline));
+    } catch (error) {
+      setErrorMessage(error.response?.data?.message || "Could not update the application deadline.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form
+      className="recruiter-deadline"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!value) return;
+        const parsed = new Date(value);
+        if (Number.isNaN(parsed.getTime())) {
+          setErrorMessage("Enter a valid date and time.");
+          return;
+        }
+        void save(parsed.toISOString());
+      }}
+    >
+      <label htmlFor={`deadline-${job.id}`}>Application deadline</label>
+      <input
+        id={`deadline-${job.id}`}
+        type="datetime-local"
+        value={value}
+        aria-label={`Application deadline for ${job.title}`}
+        onChange={(event) => setValue(event.target.value)}
+        disabled={disabled || saving}
+      />
+      <div className="recruiter-posting-actions">
+        <button className="recruiter-button recruiter-button-secondary" type="submit" disabled={disabled || saving || !value}>
+          {saving ? "Saving..." : "Save deadline"}
+        </button>
+        {job.application_deadline && (
+          <button
+            className="recruiter-button recruiter-button-secondary"
+            type="button"
+            disabled={disabled || saving}
+            onClick={() => { void save(null); }}
+          >
+            Remove deadline
+          </button>
+        )}
+      </div>
+      <p>Job seekers who save this posting are reminded during the 48 hours before this time.</p>
+      {errorMessage && <p role="alert">{errorMessage}</p>}
+    </form>
+  );
+}
+
 function PostingActions({ job, isBusy, onRequestClose }) {
   if (job.status !== "OPEN") return <span>No longer accepting applications</span>;
 
@@ -37,7 +110,7 @@ function PostingActions({ job, isBusy, onRequestClose }) {
   );
 }
 
-function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onClose }) {
+function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
   const isBusy = closingId !== null;
   const statusClass = job.status === "OPEN" ? "recruiter-status-open" : "recruiter-status-closed";
   const statusLabel = STATUS_LABELS[job.status] || job.status;
@@ -60,6 +133,13 @@ function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onCl
         {metadata.map(({ field, value }) => <li key={field}>{value}</li>)}
       </ul>
       <p className="recruiter-description">{job.description}</p>
+      {job.status === "OPEN" ? (
+        <DeadlineEditor job={job} disabled={isBusy} onUpdated={onDeadlineUpdated} />
+      ) : job.application_deadline && (
+        <p className="recruiter-deadline-note">
+          {`Application deadline ${formatTimestamp(job.application_deadline)}`}
+        </p>
+      )}
       <div className="recruiter-posting-footer">
         <span>{formatPostedDate(job.created_at)}</span>
         <PostingActions job={job} isBusy={isBusy} onRequestClose={onRequestClose} />
@@ -80,7 +160,7 @@ function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onCl
   );
 }
 
-function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, onRequestClose, onCancel, onClose }) {
+function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
   const visibleJobs = jobs.filter((job) => filter === "ALL" || job.status === filter);
   const openCount = jobs.filter((job) => job.status === "OPEN").length;
   const closedCount = jobs.filter((job) => job.status === "CLOSED").length;
@@ -90,7 +170,8 @@ function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, o
       <div className="recruiter-postings">
         {visibleJobs.map((job) => (
           <PostingCard key={job.id} job={job} confirmId={confirmId} closingId={closingId}
-            onRequestClose={onRequestClose} onCancel={onCancel} onClose={onClose} />
+            onRequestClose={onRequestClose} onCancel={onCancel} onClose={onClose}
+            onDeadlineUpdated={onDeadlineUpdated} />
         ))}
       </div>
     );
@@ -179,6 +260,14 @@ function RecruiterDashboard() {
     setActionError("");
   };
 
+  const updateDeadline = (id, applicationDeadline) => {
+    setJobs((current) => current.map((item) => (
+      item.id === id ? { ...item, application_deadline: applicationDeadline } : item
+    )));
+    setActionError("");
+    setSuccessMessage(applicationDeadline ? "Application deadline saved." : "Application deadline removed.");
+  };
+
   const closeJob = async (job) => {
     setClosingId(job.id);
     setActionError("");
@@ -202,7 +291,7 @@ function RecruiterDashboard() {
   let content = (
     <PostingOverview jobs={jobs} filter={filter} onFilterChange={changeFilter}
       confirmId={confirmId} closingId={closingId} onRequestClose={requestClose}
-      onCancel={cancelClose} onClose={closeJob} />
+      onCancel={cancelClose} onClose={closeJob} onDeadlineUpdated={updateDeadline} />
   );
   if (loading) {
     content = <output className="recruiter-state">Loading your postings...</output>;

@@ -93,6 +93,33 @@
   cursor: default;
 }
 
+.job-details-save {
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 11px 20px;
+  background: white;
+  color: #1d4ed8;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.job-details-save:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.job-details-save:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.job-details-reminder {
+  margin: 16px 0 0;
+  color: #4b5563;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .job-details-banner {
   display: block;
   margin: 0 0 16px;
