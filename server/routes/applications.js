@@ -5,7 +5,8 @@ const {
   applyToJob,
   withdrawApplication,
   getMyApplications,
-  getApplicationDetails
+  getApplicationDetails,
+  updateSeekerStatus,
 } = require("../controllers/applicationController");
 
 const router = express.Router();
@@ -15,6 +16,7 @@ router.delete("/jobs/:id/apply", requireAuth, withdrawApplication);
 
 router.get("/applications/me", requireAuth, getMyApplications);
 
+router.patch("/applications/:id/seeker-status", requireAuth, updateSeekerStatus);
 router.get("/applications/:id", requireAuth, getApplicationDetails);
 
 module.exports = router;
