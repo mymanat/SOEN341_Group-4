@@ -116,6 +116,7 @@ describe("US-06 — POST /api/jobs/:id/apply", () => {
       resume_id: null,
       cover_letter: "",
       status: "Applied",
+      seeker_status: "Applied",
     });
     expect(db.prepare("SELECT status FROM application_status_history WHERE application_id = ?")
       .all(saved.id)).toEqual([{ status: "Applied" }]);
@@ -247,6 +248,7 @@ describe("US-07 — GET /api/applications/me", () => {
       "Frontend Developer Intern", "Junior Software Developer",
     ]);
     expect(response.body[0].status).toBe("Under Review");
+    expect(response.body[0].seeker_status).toBe("Applied");
   });
 
   it("requires authentication", async () => {
@@ -306,6 +308,97 @@ describe("US-07 — GET /api/applications/:id", () => {
   it("requires authentication", async () => {
     const response = await request(appAs({ userId: null }))
       .get("/api/applications/1");
+    expect(response.status).toBe(401);
+  });
+});
+
+describe("PATCH /api/applications/:id/seeker-status", () => {
+  it("updates the seeker's status without changing the recruiter status or history", async () => {
+    const id = insertApplication({ status: "Under Review" });
+    insertHistory(id, "Applied", "2026-10-20 10:00:00");
+    insertHistory(id, "Under Review", "2026-10-21 10:00:00");
+
+    const response = await request(appAs())
+      .patch(`/api/applications/${id}/seeker-status`)
+      .send({ status: "Interview" });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      message: "Your status was updated",
+      seeker_status: "Interview",
+    });
+    expect(db.prepare("SELECT status, seeker_status FROM applications WHERE id = ?").get(id))
+      .toEqual({ status: "Under Review", seeker_status: "Interview" });
+    expect(count("application_status_history")).toBe(2);
+  });
+
+  it.each(["Applied", "Under Review", "Interview", "Offered", "Rejected"])(
+    "accepts seeker status '%s'",
+    async (status) => {
+      const id = insertApplication();
+      const response = await request(appAs())
+        .patch(`/api/applications/${id}/seeker-status`)
+        .send({ status });
+      expect(response.status).toBe(200);
+      expect(response.body.seeker_status).toBe(status);
+    },
+  );
+
+  it.each(["Opened", "interview", "", null])(
+    "rejects invalid seeker status %j",
+    async (status) => {
+      const id = insertApplication({ status: "Applied" });
+      const response = await request(appAs())
+        .patch(`/api/applications/${id}/seeker-status`)
+        .send({ status });
+      expect(response.status).toBe(400);
+      expect(db.prepare("SELECT seeker_status FROM applications WHERE id = ?").get(id))
+        .toEqual({ seeker_status: "Applied" });
+    },
+  );
+
+  it("returns 404 for another user's application and does not change it", async () => {
+    const id = insertApplication({ userId: seekerB, status: "Offered" });
+    const response = await request(appAs())
+      .patch(`/api/applications/${id}/seeker-status`)
+      .send({ status: "Rejected" });
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("Application not found");
+    expect(db.prepare("SELECT status, seeker_status FROM applications WHERE id = ?").get(id))
+      .toEqual({ status: "Offered", seeker_status: "Applied" });
+  });
+
+  it("returns 404 for a missing application", async () => {
+    const response = await request(appAs())
+      .patch("/api/applications/99999/seeker-status")
+      .send({ status: "Interview" });
+    expect(response.status).toBe(404);
+  });
+
+  it.each(["0", "-1", "abc", "1.5"])(
+    "returns 400 for invalid application ID '%s'",
+    async (id) => {
+      const response = await request(appAs())
+        .patch(`/api/applications/${id}/seeker-status`)
+        .send({ status: "Interview" });
+      expect(response.status).toBe(400);
+    },
+  );
+
+  it("rejects recruiters with 403", async () => {
+    const id = insertApplication();
+    const response = await request(appAs({ role: "RECRUITER" }))
+      .patch(`/api/applications/${id}/seeker-status`)
+      .send({ status: "Rejected" });
+    expect(response.status).toBe(403);
+    expect(db.prepare("SELECT seeker_status FROM applications WHERE id = ?").get(id))
+      .toEqual({ seeker_status: "Applied" });
+  });
+
+  it("requires authentication", async () => {
+    const response = await request(appAs({ userId: null }))
+      .patch("/api/applications/1/seeker-status")
+      .send({ status: "Interview" });
     expect(response.status).toBe(401);
   });
 });

@@ -24,8 +24,21 @@ export const APPLICATION_STATUSES = [
   "Rejected",
 ];
 
+// Statuses a job seeker can assign to their own application tracking.
+export const SEEKER_APPLICATION_STATUSES = APPLICATION_STATUSES.filter(
+  (status) => status !== "Opened",
+);
+
 export function applicationStatusLabel(status) {
   return APPLICATION_STATUSES.includes(status) ? status : "Opened";
+}
+
+export function seekerStatusLabel(status) {
+  return SEEKER_APPLICATION_STATUSES.includes(status) ? status : "Applied";
+}
+
+export function applicationStatusClass(status) {
+  return status.toLowerCase().replace(" ", "-");
 }
 
 // SQLite stores created_at in UTC as "YYYY-MM-DD HH:MM:SS"
