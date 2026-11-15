@@ -1,6 +1,11 @@
 
 const db = require("../config/db");
 
+const {
+  createNotification,
+  NOTIFICATION_TYPES,
+} = require("../services/notificationService");
+
 function isPositiveId(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
@@ -89,23 +94,42 @@ function getApplyConflict({ userId, jobId, resumeId }) {
 
 function insertApplication(userId, jobId, resumeId, coverLetter) {
   return db.transaction(() => {
-    const result = db
-      .prepare(
-        `INSERT INTO applications
-          (user_id, job_id, resume_id, cover_letter)
-        VALUES (?, ?, ?, ?)`,
-      )
-      .run(userId, jobId, resumeId, coverLetter);
+
+    // 1. Insert the new application
+    const result = db.prepare(`
+      INSERT INTO applications
+        (user_id, job_id, resume_id, cover_letter)
+      VALUES (?, ?, ?, ?)
+    `).run(userId, jobId, resumeId, coverLetter);
 
     const applicationId = Number(result.lastInsertRowid);
 
-    db.prepare(
-      `INSERT INTO application_status_history
+    // 2. Insert initial application status history
+    db.prepare(`
+      INSERT INTO application_status_history
         (application_id, status)
-      VALUES (?, 'Applied')`,
-    ).run(applicationId);
+      VALUES (?, 'Applied')
+    `).run(applicationId);
+
+    // 3. Get the recruiter who owns the job
+    const job = db.prepare(`
+      SELECT recruiter_id, title
+      FROM jobs
+      WHERE id = ?
+    `).get(jobId);
+
+    // 4. Create a notification for the recruiter
+    createNotification({
+      userId: job.recruiter_id,
+      type: NOTIFICATION_TYPES.NEW_APPLICATION,
+      title: "New job application",
+      message: `A candidate applied for ${job.title}.`,
+      link: "/recruiter/dashboard",
+      eventKey: `new-application:${applicationId}`,
+    });
 
     return applicationId;
+
   })();
 }
 
