@@ -72,13 +72,14 @@ function insertApplication({
   resumeId = null,
   coverLetter = "",
   status = "Applied",
+  seekerStatus = "Applied",
   appliedAt = "2026-10-20 10:00:00",
 } = {}) {
   return Number(db.prepare(`
     INSERT INTO applications
-      (user_id, job_id, resume_id, cover_letter, status, applied_at)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `).run(userId, jobId, resumeId, coverLetter, status, appliedAt).lastInsertRowid);
+      (user_id, job_id, resume_id, cover_letter, status, seeker_status, applied_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(userId, jobId, resumeId, coverLetter, status, seekerStatus, appliedAt).lastInsertRowid);
 }
 
 function insertHistory(applicationId, status, changedAt) {
@@ -251,10 +252,147 @@ describe("US-07 — GET /api/applications/me", () => {
     expect(response.body[0].seeker_status).toBe("Applied");
   });
 
+  it("filters applications by seeker status", async () => {
+  insertApplication({
+    jobId: 1,
+    seekerStatus: "Applied",
+  });
+
+  insertApplication({
+    jobId: 2,
+    seekerStatus: "Interview",
+  });
+
+  const response = await request(appAs())
+    .get("/api/applications/me?status=Interview");
+
+  expect(response.status).toBe(200);
+  expect(response.body).toHaveLength(1);
+  expect(response.body[0].seeker_status).toBe("Interview");
+});
+
+it("sorts applications oldest first", async () => {
+  insertApplication({
+    jobId: 1,
+    appliedAt: "2026-10-20 10:00:00",
+  });
+
+  insertApplication({
+    jobId: 2,
+    appliedAt: "2026-10-22 10:00:00",
+  });
+
+  const response = await request(appAs())
+    .get("/api/applications/me?sort=oldest");
+
+  expect(response.status).toBe(200);
+  expect(response.body[0].job_id).toBe(1);
+  expect(response.body[1].job_id).toBe(2);
+});
+
+it("rejects an invalid status filter", async () => {
+  const response = await request(appAs())
+    .get("/api/applications/me?status=Opened");
+
+  expect(response.status).toBe(400);
+});
+
+it("rejects an invalid sorting option", async () => {
+  const response = await request(appAs())
+    .get("/api/applications/me?sort=random");
+
+  expect(response.status).toBe(400);
+});
+
   it("requires authentication", async () => {
     const response = await request(appAs({ userId: null }))
       .get("/api/applications/me");
     expect(response.status).toBe(401);
+  });
+});
+
+describe("US-07 — GET /api/applications/me/analytics", () => {
+  it("returns zero counts when the seeker has no applications", async () => {
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics");
+
+    expect(response.status).toBe(200);
+    expect(response.body.totalApplications).toBe(0);
+
+    expect(response.body.statusCounts).toEqual({
+      Applied: 0,
+      "Under Review": 0,
+      Interview: 0,
+      Offered: 0,
+      Rejected: 0,
+    });
+
+    expect(response.body.applicationsOverTime).toEqual([]);
+  });
+
+  it("returns status counts and monthly application totals for the logged-in seeker", async () => {
+    insertApplication({
+      userId: seekerA,
+      jobId: 1,
+      status: "Applied",
+      appliedAt: "2026-10-10 10:00:00",
+    });
+
+    insertApplication({
+      userId: seekerA,
+      jobId: 2,
+      status: "Interview",
+      appliedAt: "2026-10-15 10:00:00",
+    });
+
+    insertApplication({
+      userId: seekerA,
+      jobId: 3,
+      status: "Rejected",
+      appliedAt: "2026-11-02 10:00:00",
+    });
+
+    // Another seeker's application must not be included.
+    insertApplication({
+      userId: seekerB,
+      jobId: 4,
+      status: "Offered",
+      appliedAt: "2026-11-03 10:00:00",
+    });
+
+    const response = await request(appAs({ userId: seekerA }))
+      .get("/api/applications/me/analytics");
+
+    expect(response.status).toBe(200);
+    expect(response.body.totalApplications).toBe(3);
+
+    expect(response.body.statusCounts).toEqual({
+      Applied: 1,
+      "Under Review": 0,
+      Interview: 1,
+      Offered: 0,
+      Rejected: 1,
+    });
+
+    expect(response.body.applicationsOverTime).toEqual([
+      { month: "2026-10", count: 2 },
+      { month: "2026-11", count: 1 },
+    ]);
+  });
+
+  it("requires authentication", async () => {
+  const response = await request(appAs({ userId: null }))
+    .get("/api/applications/me/analytics");
+
+  expect(response.status).toBe(401);
+});
+
+  it("rejects recruiters", async () => {
+    const response = await request(
+      appAs({ userId: seekerA, role: "RECRUITER" })
+    ).get("/api/applications/me/analytics");
+
+    expect(response.status).toBe(403);
   });
 });
 
