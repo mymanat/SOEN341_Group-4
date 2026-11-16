@@ -100,12 +100,15 @@ function DeadlineEditor({ job, disabled, onUpdated }) {
 }
 
 function PostingActions({ job, isBusy, onRequestClose }) {
-  if (job.status !== "OPEN") return <span>No longer accepting applications</span>;
-
   return (
     <div className="recruiter-posting-actions">
-      <Link className="recruiter-text-link" to={`/jobs/${job.id}`}>View posting</Link>
-      <button className="recruiter-button recruiter-button-secondary" disabled={isBusy} onClick={() => onRequestClose(job.id)}>Close posting</button>
+      <Link className="recruiter-text-link" to={`/recruiter/jobs/${job.id}/edit`}>Edit posting</Link>
+      {job.status === "OPEN" ? (
+        <>
+          <Link className="recruiter-text-link" to={`/jobs/${job.id}`}>View posting</Link>
+          <button className="recruiter-button recruiter-button-secondary" disabled={isBusy} onClick={() => onRequestClose(job.id)}>Close posting</button>
+        </>
+      ) : <span>No longer accepting applications</span>}
     </div>
   );
 }
@@ -324,7 +327,10 @@ function RecruiterDashboard() {
   const [applicationsError, setApplicationsError] = useState("");
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState(location.state?.postingCreated ? "Your job posting has been published." : "");
+  const [successMessage, setSuccessMessage] = useState(() => {
+    if (location.state?.postingUpdated) return "Your job posting has been updated.";
+    return location.state?.postingCreated ? "Your job posting has been published." : "";
+  });
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState("ALL");
   const [confirmId, setConfirmId] = useState(null);
