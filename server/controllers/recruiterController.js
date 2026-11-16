@@ -29,6 +29,67 @@ function readPostingField(body, field, required) {
   return { value: trimmed };
 }
 
+function readPosting(body) {
+  const posting = {};
+  for (const field of Object.keys(FIELD_LIMITS)) {
+    const parsed = readPostingField(body, field, field === "title" || field === "company" || field === "description");
+    if (parsed.error) return { error: parsed.error };
+    posting[field] = parsed.value;
+  }
+  return { posting };
+}
+
+const getMyJob = (req, res) => {
+  const jobId = Number(req.params.id);
+  if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(jobId)) {
+    return res.status(400).json({ message: "Invalid job ID" });
+  }
+
+  try {
+    const job = db.prepare("SELECT * FROM jobs WHERE id = ? AND recruiter_id = ?")
+      .get(jobId, req.session.userId);
+    if (!job) return res.status(404).json({ message: "Job not found" });
+    return res.status(200).json(job);
+  } catch (error) {
+    console.error("Error fetching recruiter posting:", error);
+    return res.status(500).json({ message: "Unable to load your posting" });
+  }
+};
+
+const updateJob = (req, res) => {
+  const jobId = Number(req.params.id);
+  if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(jobId)) {
+    return res.status(400).json({ message: "Invalid job ID" });
+  }
+  const { posting, error } = readPosting(req.body);
+  if (error) return res.status(400).json({ message: error });
+
+  try {
+    const result = db.prepare(`
+      UPDATE jobs SET
+        title = ?, company = ?, location = ?, employment_type = ?,
+        category = ?, salary = ?, description = ?, requirements = ?
+      WHERE id = ? AND recruiter_id = ?
+    `).run(
+      posting.title,
+      posting.company,
+      posting.location,
+      posting.employment_type,
+      posting.category,
+      posting.salary,
+      posting.description,
+      posting.requirements,
+      jobId,
+      req.session.userId,
+    );
+    if (result.changes === 0) return res.status(404).json({ message: "Job not found" });
+    return res.status(200).json({ message: "Job posting updated", jobId });
+  } catch (error) {
+    console.error("Error updating job posting:", error);
+    return res.status(500).json({ message: "Unable to update your posting" });
+  }
+};
+
 const getMyJobs = (req, res) => {
   try {
     const jobs = db.prepare(`
@@ -89,13 +150,8 @@ const getMyApplications = (req, res) => {
 };
 
 const createJob = (req, res) => {
-  const fields = ["title", "company", "location", "employment_type", "category", "salary", "description", "requirements"];
-  const posting = {};
-  for (const field of fields) {
-    const parsed = readPostingField(req.body, field, field === "title" || field === "company" || field === "description");
-    if (parsed.error) return res.status(400).json({ message: parsed.error });
-    posting[field] = parsed.value;
-  }
+  const { posting, error } = readPosting(req.body);
+  if (error) return res.status(400).json({ message: error });
 
   try {
     const result = db.prepare(`
@@ -124,4 +180,28 @@ const createJob = (req, res) => {
   }
 };
 
-module.exports = { getMyJobs, getMyApplications, createJob };
+const updateJobStatus = (req, res) => {
+  const jobId = Number(req.params.id);
+  if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(jobId)) {
+    return res.status(400).json({ message: "Invalid job ID" });
+  }
+  if (req.body?.status !== "CLOSED") {
+    return res.status(400).json({ message: "Status must be CLOSED" });
+  }
+
+  try {
+    const result = db.prepare(`
+      UPDATE jobs SET status = 'CLOSED'
+      WHERE id = ? AND recruiter_id = ?
+    `).run(jobId, req.session.userId);
+    if (result.changes === 0) {
+      return res.status(404).json({ message: "Job not found" });
+    }
+    return res.status(200).json({ message: "Job posting closed", jobId, status: "CLOSED" });
+  } catch (error) {
+    console.error("Error closing job posting:", error);
+    return res.status(500).json({ message: "Unable to close your posting" });
+  }
+};
+
+module.exports = { getMyJobs, getMyJob, getMyApplications, createJob, updateJob, updateJobStatus };
