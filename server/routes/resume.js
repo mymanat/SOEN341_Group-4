@@ -7,6 +7,8 @@ const {
   uploadResume,
   downloadResume,
   deleteResume,
+  getResumeFeedback,
+  requestResumeFeedback,
 } = require("../controllers/resumeController");
 
 const router = express.Router();
@@ -34,5 +36,7 @@ router.get("/", requireAuth, requireJobSeeker, getResume);
 router.post("/", requireAuth, requireJobSeeker, handleUpload, uploadResume);
 router.get("/download", requireAuth, requireJobSeeker, downloadResume);
 router.delete("/", requireAuth, requireJobSeeker, deleteResume);
+router.get("/feedback", requireAuth, requireJobSeeker, getResumeFeedback);
+router.post("/feedback", requireAuth, requireJobSeeker, requestResumeFeedback);
 
 module.exports = router;

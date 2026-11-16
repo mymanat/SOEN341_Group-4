@@ -156,3 +156,19 @@ ON notifications(user_id, created_at DESC, id DESC);
 
 CREATE INDEX IF NOT EXISTS idx_notifications_user_unread
 ON notifications(user_id, is_read);
+
+CREATE TABLE IF NOT EXISTS resume_feedbacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resume_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    overall_score INTEGER NOT NULL CHECK (overall_score BETWEEN 0 AND 100),
+    strengths TEXT NOT NULL,
+    improvements TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (resume_id) REFERENCES resumes(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_resume_feedbacks_user
+ON resume_feedbacks(user_id, created_at DESC);
