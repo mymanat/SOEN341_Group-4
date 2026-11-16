@@ -195,11 +195,32 @@ const applyToJob = (req, res) => {
 
 const getMyApplications = (req, res) => {
   try {
-    // Get logged-in user from the session
     const userId = req.session.userId;
 
-    // Retrieve applications for this user
-    const applications = db.prepare(`
+    // Read and validate query parameters
+    const { status, sort = "newest" } = req.query;
+
+    if (
+      status !== undefined &&
+      (typeof status !== "string" || !SEEKER_STATUSES.includes(status))
+    ) {
+      return res.status(400).json({
+        message: "Invalid application status",
+      });
+    }
+
+    if (
+      typeof sort !== "string" ||
+      !["newest", "oldest"].includes(sort)
+    ) {
+      return res.status(400).json({
+        message: "Invalid sort option",
+      });
+    }
+
+    const direction = sort === "oldest" ? "ASC" : "DESC";
+
+    let query = `
       SELECT
         a.id,
         a.job_id,
@@ -211,8 +232,20 @@ const getMyApplications = (req, res) => {
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
       WHERE a.user_id = ?
-      ORDER BY a.applied_at DESC, a.id DESC
-    `).all(userId);
+    `;
+
+  const params = [userId];
+
+  if (status !== undefined) {
+  query += " AND a.seeker_status = ?";
+  params.push(status);
+  }
+
+    query += `
+      ORDER BY a.applied_at ${direction}, a.id ${direction}
+    `;
+
+    const applications = db.prepare(query).all(...params);
 
     return res.status(200).json(applications);
 
@@ -220,7 +253,65 @@ const getMyApplications = (req, res) => {
     console.error(error);
 
     return res.status(500).json({
-      message: "Error retrieving applications"
+      message: "Error retrieving applications",
+    });
+  }
+};
+
+const getApplicationAnalytics = (req, res) => {
+  // Only job seekers can access application analytics
+  if (req.session.role !== "JOB_SEEKER") {
+    return res.status(403).json({
+      message: "Job seeker access required",
+    });
+  }
+
+  try {
+    const userId = req.session.userId;
+
+    // Count applications for each status
+    const statusResults = db.prepare(`
+      SELECT status, COUNT(*) AS count
+      FROM applications
+      WHERE user_id = ?
+      GROUP BY status
+    `).all(userId);
+
+    // Include all statuses, even when their count is zero
+    const statusCounts = Object.fromEntries(
+      SEEKER_STATUSES.map((status) => [status, 0])
+    );
+
+    statusResults.forEach((item) => {
+      statusCounts[item.status] = item.count;
+    });
+
+    // Count total applications
+    const totalApplications = Object.values(statusCounts)
+      .reduce((total, count) => total + count, 0);
+
+    // Group application submissions by month
+    const applicationsOverTime = db.prepare(`
+      SELECT
+        strftime('%Y-%m', applied_at) AS month,
+        COUNT(*) AS count
+      FROM applications
+      WHERE user_id = ?
+      GROUP BY strftime('%Y-%m', applied_at)
+      ORDER BY month ASC
+    `).all(userId);
+
+    return res.status(200).json({
+      totalApplications,
+      statusCounts,
+      applicationsOverTime,
+    });
+
+  } catch (error) {
+    console.error(error);
+
+    return res.status(500).json({
+      message: "Error retrieving application analytics",
     });
   }
 };
@@ -374,6 +465,7 @@ const updateSeekerStatus = (req, res) => {
 module.exports = {
   applyToJob,
   getMyApplications,
+  getApplicationAnalytics,
   getApplicationDetails,
   withdrawApplication,
   updateSeekerStatus,
