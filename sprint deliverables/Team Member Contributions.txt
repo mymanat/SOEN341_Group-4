@@ -59,3 +59,17 @@ Himesh Premalal:
 - GitHub backlog task tracking and status board updates (Done / In Progress tracking).   
 - Maintained meeting minutes across lab and online sessions.   
 - Wrote and put together the 1-page Sprint 2 summary report.
+
+Sprint 3:
+Ethan Rahal & Hichem Sehabi:
+- Implemented Recruiter Application Management (US-12) with application tracking workflows, stage transition logic, and applicant review dashboard tables.
+
+Luciano Montalvo & David Chinnam:
+- Developed the Interview Availability Viewer (US-14) with scheduling schemas, time-slot retrieval APIs, and recruiter calendar grid components.
+
+Mymanat Mohammed & Louis Racine:
+- Built Recruiter Messaging and Emailing (US-13) with email dispatch services (Nodemailer), message composition modals, and communication history tracking.
+
+Himesh Premalal:
+- Implemented AI-Assisted Resume Feedback (US-15) backend service, controllers, routes, frontend dropzone/report card UI, and Vitest unit testing suite.
+- Maintained meeting minutes and compiled the Sprint 3 summary report and documentation.
