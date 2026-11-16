@@ -27,6 +27,14 @@
 .recruiter-filter label { font-size: 14px; color: #374151; font-weight: 600; }
 .recruiter-filter select { padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; color: #374151; background: white; }
 .recruiter-filter select:focus { outline: 2px solid #93c5fd; outline-offset: 2px; }
+.recruiter-applications { margin-bottom: 36px; }
+.recruiter-section-note { margin: 0 0 16px; color: #6b7280; font-size: 14px; line-height: 1.5; }
+.recruiter-application-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 16px; }
+.recruiter-application-form label { display: flex; flex-direction: column; gap: 6px; color: #374151; font-size: 14px; font-weight: 600; }
+.recruiter-application-form select,
+.recruiter-application-form input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; color: #111827; background: white; font: inherit; }
+.recruiter-application-form [role="alert"],
+.recruiter-posting > [role="alert"] { margin: 8px 0 0; color: #991b1b; font-size: 14px; }
 .recruiter-postings { display: grid; gap: 20px; }
 .recruiter-posting { min-width: 0; padding: 24px; border: 1px solid #e5e7eb; border-radius: 14px; background: white; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.04); }
 .recruiter-posting-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
@@ -38,6 +46,12 @@
 .recruiter-meta { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 16px 0; padding: 0; }
 .recruiter-meta li { background: #f8fafc; border: 1px solid #e5e7eb; color: #475569; border-radius: 6px; padding: 5px 10px; font-size: 13px; overflow-wrap: anywhere; }
 .recruiter-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: #6b7280; line-height: 1.6; margin: 0 0 20px; white-space: pre-line; }
+.recruiter-deadline { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0 0 20px; }
+.recruiter-deadline label { color: #374151; font-size: 14px; font-weight: 600; }
+.recruiter-deadline input { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; color: #111827; background: white; }
+.recruiter-deadline p { margin: 0; color: #6b7280; font-size: 13px; line-height: 1.5; }
+.recruiter-deadline [role="alert"] { color: #991b1b; }
+.recruiter-deadline-note { margin: 0 0 20px; color: #374151; font-size: 14px; }
 .recruiter-posting-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; border-top: 1px solid #f1f5f9; color: #6b7280; font-size: 14px; }
 .recruiter-posting-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .recruiter-confirm { min-width: 0; margin: 18px 0 0; padding: 18px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; }

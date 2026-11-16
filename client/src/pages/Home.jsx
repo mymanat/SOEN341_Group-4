@@ -5,6 +5,7 @@ import {
   SEEKER_APPLICATION_STATUSES,
   applicationStatusClass,
   applicationStatusLabel,
+  formatTimestamp,
   seekerStatusLabel,
 } from "../utils/jobs";
 import "./Home.css";
@@ -45,8 +46,11 @@ function CancelDialog({ onClose, children }) {
 function Home() {
   const [authState, setAuthState] = useState("loading");
   const [applications, setApplications] = useState([]);
+  const [savedJobs, setSavedJobs] = useState([]);
   const [loadingApplications, setLoadingApplications] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [savedError, setSavedError] = useState("");
+  const [unsavingId, setUnsavingId] = useState(null);
   const [pendingCancel, setPendingCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
@@ -66,11 +70,35 @@ function Home() {
 
         setAuthState("seeker");
         setLoadingApplications(true);
-        const applicationsRes = await axios.get("/api/applications/me");
+        const [applicationsResult, savedResult] = await Promise.allSettled([
+          axios.get("/api/applications/me"),
+          axios.get("/api/notifications/saved-jobs"),
+        ]);
         if (cancelled) return;
-        setApplications(
-          Array.isArray(applicationsRes.data) ? applicationsRes.data : [],
-        );
+
+        if (applicationsResult.status === "fulfilled") {
+          setApplications(
+            Array.isArray(applicationsResult.value.data) ? applicationsResult.value.data : [],
+          );
+        } else {
+          const reason = applicationsResult.reason;
+          if (reason.response?.status === 401) {
+            setAuthState("guest");
+            return;
+          }
+          setErrorMessage(
+            reason.response?.data?.message || "Could not load your applications.",
+          );
+        }
+
+        if (savedResult.status === "fulfilled") {
+          setSavedJobs(Array.isArray(savedResult.value.data) ? savedResult.value.data : []);
+          setSavedError("");
+        } else {
+          setSavedError(
+            savedResult.reason.response?.data?.message || "Could not load your saved jobs.",
+          );
+        }
       } catch (err) {
         if (cancelled) return;
         if (err.response?.status === 401) {
@@ -91,6 +119,19 @@ function Home() {
       cancelled = true;
     };
   }, []);
+
+  async function unsaveJob(job) {
+    setSavedError("");
+    setUnsavingId(job.id);
+    try {
+      await axios.delete(`/api/notifications/saved-jobs/${job.id}`);
+      setSavedJobs((current) => current.filter((item) => item.id !== job.id));
+    } catch (err) {
+      setSavedError(err.response?.data?.message || "Could not remove this saved job.");
+    } finally {
+      setUnsavingId(null);
+    }
+  }
 
   async function updateSeekerStatus(application, nextStatus) {
     const previous = seekerStatusLabel(application.seeker_status);
@@ -262,6 +303,52 @@ function Home() {
                   </li>
                 );
               })}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {authState === "seeker" && (
+        <section className="home-applications-section" aria-labelledby="saved-jobs-heading">
+          <div className="home-section-header">
+            <h2 id="saved-jobs-heading">Saved jobs</h2>
+          </div>
+          <p className="home-section-note">
+            Saved jobs with a deadline send you a reminder during the 48 hours before it.
+          </p>
+          {savedError && (
+            <p className="home-banner" role="alert">
+              {savedError}
+            </p>
+          )}
+          {!loadingApplications && savedJobs.length === 0 && !savedError && (
+            <p className="home-note">You have not saved any jobs yet.</p>
+          )}
+          {savedJobs.length > 0 && (
+            <ul className="home-applications">
+              {savedJobs.map((job) => (
+                <li key={job.id} className="home-application">
+                  <div className="home-application-main">
+                    <Link to={`/jobs/${job.id}`} className="home-application-title">
+                      {job.title}
+                    </Link>
+                    {job.company && <p className="home-application-company">{job.company}</p>}
+                    {job.application_deadline && (
+                      <p className="home-application-company">
+                        {`Deadline ${formatTimestamp(job.application_deadline)}`}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="home-cancel"
+                    onClick={() => { void unsaveJob(job); }}
+                    disabled={unsavingId === job.id}
+                  >
+                    {unsavingId === job.id ? "Removing..." : "Unsave"}
+                  </button>
+                </li>
+              ))}
             </ul>
           )}
         </section>

@@ -48,16 +48,10 @@ function initializeDatabase() {
   }
 
   const schema = fs.readFileSync(schemaPath, "utf8");
-
-db.exec(schema);
-makeResumeOptional(db);
-
-// Upgrade existing databases without deleting their data
-ensureNotificationColumns(db);
-
-db.close();
   db.exec(schema);
   makeResumeOptional(db);
+  // Upgrade existing databases without deleting their data.
+  ensureNotificationColumns(db);
   addSeekerStatus(db);
   db.close();
 }
