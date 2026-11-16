@@ -3,7 +3,7 @@ const express = require("express");
 const requireAuth = require("../middleware/requireAuth");
 const requireRecruiter = require("../middleware/requireRecruiter");
 
-const { getMyJobs } =
+const { getMyJobs, getMyApplications, createJob } =
   require("../controllers/recruiterController");
 
 const { updateApplicationStatus } =
@@ -19,6 +19,12 @@ router.use(requireAuth, requireRecruiter);
 
 // Retrieve recruiter's job postings
 router.get("/jobs", getMyJobs);
+
+// Publish a new open posting
+router.post("/jobs", createJob);
+
+// Applications received for this recruiter's postings
+router.get("/applications", getMyApplications);
 
 // Update application status and interview schedule
 router.patch(

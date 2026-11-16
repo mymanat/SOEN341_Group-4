@@ -13,6 +13,13 @@ const jobs = [
   { id: 2, title: "Product Designer", company: "Maple Tech", description: "Design our next product.", status: "CLOSED" },
 ];
 
+function mockDashboard(jobData = jobs, applications = []) {
+  axios.get.mockImplementation((url) => {
+    if (url === "/api/recruiter/applications") return Promise.resolve({ data: applications });
+    return Promise.resolve({ data: jobData });
+  });
+}
+
 function showPage(page, entry = "/recruiter/dashboard") {
   return render(<MemoryRouter initialEntries={[entry]}>
     <Routes>
@@ -27,7 +34,7 @@ beforeEach(() => vi.resetAllMocks());
 
 describe("Recruiter frontend", () => {
   it("shows only the selected status and closes a posting after confirmation", async () => {
-    axios.get.mockResolvedValue({ data: jobs });
+    mockDashboard();
     axios.patch.mockResolvedValue({ data: { message: "Closed" } });
     showPage(<RecruiterDashboard />);
     await screen.findByRole("heading", { name: "Frontend Developer" });
@@ -43,8 +50,23 @@ describe("Recruiter frontend", () => {
     expect(screen.getByRole("heading", { name: "Frontend Developer" })).toBeInTheDocument();
   });
 
+  it("saves an application deadline on an open posting", async () => {
+    mockDashboard([jobs[0]]);
+    axios.patch.mockResolvedValue({
+      data: { applicationDeadline: "2026-12-01T15:00:00.000Z" },
+    });
+    showPage(<RecruiterDashboard />);
+    const input = await screen.findByLabelText("Application deadline for Frontend Developer");
+    fireEvent.change(input, { target: { value: "2026-12-01T10:00" } });
+    await userEvent.click(screen.getByRole("button", { name: "Save deadline" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/recruiter/jobs/1/deadline", {
+      applicationDeadline: new Date("2026-12-01T10:00").toISOString(),
+    });
+    expect(await screen.findByText("Application deadline saved.")).toBeInTheDocument();
+  });
+
   it("keeps the posting open when the close confirmation is cancelled", async () => {
-    axios.get.mockResolvedValue({ data: [jobs[0]] });
+    mockDashboard([jobs[0]]);
     showPage(<RecruiterDashboard />);
     await userEvent.click(await screen.findByRole("button", { name: "Close posting" }));
     expect(screen.getByRole("group", { name: "Close Frontend Developer" })).toBeInTheDocument();
@@ -53,8 +75,51 @@ describe("Recruiter frontend", () => {
     expect(screen.getByRole("button", { name: "Close posting" })).toBeEnabled();
     expect(axios.patch).not.toHaveBeenCalled();
   });
+
+  it("notifies the candidate when an application status changes", async () => {
+    mockDashboard(jobs, [{
+      id: 9,
+      job_title: "Frontend Developer",
+      applicant_name: "Ada Lovelace",
+      applicant_email: "ada@example.com",
+      status: "Applied",
+      interview_at: null,
+      applied_at: "2026-11-01 12:00:00",
+    }]);
+    axios.patch.mockResolvedValue({
+      data: { message: "Application updated", status: "Under Review", interviewAt: null },
+    });
+    showPage(<RecruiterDashboard />);
+    expect(await screen.findByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Status for Ada Lovelace"), "Under Review");
+    await userEvent.click(screen.getByRole("button", { name: "Update Ada Lovelace" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/recruiter/applications/9/status", { status: "Under Review" });
+    expect(await screen.findByText("The candidate was notified of this update.")).toBeInTheDocument();
+  });
+
+  it("sends an interview invitation with a future time", async () => {
+    mockDashboard([jobs[0]], [{
+      id: 9,
+      job_title: "Frontend Developer",
+      applicant_name: "Ada Lovelace",
+      applicant_email: "ada@example.com",
+      status: "Applied",
+      interview_at: null,
+    }]);
+    axios.patch.mockResolvedValue({
+      data: { message: "Application updated", status: "Interview", interviewAt: "2027-06-01T14:00:00.000Z" },
+    });
+    showPage(<RecruiterDashboard />);
+    await userEvent.selectOptions(await screen.findByLabelText("Status for Ada Lovelace"), "Interview");
+    fireEvent.change(screen.getByLabelText("Interview time for Ada Lovelace"), { target: { value: "2027-06-01T10:00" } });
+    await userEvent.click(screen.getByRole("button", { name: "Update Ada Lovelace" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/recruiter/applications/9/status", {
+      status: "Interview",
+      interviewAt: new Date("2027-06-01T10:00").toISOString(),
+    });
+  });
   it("preserves the open posting when closing fails", async () => {
-    axios.get.mockResolvedValue({ data: [jobs[0]] });
+    mockDashboard([jobs[0]]);
     axios.patch.mockRejectedValue(new Error("Unavailable"));
     showPage(<RecruiterDashboard />);
     await userEvent.click(await screen.findByRole("button", { name: "Close posting" }));

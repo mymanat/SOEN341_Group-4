@@ -1,5 +1,34 @@
 const db = require("../config/db");
 
+const FIELD_LIMITS = {
+  title: 150,
+  company: 150,
+  location: 100,
+  employment_type: 50,
+  category: 50,
+  salary: 100,
+  description: 6000,
+  requirements: 3000,
+};
+
+function readPostingField(body, field, required) {
+  const value = body?.[field];
+  if (value == null || value === "") {
+    return required ? { error: "Job title, company, and description are required" } : { value: null };
+  }
+  if (typeof value !== "string") {
+    return { error: "Invalid posting" };
+  }
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return required ? { error: "Job title, company, and description are required" } : { value: null };
+  }
+  if (trimmed.length > FIELD_LIMITS[field]) {
+    return { error: "One of the posting fields is too long" };
+  }
+  return { value: trimmed };
+}
+
 const getMyJobs = (req, res) => {
   try {
     const jobs = db.prepare(`
@@ -16,4 +45,83 @@ const getMyJobs = (req, res) => {
   }
 };
 
-module.exports = { getMyJobs };
+function applicantName(row) {
+  const name = String(row.applicant_name || "").trim();
+  return name || row.applicant_email;
+}
+
+const getMyApplications = (req, res) => {
+  try {
+    const rows = db.prepare(`
+      SELECT
+        a.id,
+        a.job_id,
+        a.status,
+        a.interview_at,
+        a.applied_at,
+        a.cover_letter,
+        j.title AS job_title,
+        u.email AS applicant_email,
+        TRIM(COALESCE(p.first_name, '') || ' ' || COALESCE(p.last_name, '')) AS applicant_name
+      FROM applications a
+      JOIN jobs j ON j.id = a.job_id
+      JOIN users u ON u.id = a.user_id
+      LEFT JOIN profiles p ON p.user_id = a.user_id
+      WHERE j.recruiter_id = ?
+      ORDER BY a.applied_at DESC, a.id DESC
+    `).all(req.session.userId);
+
+    return res.status(200).json(rows.map((row) => ({
+      id: row.id,
+      job_id: row.job_id,
+      job_title: row.job_title,
+      applicant_name: applicantName(row),
+      applicant_email: row.applicant_email,
+      status: row.status,
+      interview_at: row.interview_at,
+      applied_at: row.applied_at,
+      cover_letter: row.cover_letter,
+    })));
+  } catch (error) {
+    console.error("Error fetching recruiter applications:", error);
+    return res.status(500).json({ message: "Unable to load applications" });
+  }
+};
+
+const createJob = (req, res) => {
+  const fields = ["title", "company", "location", "employment_type", "category", "salary", "description", "requirements"];
+  const posting = {};
+  for (const field of fields) {
+    const parsed = readPostingField(req.body, field, field === "title" || field === "company" || field === "description");
+    if (parsed.error) return res.status(400).json({ message: parsed.error });
+    posting[field] = parsed.value;
+  }
+
+  try {
+    const result = db.prepare(`
+      INSERT INTO jobs (
+        recruiter_id, title, company, location, employment_type,
+        description, requirements, salary, category, status
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'OPEN')
+    `).run(
+      req.session.userId,
+      posting.title,
+      posting.company,
+      posting.location,
+      posting.employment_type,
+      posting.description,
+      posting.requirements,
+      posting.salary,
+      posting.category,
+    );
+    return res.status(201).json({
+      id: Number(result.lastInsertRowid),
+      message: "Job posting published",
+    });
+  } catch (error) {
+    console.error("Error creating job posting:", error);
+    return res.status(500).json({ message: "Unable to publish your posting" });
+  }
+};
+
+module.exports = { getMyJobs, getMyApplications, createJob };

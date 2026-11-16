@@ -55,3 +55,12 @@ export function formatPostedDate(createdAt) {
   if (days < 30) return `Posted ${days} days ago`;
   return `Posted on ${posted.toLocaleDateString()}`;
 }
+
+// Accepts SQLite "YYYY-MM-DD HH:MM:SS" and ISO-8601 timestamps.
+export function formatTimestamp(value) {
+  if (!value) return "";
+  const raw = String(value);
+  const parsed = new Date(raw.includes("T") ? raw : `${raw.replace(" ", "T")}Z`);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleString();
+}
