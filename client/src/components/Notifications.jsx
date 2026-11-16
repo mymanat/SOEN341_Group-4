@@ -9,6 +9,7 @@ function Notifications() {
   const panelId = useId();
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(location.pathname);
   const [unreadCount, setUnreadCount] = useState(0);
   const [items, setItems] = useState([]);
   const [page, setPage] = useState(1);
@@ -29,9 +30,10 @@ function Notifications() {
     };
   }, [location.pathname]);
 
-  useEffect(() => {
+  if (openPath !== location.pathname) {
+    setOpenPath(location.pathname);
     setOpen(false);
-  }, [location.pathname]);
+  }
 
   useEffect(() => {
     if (!open) return undefined;

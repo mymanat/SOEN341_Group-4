@@ -62,6 +62,14 @@ function JobDetails() {
   const [applySuccess, setApplySuccess] = useState("");
   const [jobSaved, setJobSaved] = useState(false);
   const [saveChecked, setSaveChecked] = useState(false);
+  const seekerCanSave = isAuthenticated && viewerRole === "JOB_SEEKER";
+  const saveScope = seekerCanSave ? `seeker:${id}` : `closed:${viewerRole ?? ""}`;
+  const [trackedSaveScope, setTrackedSaveScope] = useState(saveScope);
+  if (trackedSaveScope !== saveScope) {
+    setTrackedSaveScope(saveScope);
+    setJobSaved(false);
+    setSaveChecked(!seekerCanSave && viewerRole !== "JOB_SEEKER");
+  }
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
 
@@ -117,13 +125,10 @@ function JobDetails() {
 
   useEffect(() => {
     if (!isAuthenticated || viewerRole !== "JOB_SEEKER") {
-      setJobSaved(false);
-      setSaveChecked(viewerRole !== "JOB_SEEKER");
       return undefined;
     }
 
     let cancelled = false;
-    setSaveChecked(false);
     axios.get("/api/notifications/saved-jobs").then(
       ({ data }) => {
         if (cancelled) return;
