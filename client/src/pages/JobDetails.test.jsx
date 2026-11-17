@@ -203,6 +203,7 @@ describe("JobDetails page", () => {
     const user = userEvent.setup();
     mockGets();
     axios.post.mockResolvedValue({ data: { saved: true, jobId: 3 } });
+    axios.patch.mockResolvedValue({ data: { jobId: 3, isFavorite: true } });
     axios.delete.mockResolvedValue({ status: 204 });
     renderPage();
 
@@ -210,6 +211,9 @@ describe("JobDetails page", () => {
     await waitFor(() => expect(saveButton).toBeEnabled());
     await user.click(saveButton);
     expect(axios.post).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
+    await user.click(await screen.findByRole("button", { name: "☆ Favorite" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/3/favorite", { isFavorite: true });
+    expect(await screen.findByRole("button", { name: "★ Favorited" })).toHaveAttribute("aria-pressed", "true");
     await user.click(await screen.findByRole("button", { name: "Unsave job" }));
     expect(axios.delete).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
     expect(await screen.findByRole("button", { name: "Save job" })).toBeInTheDocument();

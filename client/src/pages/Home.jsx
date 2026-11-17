@@ -107,6 +107,7 @@ function Home() {
   const [errorMessage, setErrorMessage] = useState("");
   const [savedError, setSavedError] = useState("");
   const [unsavingId, setUnsavingId] = useState(null);
+  const [favoritingId, setFavoritingId] = useState(null);
   const [pendingCancel, setPendingCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
@@ -187,6 +188,24 @@ function Home() {
       setSavedError(err.response?.data?.message || "Could not remove this saved job.");
     } finally {
       setUnsavingId(null);
+    }
+  }
+
+  async function toggleFavorite(job) {
+    const isFavorite = !job.is_favorite;
+    setSavedError("");
+    setFavoritingId(job.id);
+    try {
+      await axios.patch(`/api/notifications/saved-jobs/${job.id}/favorite`, { isFavorite });
+      setSavedJobs((current) => current
+        .map((item) => item.id === job.id ? { ...item, is_favorite: Number(isFavorite) } : item)
+        .sort((a, b) => Number(b.is_favorite) - Number(a.is_favorite)
+          || String(b.saved_at).localeCompare(String(a.saved_at))
+          || b.id - a.id));
+    } catch (err) {
+      setSavedError(err.response?.data?.message || "Could not update this favorite.");
+    } finally {
+      setFavoritingId(null);
     }
   }
 
@@ -410,12 +429,22 @@ function Home() {
                       {job.title}
                     </Link>
                     {job.company && <p className="home-application-company">{job.company}</p>}
+                    {job.is_favorite === 1 && <p className="home-application-company" aria-label="Favorite">★ Favorite</p>}
                     {job.application_deadline && (
                       <p className="home-application-company">
                         {`Deadline ${formatTimestamp(job.application_deadline)}`}
                       </p>
                     )}
                   </div>
+                  <button
+                    type="button"
+                    className="home-favorite"
+                    onClick={() => { void toggleFavorite(job); }}
+                    disabled={favoritingId === job.id || unsavingId === job.id}
+                    aria-pressed={Boolean(job.is_favorite)}
+                  >
+                    {favoritingId === job.id ? "Updating..." : job.is_favorite ? "Unfavorite" : "Favorite"}
+                  </button>
                   <button
                     type="button"
                     className="home-cancel"
