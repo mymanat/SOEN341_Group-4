@@ -24,17 +24,13 @@ export const APPLICATION_STATUSES = [
   "Rejected",
 ];
 
-// Statuses a job seeker can assign to their own application tracking.
+// Statuses an application can have (without the "Opened" placeholder).
 export const SEEKER_APPLICATION_STATUSES = APPLICATION_STATUSES.filter(
   (status) => status !== "Opened",
 );
 
 export function applicationStatusLabel(status) {
   return APPLICATION_STATUSES.includes(status) ? status : "Opened";
-}
-
-export function seekerStatusLabel(status) {
-  return SEEKER_APPLICATION_STATUSES.includes(status) ? status : "Applied";
 }
 
 export function applicationStatusClass(status) {
@@ -54,4 +50,13 @@ export function formatPostedDate(createdAt) {
   if (days === 1) return "Posted yesterday";
   if (days < 30) return `Posted ${days} days ago`;
   return `Posted on ${posted.toLocaleDateString()}`;
+}
+
+// Accepts SQLite "YYYY-MM-DD HH:MM:SS" and ISO-8601 timestamps.
+export function formatTimestamp(value) {
+  if (!value) return "";
+  const raw = String(value);
+  const parsed = new Date(raw.includes("T") ? raw : `${raw.replace(" ", "T")}Z`);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleString();
 }

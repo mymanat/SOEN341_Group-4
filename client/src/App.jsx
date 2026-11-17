@@ -2,8 +2,10 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
 import RecruiterRoute from "./components/RecruiterRoute";
+import SeekerRoute from "./components/SeekerRoute";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import CreateJob from "./pages/CreateJob";
+import EditJob from "./pages/EditJob";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -12,6 +14,7 @@ import Profile from "./pages/Profile";
 import ResumeUpload from "./pages/ResumeUpload";
 import JobSearch from "./pages/JobSearch";
 import JobDetails from "./pages/JobDetails";
+import ApplicationDashboard from "./pages/ApplicationDashboard";
 
 import "./App.css";
 
@@ -31,9 +34,13 @@ function App() {
             <Route path="/resume" element={<ResumeUpload />} />
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/jobs/:id" element={<JobDetails />} />
+            <Route element={<SeekerRoute />}>
+              <Route path="/dashboard" element={<ApplicationDashboard />} />
+            </Route>
             <Route element={<RecruiterRoute />}>
               <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
               <Route path="/recruiter/jobs/new" element={<CreateJob />} />
+              <Route path="/recruiter/jobs/:id/edit" element={<EditJob />} />
             </Route>
           </Routes>
         </main>

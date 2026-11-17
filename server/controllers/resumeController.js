@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const db = require("../config/db");
+const { generateResumeFeedback } = require("../services/resumeAiService");
 
 // Keep private uploads outside client/public; downloads must pass through the authenticated API.
 const uploadsDirectory = path.join(__dirname, "..", "uploads", "resumes");
@@ -188,5 +189,72 @@ const deleteResume = async (req, res) => {
     return res.status(500).json({ message: "Failed to delete resume" });
   }
 };
+const formatFeedback = (row) => ({
+  id: Number(row.id),
+  resumeId: Number(row.resume_id),
+  overallScore: Number(row.overall_score),
+  strengths: JSON.parse(row.strengths),
+  improvements: JSON.parse(row.improvements),
+  summary: row.summary,
+  createdAt: row.created_at,
+});
 
-module.exports = { getResume, uploadResume, downloadResume, deleteResume };
+const getResumeFeedback = (req, res) => {
+  try {
+    const resume = db.prepare("SELECT id FROM resumes WHERE user_id = ?").get(req.session.userId);
+    if (!resume) return res.status(404).json({ message: "Upload a resume first" });
+
+    const feedback = db
+      .prepare("SELECT * FROM resume_feedbacks WHERE resume_id = ? AND user_id = ? ORDER BY created_at DESC, id DESC LIMIT 1")
+      .get(resume.id, req.session.userId);
+
+    if (!feedback) return res.status(404).json({ message: "No AI feedback generated yet" });
+    return res.json(formatFeedback(feedback));
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: "Failed to retrieve AI feedback" });
+  }
+};
+
+const requestResumeFeedback = async (req, res) => {
+  try {
+    const resume = db.prepare("SELECT * FROM resumes WHERE user_id = ?").get(req.session.userId);
+    if (!resume) return res.status(404).json({ message: "Upload a resume before requesting AI feedback" });
+
+    const analysis = await generateResumeFeedback(resume);
+
+    const result = db
+      .prepare(`
+        INSERT INTO resume_feedbacks (resume_id, user_id, overall_score, strengths, improvements, summary)
+        VALUES (?, ?, ?, ?, ?, ?)
+      `)
+      .run(
+        resume.id,
+        req.session.userId,
+        analysis.overallScore,
+        JSON.stringify(analysis.strengths),
+        JSON.stringify(analysis.improvements),
+        analysis.summary,
+      );
+
+    const saved = db.prepare("SELECT * FROM resume_feedbacks WHERE id = ?").get(result.lastInsertRowid);
+    return res.status(201).json({
+      message: "AI resume feedback generated",
+      feedback: formatFeedback(saved),
+    });
+  } catch (error) {
+    console.error(error);
+    const status = error.status || 500;
+    return res.status(status).json({ message: error.message || "Failed to generate AI resume feedback" });
+  }
+};
+
+module.exports = {
+  getResume,
+  uploadResume,
+  downloadResume,
+  deleteResume,
+  getResumeFeedback,
+  requestResumeFeedback,
+};
+

@@ -1,0 +1,400 @@
+/*
+  Insights page. Follows the Home, job search and recruiter pages:
+  page background #f5f7fb, white cards with a 14px radius and soft shadow,
+  blue (#2563eb) accent, 36px page title and 22px section titles.
+  Sections sit directly on the page (no card inside a card).
+*/
+.dash-page {
+  margin: 20px auto;
+}
+
+/* Header */
+.dash-header {
+  margin-bottom: 32px;
+}
+
+.dash-header .dash-eyebrow {
+  margin: 0 0 8px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dash-header h1 {
+  margin: 0;
+  font-size: 36px;
+  color: #111827;
+}
+
+.dash-header p:last-child {
+  margin: 12px 0 0;
+  color: #6b7280;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Sections */
+.dash-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.dash-section h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #111827;
+}
+
+.dash-note {
+  margin: 0;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.dash-note a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.dash-note a:hover {
+  color: #1d4ed8;
+}
+
+/* Empty message shown as a card, like the recruiter empty state */
+.dash-empty {
+  padding: 40px 24px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.dash-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Status breakdown */
+.dash-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 20px;
+}
+
+.dash-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dash-card:hover {
+  border-color: #2563eb;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.dash-card-total {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.dash-card-label {
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dash-card-count {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+  color: #111827;
+}
+
+.dash-card-total .dash-card-count {
+  color: #2563eb;
+}
+
+.dash-card-percent {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.dash-card-meter {
+  width: 100%;
+  height: 6px;
+  border-radius: 9999px;
+  background: #f1f5f9;
+  overflow: hidden;
+}
+
+.dash-card-meter-fill {
+  display: block;
+  height: 100%;
+  padding: 0;
+  border-radius: 9999px;
+}
+
+.dash-card-meter-fill.dash-status-pending {
+  background: #f59e0b;
+}
+
+.dash-card-meter-fill.dash-status-interview {
+  background: #7c3aed;
+}
+
+.dash-card-meter-fill.dash-status-offered {
+  background: #10b981;
+}
+
+.dash-card-meter-fill.dash-status-rejected {
+  background: #ef4444;
+}
+
+/* Status badges use the same colours as the rest of the site */
+.dash-status {
+  flex-shrink: 0;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.dash-status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.dash-status-interview {
+  background: #f5f3ff;
+  color: #6d28d9;
+}
+
+.dash-status-offered {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.dash-status-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Controls: compact inline filters, like the recruiter page */
+.dash-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+
+.dash-controls label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.dash-controls select {
+  min-width: 160px;
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: white;
+  color: #374151;
+  font-weight: 400;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-controls select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+/* Activity chart in a white card */
+.dash-chart {
+  list-style: none;
+  margin: 0;
+  padding: 24px 24px 16px;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  height: 280px;
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.dash-bar {
+  flex: 1 0 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  min-width: 60px;
+}
+
+.dash-bar-fill {
+  width: 60%;
+  max-width: 48px;
+  min-height: 6px;
+  border-radius: 8px 8px 0 0;
+  background: #2563eb;
+  transition: background-color 0.2s ease;
+}
+
+.dash-bar:hover .dash-bar-fill {
+  background: #1d4ed8;
+}
+
+.dash-bar-count {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.dash-bar-label {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Application history (cards like the Home and job listings) */
+.dash-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dash-history-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dash-history-item:hover {
+  border-color: #2563eb;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.dash-history-logo {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.dash-history-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-history-title {
+  color: #111827;
+  font-size: 17px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.dash-history-title:hover {
+  color: #2563eb;
+}
+
+.dash-history-company,
+.dash-history-date {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.dash-history-title:focus-visible,
+.dash-note a:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+  .dash-header h1 {
+    font-size: 28px;
+  }
+
+  .dash-card {
+    padding: 18px;
+  }
+
+  .dash-controls label {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .dash-controls select {
+    width: 100%;
+  }
+
+  .dash-chart {
+    padding: 18px 16px 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .dash-history-main {
+    flex: 1 1 calc(100% - 64px);
+  }
+}

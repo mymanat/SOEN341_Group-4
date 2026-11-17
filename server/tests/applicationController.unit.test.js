@@ -13,7 +13,6 @@ const {
   applyToJob,
   getApplicationDetails,
   withdrawApplication,
-  updateSeekerStatus,
 } = require("../controllers/applicationController");
 
 function invoke(handler, overrides = {}) {
@@ -93,39 +92,6 @@ describe("getApplicationDetails — controller validation units", () => {
       const result = invoke(getApplicationDetails, { params: { id } });
       expect(result.statusCode).toBe(400);
       expect(result.body.message).toBe("Invalid application ID");
-    },
-  );
-});
-
-describe("updateSeekerStatus — controller validation units", () => {
-  it("rejects recruiters with HTTP 403", () => {
-    const result = invoke(updateSeekerStatus, {
-      session: { userId: 1, role: "RECRUITER" },
-      body: { status: "Interview" },
-    });
-    expect(result.statusCode).toBe(403);
-    expect(result.body.message).toBe(
-      "Only job seekers can update their own application status",
-    );
-  });
-
-  it.each(["0", "-1", "abc", "1.5", "99999999999999999999"])(
-    "rejects invalid application ID '%s'",
-    (id) => {
-      const result = invoke(updateSeekerStatus, { params: { id } });
-      expect(result.statusCode).toBe(400);
-      expect(result.body.message).toBe("Invalid application ID");
-    },
-  );
-
-  it.each(["Opened", "interview", "", null, 1])(
-    "rejects invalid status %j",
-    (status) => {
-      const result = invoke(updateSeekerStatus, { body: { status } });
-      expect(result.statusCode).toBe(400);
-      expect(result.body.message).toBe(
-        "Status must be Applied, Under Review, Interview, Offered, or Rejected",
-      );
     },
   );
 });
