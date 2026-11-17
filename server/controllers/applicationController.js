@@ -5,7 +5,7 @@ const {
   createNotification,
   NOTIFICATION_TYPES,
 } = require("../services/notificationService");
-const SEEKER_STATUSES = [
+const APPLICATION_STATUSES = [
   "Applied",
   "Under Review",
   "Interview",
@@ -213,7 +213,7 @@ const getMyApplications = (req, res) => {
 
     if (
       status !== undefined &&
-      (typeof status !== "string" || !SEEKER_STATUSES.includes(status))
+      (typeof status !== "string" || !APPLICATION_STATUSES.includes(status))
     ) {
       return res.status(400).json({
         message: "Invalid application status",
@@ -238,7 +238,6 @@ const getMyApplications = (req, res) => {
         j.title AS job_title,
         j.company AS company,
         a.status,
-        a.seeker_status,
         a.applied_at
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
@@ -248,7 +247,7 @@ const getMyApplications = (req, res) => {
   const params = [userId];
 
   if (status !== undefined) {
-  query += " AND a.seeker_status = ?";
+  query += " AND a.status = ?";
   params.push(status);
   }
 
@@ -308,7 +307,7 @@ const getApplicationAnalytics = (req, res) => {
 
     // Include all statuses, even when their count is zero
     const statusCounts = Object.fromEntries(
-      SEEKER_STATUSES.map((status) => [status, 0])
+      APPLICATION_STATUSES.map((status) => [status, 0])
     );
 
     statusResults.forEach((item) => {
@@ -455,60 +454,10 @@ const withdrawApplication = (req, res) => {
   }
 };
 
-const updateSeekerStatus = (req, res) => {
-  if (req.session.role !== "JOB_SEEKER") {
-    return res.status(403).json({
-      message: "Only job seekers can update their own application status",
-    });
-  }
-
-  const applicationId = Number(req.params.id);
-  if (!Number.isSafeInteger(applicationId) || applicationId <= 0) {
-    return res.status(400).json({
-      message: "Invalid application ID",
-    });
-  }
-
-  const status = req.body?.status;
-  if (!SEEKER_STATUSES.includes(status)) {
-    return res.status(400).json({
-      message:
-        "Status must be Applied, Under Review, Interview, Offered, or Rejected",
-    });
-  }
-
-  try {
-    const application = db
-      .prepare("SELECT id FROM applications WHERE id = ? AND user_id = ?")
-      .get(applicationId, req.session.userId);
-
-    if (!application) {
-      return res.status(404).json({
-        message: "Application not found",
-      });
-    }
-
-    db.prepare(
-      "UPDATE applications SET seeker_status = ? WHERE id = ? AND user_id = ?",
-    ).run(status, applicationId, req.session.userId);
-
-    return res.status(200).json({
-      message: "Your status was updated",
-      seeker_status: status,
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      message: "Failed to update your status",
-    });
-  }
-};
-
 module.exports = {
   applyToJob,
   getMyApplications,
   getApplicationAnalytics,
   getApplicationDetails,
   withdrawApplication,
-  updateSeekerStatus,
 };
