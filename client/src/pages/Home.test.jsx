@@ -170,7 +170,9 @@ describe("Home page applications", () => {
     const user = userEvent.setup();
     renderHome();
 
-    await user.click(await screen.findByRole("button", { name: "Favorite" }));
+    await user.click(
+      (await screen.findAllByRole("button", { name: "Favorite" }))[1]
+    );
     expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/6/favorite", { isFavorite: true });
     const savedJobsSection = screen.getByRole("region", { name: "Saved jobs" });
     const savedJobsList = within(savedJobsSection).getByRole("list");
