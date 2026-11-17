@@ -14,7 +14,6 @@ const applications = [
     job_title: "Data Analyst",
     company: "Laurentian Insights",
     status: "Under Review",
-    seeker_status: "Applied",
     applied_at: "2026-10-22 10:00:00",
   },
   {
@@ -23,7 +22,6 @@ const applications = [
     job_title: "Junior Software Developer",
     company: "Maple Tech Solutions",
     status: "Applied",
-    seeker_status: "Interview",
     applied_at: "2026-10-20 10:00:00",
   },
 ];
@@ -69,11 +67,10 @@ function mockViewer({
 beforeEach(() => {
   vi.clearAllMocks();
   axios.delete = vi.fn();
-  axios.patch = vi.fn();
 });
 
 describe("Home page applications", () => {
-  it("lists the jobs a job seeker has applied to, with status and cancel", async () => {
+  it("lists the jobs a job seeker has applied to, with one status each and cancel", async () => {
     mockViewer();
     renderHome();
 
@@ -84,11 +81,8 @@ describe("Home page applications", () => {
     expect(screen.getByText("Laurentian Insights")).toBeInTheDocument();
 
     const analyst = applicationCard("Data Analyst");
-    expect(within(analyst).getByLabelText("Recruiter status for Data Analyst")).toHaveTextContent(
+    expect(within(analyst).getByLabelText("Status for Data Analyst")).toHaveTextContent(
       "Under Review",
-    );
-    expect(within(analyst).getByRole("combobox", { name: "Your status for Data Analyst" })).toHaveValue(
-      "Applied",
     );
 
     expect(screen.getByRole("link", { name: "Junior Software Developer" })).toHaveAttribute(
@@ -97,57 +91,19 @@ describe("Home page applications", () => {
     );
     const developer = applicationCard("Junior Software Developer");
     expect(
-      within(developer).getByLabelText("Recruiter status for Junior Software Developer"),
+      within(developer).getByLabelText("Status for Junior Software Developer"),
     ).toHaveTextContent("Applied");
-    expect(
-      within(developer).getByRole("combobox", {
-        name: "Your status for Junior Software Developer",
-      }),
-    ).toHaveValue("Interview");
     expect(screen.getAllByRole("button", { name: "Cancel" })).toHaveLength(2);
   });
 
-  it("saves the job seeker's own status and leaves the recruiter status unchanged", async () => {
+  it("does not let the job seeker edit the status, only the recruiter can change it", async () => {
     mockViewer();
-    axios.patch.mockResolvedValue({
-      data: { message: "Your status was updated", seeker_status: "Offered" },
-    });
-    const user = userEvent.setup();
     renderHome();
 
     await screen.findByRole("link", { name: "Data Analyst" });
-    const analyst = applicationCard("Data Analyst");
-    const select = within(analyst).getByRole("combobox", {
-      name: "Your status for Data Analyst",
-    });
-    await user.selectOptions(select, "Offered");
-
-    expect(axios.patch).toHaveBeenCalledWith("/api/applications/8/seeker-status", {
-      status: "Offered",
-    });
-    expect(select).toHaveValue("Offered");
-    expect(within(analyst).getByLabelText("Recruiter status for Data Analyst")).toHaveTextContent(
-      "Under Review",
-    );
-  });
-
-  it("restores the previous personal status when the update fails", async () => {
-    mockViewer();
-    axios.patch.mockRejectedValue({
-      response: { data: { message: "Failed to update your status" } },
-    });
-    const user = userEvent.setup();
-    renderHome();
-
-    await screen.findByRole("link", { name: "Junior Software Developer" });
-    const developer = applicationCard("Junior Software Developer");
-    const select = within(developer).getByRole("combobox", {
-      name: "Your status for Junior Software Developer",
-    });
-    await user.selectOptions(select, "Rejected");
-
-    expect(await screen.findByRole("alert")).toHaveTextContent("Failed to update your status");
-    expect(select).toHaveValue("Interview");
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.queryByText("Your status")).not.toBeInTheDocument();
+    expect(screen.getByText("The status of each application is updated by the recruiter.")).toBeInTheDocument();
   });
 
   it("asks for confirmation, then removes the cancelled application", async () => {

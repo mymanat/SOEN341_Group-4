@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
 import {
-  SEEKER_APPLICATION_STATUSES,
   applicationStatusClass,
   applicationStatusLabel,
   formatTimestamp,
-  seekerStatusLabel,
 } from "../utils/jobs";
 import "./Home.css";
 
@@ -110,7 +108,6 @@ function Home() {
   const [favoritingId, setFavoritingId] = useState(null);
   const [pendingCancel, setPendingCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
-  const [updatingId, setUpdatingId] = useState(null);
   const [historyId, setHistoryId] = useState(null);
 
   useEffect(() => {
@@ -297,7 +294,7 @@ function Home() {
             <Link to="/jobs">Browse jobs</Link>
           </div>
           <p className="home-section-note">
-            Note: You can customize your status on each application.
+            The status of each application is updated by the recruiter.
           </p>
 
           {errorMessage && (
@@ -315,9 +312,7 @@ function Home() {
           {applications.length > 0 && (
             <ul className="home-applications">
               {applications.map((application) => {
-                const recruiterStatus = applicationStatusLabel(application.status);
-                const personalStatus = seekerStatusLabel(application.seeker_status);
-                const isUpdating = updatingId === application.id;
+                const status = applicationStatusLabel(application.status);
 
                 return (
                   <li key={application.id} className="home-application">
@@ -334,38 +329,13 @@ function Home() {
                     </div>
 
                     <div className="home-status-group">
-                      <span className="home-status-caption">Recruiter status</span>
+                      <span className="home-status-caption">Status</span>
                       <span
-                        className={`job-status job-status-${applicationStatusClass(recruiterStatus)}`}
-                        aria-label={`Recruiter status for ${application.job_title}`}
+                        className={`job-status job-status-${applicationStatusClass(status)}`}
+                        aria-label={`Status for ${application.job_title}`}
                       >
-                        {recruiterStatus}
+                        {status}
                       </span>
-                    </div>
-
-                    <div className="home-status-field">
-                      <label
-                        className="home-status-caption"
-                        htmlFor={`seeker-status-${application.id}`}
-                      >
-                        Your status
-                      </label>
-                      <select
-                        id={`seeker-status-${application.id}`}
-                        className={`home-status-select job-status job-status-${applicationStatusClass(personalStatus)}`}
-                        value={personalStatus}
-                        aria-label={`Your status for ${application.job_title}`}
-                        disabled={isUpdating || isCancelling}
-                        onChange={(event) =>
-                          updateSeekerStatus(application, event.target.value)
-                        }
-                      >
-                        {SEEKER_APPLICATION_STATUSES.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
                     </div>
 
                     <button
@@ -386,7 +356,7 @@ function Home() {
                       type="button"
                       className="home-cancel"
                       onClick={() => setPendingCancel(application)}
-                      disabled={isCancelling || isUpdating}
+                      disabled={isCancelling}
                     >
                       Cancel
                     </button>
