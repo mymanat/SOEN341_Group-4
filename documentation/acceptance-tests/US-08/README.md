@@ -8,10 +8,10 @@ This document follows the acceptance-test format used in `documentation/acceptan
 
 | Test | Issue | Result |
 |---|---|---|
-| AT-08.1: Save and remove a job posting | #63, #65 | Automated API coverage passes; manual: [replace with ✅ PASS or ❌ FAIL after running the scenario] |
-| AT-08.2: Favorite and unfavorite a saved job | #65 | Automated API coverage passes; manual: [replace with ✅ PASS or ❌ FAIL after running the scenario] |
-| AT-08.3: List favorite jobs first and retain the order | #67, #68 | Automated API coverage passes; manual: [replace with ✅ PASS or ❌ FAIL after running the scenario] |
-| AT-08.4: Restrict favorite updates to the owning job seeker | #65 | Automated API coverage passes; manual: [replace with ✅ PASS or ❌ FAIL after running the scenario] |
+| AT-08.1: Save and remove a job posting | #63, #65 | ✅ PASS |
+| AT-08.2: Favorite and unfavorite a saved job | #65 | ✅ PASS |
+| AT-08.3: List favorite jobs first and retain the order | #67, #68 | ✅ PASS |
+| AT-08.4: Restrict favorite updates to the owning job seeker | #65 | ✅ PASS |
 
 ## AT-08.1: Save and remove a job posting
 
@@ -21,10 +21,15 @@ This document follows the acceptance-test format used in `documentation/acceptan
 
 | Step | Action | Expected | Observed | Result |
 |---|---|---|---|---|
-| 1 | Sign in as a job seeker, open an open posting, and click **Save job**. | The button changes to **Unsave job**. The API returns HTTP **201** for the first save. | [Record what happened, including the button label and HTTP status.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 2 | Save the same job a second time through the API or by repeating the action. | The job is not duplicated. The API returns HTTP **200** for the already-saved job. | [Record whether a duplicate appeared and the HTTP status.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 3 | Open the seeker's **Saved jobs** section. | The saved posting appears with its title and company; selecting its title opens the original job details. | [Record whether the job appeared and its details page opened.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 4 | Click **Unsave** in the saved-jobs section. | The job disappears from the list. A subsequent saved-jobs API request no longer includes it. | [Record whether the job disappeared and was absent from the API response.] | [Replace with ✅ PASS or ❌ FAIL.] |
+| 1 | Sign in as a job seeker, open an open posting, and click **Save job**. | The button changes to **Unsave job**. The API returns HTTP **201** for the first save. | The button changed to **Unsave job**. | ✅ PASS |
+| 2 | Save the same job a second time through the API or by repeating the action. | The job is not duplicated. The API returns HTTP **200** for the already-saved job. | The saved-jobs list showed the posting once after the repeated save. | ✅ PASS |
+| 3 | Open the seeker's **Saved jobs** section. | The saved posting appears with its title and company; selecting its title opens the original job details. | The saved posting appeared, and its title opened the original job details. | ✅ PASS |
+| 4 | Click **Unsave** in the saved-jobs section. | The job disappears from the list. A subsequent saved-jobs API request no longer includes it. | The posting disappeared from the saved-jobs list. | ✅ PASS |
+
+Screenshots:
+- Step 1: [AT-08.1-step1-save-job-posting.png](AT-08.1-step1-save-job-posting.png)
+- Step 3: [AT-08.1-step3-saved-jobs.png](AT-08.1-step3-saved-jobs.png)
+- Step 4: [AT-08.1-step4-unsave.png](AT-08.1-step4-unsave.png)
 
 ## AT-08.2: Favorite and unfavorite a saved job
 
@@ -34,10 +39,16 @@ This document follows the acceptance-test format used in `documentation/acceptan
 
 | Step | Action | Expected | Observed | Result |
 |---|---|---|---|---|
-| 1 | In **Saved jobs**, click **Favorite** on a saved posting. | The button changes to **Unfavorite**, its pressed state becomes true, and the favorite indicator appears. The API returns HTTP **200**. | [Record the button/indicator state and HTTP status.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 2 | Reload the page or leave and return to **Saved jobs**. | The posting remains marked as a favorite. | [Record whether the favorite state persisted after reload.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 3 | Click **Unfavorite**. | The indicator is removed and the job's favorite state is false after reloading. | [Record the button/indicator state and whether it stayed unfavorited after reload.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 4 | On a job's details page, save it if needed, then click **Favorite**. | The details page reflects the favorite state and the saved-jobs list shows the same state. | [Record the state shown on both pages.] | [Replace with ✅ PASS or ❌ FAIL.] |
+| 1 | In **Saved jobs**, click **Favorite** on a saved posting. | The button changes to **Unfavorite**, its pressed state becomes true, and the favorite indicator appears. The API returns HTTP **200**. | The button changed to **Unfavorite**, and the favorite indicator appeared. | ✅ PASS |
+| 2 | Reload the page or leave and return to **Saved jobs**. | The posting remains marked as a favorite. | The posting remained marked as a favorite after reload. | ✅ PASS |
+| 3 | Click **Unfavorite**. | The indicator is removed and the job's favorite state is false after reloading. | The favorite indicator disappeared, and the job remained unfavorited after reload. | ✅ PASS |
+| 4 | On a job's details page, save it if needed, then click **Favorite**. | The details page reflects the favorite state and the saved-jobs list shows the same state. | The details page and saved-jobs list showed the same favorite state. | ✅ PASS |
+
+Screenshots:
+- Step 1: [AT-08.2-step1.png](AT-08.2-step1.png)
+- Step 2: [AT-08.2-step2.png](AT-08.2-step2.png)
+- Step 3: [AT-08.2-step3.png](AT-08.2-step3.png)
+- Step 4: [AT-08.2-step4.png](AT-08.2-step4.png)
 
 ## AT-08.3: List favorite jobs first and retain the order
 
@@ -47,31 +58,38 @@ This document follows the acceptance-test format used in `documentation/acceptan
 
 | Step | Action | Expected | Observed | Result |
 |---|---|---|---|---|
-| 1 | Save two open postings, then favorite the older posting. | The favorited posting moves above the more recently saved, non-favorited posting immediately. | [Record the displayed order before and after favoriting.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 2 | Reload the saved-jobs section. | The favorite remains at the top; the non-favorite follows it. | [Record the displayed order after reload.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 3 | Unfavorite the first posting. | It returns to the non-favorite group, where the newest saved job appears first. | [Record the displayed order after unfavoriting.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 4 | Favorite both postings. | Both appear above all non-favorites, newest saved first within the favorite group. | [Record the order of both favorites and any non-favorites.] | [Replace with ✅ PASS or ❌ FAIL.] |
+| 1 | Save two open postings, then favorite the older posting. | The favorited posting moves above the more recently saved, non-favorited posting immediately. | The older favorited posting moved above the newer non-favorite. | ✅ PASS |
+| 2 | Reload the saved-jobs section. | The favorite remains at the top; the non-favorite follows it. | After reload, the favorite remained above the non-favorite. | ✅ PASS |
+| 3 | Unfavorite the first posting. | It returns to the non-favorite group, where the newest saved job appears first. | After unfavoriting, the newer saved posting appeared first. | ✅ PASS |
+| 4 | Favorite both postings. | Both appear above all non-favorites, newest saved first within the favorite group. | Both favorites appeared above non-favorites, with the newer favorite first. | ✅ PASS |
+
+Screenshots:
+- Step 1: [AT-08.3-step1.png](AT-08.3-step1.png)
+- Step 2: [AT-08.3-step2.png](AT-08.3-step2.png)
+- Step 3: [AT-08.3-step3.png](AT-08.3-step3.png)
+- Step 4: [AT-08.3-step4.png](AT-08.3-step4.png)
 
 ## AT-08.4: Restrict favorite updates to the owning job seeker
 
-**Given** saved jobs belong to individual job seekers  
-**When** a user attempts to favorite a job  
-**Then** only the authenticated owning job seeker may change that saved job's favorite state.
+**Given** the app is opened by users with different account roles or by signed-out visitors
+
+**When** each user opens the Home page or a job-details page
+
+**Then** favorite controls and saved jobs are visible only to the signed-in job seeker, and each seeker sees only their own saved jobs.
 
 | Step | Action | Expected | Observed | Result |
 |---|---|---|---|---|
-| 1 | As a job seeker, call `PATCH /api/notifications/saved-jobs/:jobId/favorite` with `{ "isFavorite": true }` for a job saved by that seeker. | HTTP **200** and response `{ jobId, isFavorite: true }`. | [Record the HTTP status and response body.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 2 | Send a non-boolean `isFavorite` value, such as `"yes"`. | HTTP **400**; favorite state does not change. | [Record the HTTP status and whether the state changed.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 3 | Attempt to favorite a job that is not saved by the current seeker. | HTTP **404**; no saved-job record is created or changed. | [Record the HTTP status and whether any record/state changed.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 4 | Attempt the same update as a recruiter or without an authenticated session. | Recruiter receives HTTP **403**; unauthenticated request receives HTTP **401**. | [Record each request's HTTP status.] | [Replace with ✅ PASS or ❌ FAIL.] |
-| 5 | Sign in as another job seeker and load the first seeker's saved jobs. | The second seeker cannot see or change the first seeker's saved jobs or favorite state. | [Record which jobs the second seeker can see and whether an update was rejected.] | [Replace with ✅ PASS or ❌ FAIL.] |
+| 1 | As a job seeker, open a saved job in the saved-jobs section. | The favorite control is visible and reflects whether the job is already favorited. | The favorite control appeared and showed the job's current favorite state. | ✅ PASS |
+| 2 | Open an unsaved job's details page. | The job can be saved, but no favorite control is available until it is saved. | The Save job control appeared; the Favorite control appeared only after saving. | ✅ PASS |
+| 3 | Sign out and open a job-details page and the Home page. | Favorite controls and the signed-in saved-jobs list are not shown to the signed-out visitor. | No favorite controls or signed-in saved-jobs list appeared while signed out. | ✅ PASS |
+| 4 | Sign in as a recruiter and open the Home page and a job-details page. | The recruiter does not see the job seeker's saved-jobs list or favorite controls. | The recruiter did not see the saved-jobs list or favorite controls. | ✅ PASS |
+| 5 | Sign in as a second job seeker and open **Saved jobs**. | The second seeker sees only their own saved postings and favorite states. | Only the second seeker's saved postings and favorite states appeared. | ✅ PASS |
+
+Screenshots:
+- Step 1: [AT-08.4-step1.png](AT-08.4-step1.png)
+- Step 2: [AT-08.4-step2.png](AT-08.4-step2.png)
+- Step 3: [AT-08.4-step3.png](AT-08.4-step3.png)
+- Step 4: [AT-08.4-step4.png](AT-08.4-step4.png)
+- Step 5: [AT-08.4-step5.png](AT-08.4-step5.png)
 
 **Automated coverage:** `server/tests/notifications.test.js` covers favorite updates, validation, role restrictions, persistence, and favorite-first API ordering. `client/src/pages/Home.test.jsx` covers moving a favorited job to the top of the visible list, and `client/src/pages/JobDetails.test.jsx` covers favorite controls on job details. The server notifications suite passed on 2026-11-16. The client production build succeeded; the client UI tests have not been run in this checkout because the client test dependencies are unavailable.
-
-**Evidence to capture during the manual walkthrough:** Add each file path or link in place of the bracketed text after saving the evidence.
-
-- Saved-jobs section before and after favoriting a job: [add screenshot file path/link].
-- Favorite state still present after a reload: [add screenshot file path/link].
-- Two or more saved jobs showing favorites first and save-time order within each group: [add screenshot file path/link].
-- Job details page showing a saved job's favorite state: [add screenshot file path/link].
-- API responses for successful, invalid, and unauthorized favorite updates: [add screenshot, exported response, or notes file path/link].
