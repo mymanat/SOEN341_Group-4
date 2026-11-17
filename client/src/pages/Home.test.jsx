@@ -159,6 +159,26 @@ describe("Home page applications", () => {
     expect(screen.queryByRole("link", { name: "UX Designer" })).not.toBeInTheDocument();
   });
 
+  it("favorites a saved job and moves it above other saved jobs", async () => {
+    mockViewer({
+      savedJobs: [
+        { id: 5, title: "UX Designer", company: "Pixel Forge", saved_at: "2026-11-15 10:00:00", is_favorite: 0 },
+        { id: 6, title: "Data Analyst", company: "Maple Data", saved_at: "2026-11-14 10:00:00", is_favorite: 0 },
+      ],
+    });
+    axios.patch.mockResolvedValue({ data: { jobId: 6, isFavorite: true } });
+    const user = userEvent.setup();
+    renderHome();
+
+    await user.click(await screen.findByRole("button", { name: "Favorite" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/6/favorite", { isFavorite: true });
+    const savedJobsSection = screen.getByRole("region", { name: "Saved jobs" });
+    const savedJobsList = within(savedJobsSection).getByRole("list");
+    const jobLinks = within(savedJobsList).getAllByRole("link");
+    expect(jobLinks.map((link) => link.textContent)).toEqual(["Data Analyst", "UX Designer"]);
+    expect(screen.getByRole("button", { name: "Unfavorite" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("hides the applications list from recruiters", async () => {
     mockViewer({ profile: { role: "RECRUITER" } });
     renderHome();

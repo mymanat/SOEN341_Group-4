@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS saved_jobs (
     user_id INTEGER NOT NULL,
     job_id INTEGER NOT NULL,
     saved_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
     PRIMARY KEY (user_id, job_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
