@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
-import { applicationStatusLabel, formatPostedDate } from "../utils/jobs";
+import { applicationStatusLabel, formatPostedDate, formatTimestamp } from "../utils/jobs";
 import "./JobDetails.css";
 
 function FloatingDialog({ titleId, onClose, children }) {
@@ -60,6 +60,20 @@ function JobDetails() {
   const [isWithdrawing, setIsWithdrawing] = useState(false);
   const [applyError, setApplyError] = useState("");
   const [applySuccess, setApplySuccess] = useState("");
+  const [jobSaved, setJobSaved] = useState(false);
+  const [jobFavorited, setJobFavorited] = useState(false);
+  const [saveChecked, setSaveChecked] = useState(false);
+  const seekerCanSave = isAuthenticated && viewerRole === "JOB_SEEKER";
+  const saveScope = seekerCanSave ? `seeker:${id}` : `closed:${viewerRole ?? ""}`;
+  const [trackedSaveScope, setTrackedSaveScope] = useState(saveScope);
+  if (trackedSaveScope !== saveScope) {
+    setTrackedSaveScope(saveScope);
+    setJobSaved(false);
+    setJobFavorited(false);
+    setSaveChecked(!seekerCanSave && viewerRole !== "JOB_SEEKER");
+  }
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
 
   const backLink = location.state?.from ? `/jobs?${location.state.from}` : "/jobs";
   const hasApplied = applicationStatus !== "Opened";
@@ -112,6 +126,31 @@ function JobDetails() {
   }, []);
 
   useEffect(() => {
+    if (!isAuthenticated || viewerRole !== "JOB_SEEKER") {
+      return undefined;
+    }
+
+    let cancelled = false;
+    axios.get("/api/notifications/saved-jobs").then(
+      ({ data }) => {
+        if (cancelled) return;
+        const savedJob = Array.isArray(data) && data.find((item) => String(item.id) === String(id));
+        setJobSaved(Boolean(savedJob));
+        setJobFavorited(Boolean(savedJob?.is_favorite));
+        setSaveChecked(true);
+      },
+      () => {
+        if (!cancelled) {
+          setJobSaved(false);
+          setJobFavorited(false);
+          setSaveChecked(true);
+        }
+      },
+    );
+    return () => { cancelled = true; };
+  }, [id, isAuthenticated, viewerRole]);
+
+  useEffect(() => {
     if (!isAuthenticated || viewerRole === "RECRUITER") {
       return undefined;
     }
@@ -157,6 +196,40 @@ function JobDetails() {
   function closeWithdrawDialog() {
     if (isWithdrawing) return;
     setShowWithdrawDialog(false);
+  }
+
+  async function toggleSavedJob() {
+    setSaveError("");
+    setIsSaving(true);
+    try {
+      if (jobSaved) {
+        await axios.delete(`/api/notifications/saved-jobs/${id}`);
+        setJobSaved(false);
+        setJobFavorited(false);
+      } else {
+        await axios.post(`/api/notifications/saved-jobs/${id}`);
+        setJobSaved(true);
+        setJobFavorited(false);
+      }
+    } catch (err) {
+      setSaveError(err.response?.data?.message || "Could not update this saved job.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function toggleFavorite() {
+    setSaveError("");
+    setIsSaving(true);
+    try {
+      const next = !jobFavorited;
+      await axios.patch(`/api/notifications/saved-jobs/${id}/favorite`, { isFavorite: next });
+      setJobFavorited(next);
+    } catch (err) {
+      setSaveError(err.response?.data?.message || "Could not update favorite status.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   function handleApplyClick() {
@@ -272,6 +345,12 @@ function JobDetails() {
         </p>
       )}
 
+      {saveError && (
+        <p className="job-details-banner error" role="alert">
+          {saveError}
+        </p>
+      )}
+
       <div className="job-details-card">
         <div className="job-details-header">
           <div className="job-details-logo">
@@ -313,6 +392,30 @@ function JobDetails() {
               </button>
             </>
           )}
+
+          {viewerRole === "JOB_SEEKER" && (
+            <>
+              <button
+                type="button"
+                className="job-details-save"
+                onClick={toggleSavedJob}
+                disabled={!saveChecked || isSaving}
+              >
+                {jobSaved ? "Unsave job" : "Save job"}
+              </button>
+              {jobSaved && (
+                <button
+                  type="button"
+                  className="job-details-save"
+                  onClick={toggleFavorite}
+                  disabled={isSaving}
+                  aria-pressed={jobFavorited}
+                >
+                  {jobFavorited ? "★ Favorited" : "☆ Favorite"}
+                </button>
+              )}
+            </>
+          )}
         </div>
 
         <div className="job-details-meta">
@@ -332,7 +435,21 @@ function JobDetails() {
             <span>Salary</span>
             <strong>{job.salary || "Not listed"}</strong>
           </div>
+          {job.application_deadline && (
+            <div>
+              <span>Application deadline</span>
+              <strong>{formatTimestamp(job.application_deadline)}</strong>
+            </div>
+          )}
         </div>
+
+        {viewerRole === "JOB_SEEKER" && job.application_deadline && (
+          <p className="job-details-reminder">
+            {jobSaved
+              ? "You'll be reminded during the 48 hours before this deadline."
+              : "Save this job to be reminded during the 48 hours before the deadline."}
+          </p>
+        )}
 
         <section className="job-details-section">
           <h2>Job description</h2>

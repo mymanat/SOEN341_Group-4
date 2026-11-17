@@ -1,0 +1,18 @@
+$ cd client && npm test
+Run on: 2026-11-16 20:25 EST  |  branch: feature/application-analytics-history
+
+
+> client@0.0.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /Users/lucianolomelin/SOEN341_Group-4/client
+
+
+ Test Files  9 passed (9)
+      Tests  91 passed (91)
+   Start at  20:25:21
+   Duration  1.75s (environment 44%, tests 35%, import 11%, setup 7%, transform 3%)
+
+
+exit code: 0

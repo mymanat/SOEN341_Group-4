@@ -1,0 +1,102 @@
+CAREERCONNECT - SPRINT 3 AI USAGE LOG
+Author: Hichem Sehabi
+AI tool: ChatGPT / Codex (OpenAI)
+Conversation date: 16 November 2026 (America/Toronto)
+User story: US-09, Create and manage job postings (#11)
+Implementation branch: feature/recruiter-posting-management
+Documentation branch: docs/recruiter-acceptance-tests
+Scope: Operator-guided debugging and implementation assistance for US-09; integration with the existing team codebase; regression and acceptance testing; Git workflow support; documentation preparation.
+Prompts are excerpts from this conversation. AI assistance and generated work are summarized. Reflection notes are drafts for the author's review.
+
+Collaboration: The author directed the work, reporting problems, selecting tasks, requesting explanations, directing scope, authorizing tool actions, and requesting revisions. Codex assisted with code inspection, implementation suggestions, generated code and tests, tool execution, and documentation in response to that direction.
+Team context: The work extended the author's Sprint 2 recruiter dashboard and the team's existing React/Express/SQLite application. It reused the existing creation backend, session authentication, job-search behavior, and application records. Newer team changes on dev were incorporated through the feature-branch and pull-request workflow.
+
+========================================================================
+1. Debugging and implementation assistance for posting closure
+Date: 16 November 2026
+Task: Diagnose the recruiter action that failed when attempting to remove a posting.
+Purpose: Make the existing Close posting workflow function through the frontend and backend.
+Prompt (excerpt): "recruiter cannot delete job posting, gives error. why?"
+AI assistance / implementation: Helped the author trace the dashboard request to PATCH /api/recruiter/jobs/:id/status with status CLOSED and identify the missing route handler. After the operator requested the fix, assisted with creation and implementation of updateJobStatus and its route registration. The implementation validates the job ID and requested status, derives ownership from the authenticated session, and limits the SQL update to the owner's posting. Repeating a successful close request succeeds consistently.
+Validation: Reproduced HTTP 404 with the actual router and an isolated in-memory database before the fix. After implementation, all 24 recruiter backend tests passed, including closure, retries, ownership, authentication, role checks, and invalid requests. Tests verified that closed postings leave public search while existing applications remain available.
+Decision: Follow the operator-requested closing fix and the existing dashboard contract. Retain closed postings and application records in the database.
+Reflection (draft): Tracing the actual HTTP method and URL identified the missing integration point. Mocked frontend responses had allowed the closing-interface test to pass while the backend route was absent.
+
+========================================================================
+2. Implementation assistance and validation for posting editing
+Date: 16 November 2026
+Task: Complete the recruiter posting editor for US-09.
+Purpose: Allow recruiters to revise their own posting details using the existing application structure and styling.
+Prompt (excerpt): "whats still open that we can work on"
+Prompt (excerpt): "lets do the job posting editing"
+AI assistance / implementation: Supported the selected editing task by reviewing the open issues and existing code, then generating the requested implementation and regression tests. Added owner-protected GET and PUT /api/recruiter/jobs/:id endpoints and reused the creation validation. Extracted the shared JobPostingForm, added EditJob and its protected route, and added dashboard edit links. The resulting workflow supports prefilled fields, cancellation, loading/error states, save retries, and dashboard refresh. Existing custom category/employment-type values and empty optional fields are supported. The operator guided the task scope and requested explanations of the work.
+Validation: The initial integrated backend suite passed 214 tests. After incorporating the newer dev changes, the suite passed 222 tests. All 21 recruiter frontend tests passed, including navigation through the actual App routes, prefilled values, cancellation, retry, and session expiry. Frontend lint and the production build passed. A frontend fork worker timed out on the network drive. A supplementary local-copy attempt excluded dependency build directories and failed to start. The final passing frontend run used the project drive with --pool=threads --maxWorkers=1.
+Decision: Support editing of both open and closed postings through a shared form. The update writes the eight editable fields and preserves posting identity, ownership, status, creation date, and related applications.
+Reflection (draft): Reusing validation and form logic keeps creation and editing consistent. Testing through the real route components and separately through the backend helps verify both sides of the workflow.
+
+========================================================================
+3. Branching, issue tracking, and pull-request workflow
+Date: 16 November 2026
+Task: Publish the completed US-09 changes through the team's feature-branch workflow.
+Purpose: Make the changes reviewable through a pull request targeting dev.
+Prompt (excerpt): "do you have access to the github repo so you can close issues as we fix them"
+Prompt (excerpt): "should I have created a new branch for those small changes we made and later create a pull request to merge with /dev?"
+Prompt (excerpt): "go ahead and switch the branch and all that one"
+AI assistance / workflow execution: Explained the repository's branching guidance and checked the connected GitHub permissions. The AI initially closed #191 and #201 after local validation. Following the author's workflow questions and explicit authorization, created feature/recruiter-posting-management, staged the nine implementation/test files, and committed them as 33d0266. Fetched the team's newer dev commits. A network-drive error interrupted a rebase; recovered the saved commit and integrated origin/dev with merge commit 7a28b39. Executed the authorized push and opened PR #572 against dev. Reopened #191 and #201 pending review and merge.
+Validation: Verified a clean working tree, synchronized upstream branch, and the intended nine-file PR diff. Rechecked the combined backend suite with 222 passing tests. Observed successful Frontend Checks and Backend Checks in GitHub Actions. A subsequent inspection confirmed that PR #572 had been merged into dev.
+Decision: Follow the operator-approved feature-branch and PR workflow for the related changes. Integrate the team's newer dev work and track implementation, CI verification, and issue completion together.
+Reflection (draft): Closing issues before publishing the implementation created a mismatch between the issue state and the repository. Keeping the feature branch, PR, and issue links aligned makes review progress easier to follow.
+References: https://github.com/mymanat/SOEN341_Group-4/pull/572
+
+========================================================================
+4. Reviewing the sprint contribution and the posting-history decision
+Date: 16 November 2026
+Task: Clarify the completed feature scope and decide how closed postings should be handled.
+Purpose: Describe the sprint contribution accurately and preserve useful posting and application history.
+Prompt (excerpt): "actually should the recruiter be able to delete job postings? or only close them but they are kept in his private history"
+Prompt (excerpt): "before we continue, check the branch feature/recruiter-dashboard-logout"
+Prompt (excerpt): "so we really only worked on us-9?"
+AI assistance / explanation: Helped the operator evaluate deletion by inspecting the closed-posting behavior and database relationships, and suggested retaining closed postings in private history. The author made the decision to cancel deletion work. Removed the unused deletion branch when preparing the documentation branch. At the operator's request, inspected the Sprint 2 branch and PR #524, which contained the dashboard, owned-posting listing, role checks, creation/closing interfaces, logout, tests, and AI documentation. Its creation and closing backend handlers were pending at that time. Reviewed later team commits to clarify where application management appeared. The AI initially overstated US-12 as work implemented together in this conversation and corrected that attribution after the author's questions.
+Validation: Compared PR #524, branch tip 74ca0d0, recruiter routes/controllers, and the later November changes. The old branch registered only GET /api/recruiter/jobs. The confirmed feature code implemented in this conversation was US-09 editing and the closing fix. The creation backend was already present when the editor work started.
+Decision: Follow the author's choice to retain the close/private-history behavior and focus the implementation report on US-09. Record US-12 as reviewed during planning.
+Reflection (draft): A contribution table or a feature visible on dev does not establish what a particular push implemented. The actual commit diff provides a clearer basis for reporting individual work.
+References: https://github.com/mymanat/SOEN341_Group-4/pull/524
+
+========================================================================
+5. Executing US-09 acceptance tests and collecting evidence
+Date: 16 November 2026
+Task: Verify US-09 against the running application and prepare acceptance evidence.
+Purpose: Record observed results for creation, editing, closing/private history, and recruiter access.
+Prompt (excerpt): "alr lets do acceptance tests for US-09"
+Prompt (excerpt): "in accordance with existing acceptance tests in documentation subfolder"
+Author authorization: "Use Playwright screenshots"
+AI assistance / test execution: Helped prepare and execute four acceptance scenarios using the team's existing US-04/US-06 reporting format and the operator-selected US-09 scope. Generated API and browser runners and executed them against the running application using real login sessions and isolated browser contexts. Computer Use encountered an approval timeout and a browser-URL verification block. After the author authorized Playwright, installed it in a temporary tools folder and used a separate headless Brave session. Created synthetic test fixtures through the development API, captured screenshots, inspected the images, and recaptured the forms at the top of the page to improve the evidence.
+Validation: All four API acceptance cases passed with 61 checks. All four browser cases passed with 32 checks and 14 screenshots. Verified creation and trimming, prefilled editing, cancellation, persistence, public updated details, closure, private history, rejection of applications to closed jobs, retained application history, cross-owner denial, role denial, and anonymous login redirects. The supporting recruiter suites passed 45 backend tests and 21 frontend tests. Browser execution used Playwright 1.65.1, headless Brave/Chromium 157.0.8103.79, Node.js 24.21.0, a 1280 x 900 viewport, and America/Toronto time. Application source commit was 03b895d.
+Decision: Record actual observed outcomes and screenshots for each case. Keep the frontend suite's mocked-Axios scope explicit. Dedicated test accounts/postings remain in the local development database, including a closed posting from the earlier screenshot pass.
+Reflection (draft): Acceptance evidence is stronger when requests pass through real authentication and the running app. Screenshots need visual review because a passing browser assertion can still produce an awkwardly positioned capture.
+
+========================================================================
+6. Preparing concise documentation and respecting the local-work boundary
+Date: 16 November 2026
+Task: Consolidate the US-09 acceptance results into the existing documentation format.
+Purpose: Produce a readable report with linked evidence and accurate execution results.
+Prompt (excerpt): "only work locally for now"
+Prompt (excerpt): "following format of other accentance tests documention, put everything into a single README.md"
+Prompt (excerpt): "its very long, is it normal?"
+Prompt (excerpt): "commit the branch and create pull request to dev if its ready"
+AI assistance / documentation: Drafted and revised the acceptance report in response to the operator's instructions and feedback. The AI created #576-#579 immediately before the local-only instruction arrived, reported those existing GitHub actions, and continued locally after that instruction. Prepared the README with a summary, Given/When/Then scenarios, expected/observed/result tables, and screenshots. The initial package included generated scripts and raw reports. The author requested consolidation into one README and then questioned its length. Applied those revisions, reducing the README from 1,049 to 98 lines while retaining all four scenarios, observed outcomes, 14 screenshots, and the supporting test summary. Removed the separate generated runners and report files from the acceptance folder.
+Validation: Checked all screenshot paths, confirmed four passing acceptance cases, verified the recorded test counts, and ran git diff --check. The final acceptance folder contains README.md and 14 PNG files. The documentation and this Sprint 3 log were prepared on docs/recruiter-acceptance-tests. After the readiness review, the author authorized committing the branch and opening a PR to dev.
+Decision: Follow the operator's local-only instruction and requested presentation. Keep one concise README with image assets alongside it, consistent with the team's existing acceptance documentation.
+Reflection (draft): Generated evidence can become harder to review when every raw response is included. A concise execution record should preserve the tested behavior, observed result, and evidence needed to assess it.
+
+========================================================================
+Summary of deliverables prepared with operator-guided AI assistance
+- AI-generated implementation support for the operator-requested US-09 closing endpoint and its owner/status/ID validation.
+- AI-generated code and integration assistance for the selected posting-editing task, using the existing team backend and form structure.
+- Regression-test generation and execution assistance for the new recruiter workflows.
+- Feature branch, commit/push assistance, PR #572, and CI verification.
+- Operator-scoped acceptance testing, AI-assisted README preparation, and 14 screenshots under documentation/acceptance-tests/US-09/.
+- GitHub acceptance issues #576-#579, created before the local-only instruction.
+- This Sprint 3 AI usage log, drafted from the recorded conversation.
+
+Implementation status: PR #572 was confirmed merged into dev. Acceptance documentation and this log were prepared on docs/recruiter-acceptance-tests for a separate documentation PR. Reflection notes are drafts for the author's review.

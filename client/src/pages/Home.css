@@ -146,8 +146,7 @@
   color: #991b1b;
 }
 
-.home-status-group,
-.home-status-field {
+.home-status-group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -161,65 +160,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #6b7280;
-}
-
-.home-status-select.job-status {
-  min-width: 140px;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  padding: 4px 28px 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  appearance: none;
-  background-color: #f3f4f6;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 16px) calc(50% - 1px),
-    calc(100% - 11px) calc(50% - 1px);
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-}
-
-.home-status-select.job-status-applied {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-}
-
-.home-status-select.job-status-under-review {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
-.home-status-select.job-status-interview {
-  background-color: #f5f3ff;
-  color: #6d28d9;
-}
-
-.home-status-select.job-status-offered {
-  background-color: #d1fae5;
-  color: #065f46;
-}
-
-.home-status-select.job-status-rejected {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-.home-status-select:hover:not(:disabled) {
-  filter: brightness(0.97);
-}
-
-.home-status-select:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.home-status-select:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
 }
 
 .home-cancel {
@@ -237,6 +177,21 @@
 .home-cancel:hover:not(:disabled) {
   background: #fef2f2;
 }
+
+.home-favorite {
+  flex-shrink: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #1d4ed8;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-favorite:hover:not(:disabled) { background: #eff6ff; }
+.home-favorite:disabled { opacity: 0.7; cursor: not-allowed; }
 
 .home-cancel:disabled {
   opacity: 0.7;
@@ -304,6 +259,56 @@ dialog.home-dialog {
 .home-dialog-keep:disabled {
   opacity: 0.7;
   cursor: not-allowed;
+}
+
+.home-history-toggle {
+  flex-shrink: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-history-toggle:hover {
+  background: #f9fafb;
+}
+
+.home-history {
+  flex: 1 1 100%;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 14px;
+}
+
+.home-history-note {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.home-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-history-date {
+  color: #6b7280;
+  font-size: 0.9rem;
 }
 
 @media (max-width: 640px) {

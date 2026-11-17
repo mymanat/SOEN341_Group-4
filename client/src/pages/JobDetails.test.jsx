@@ -30,7 +30,12 @@ function renderPage(entry = "/jobs/3") {
   );
 }
 
-function mockGets({ jobData = job, profile = { role: "JOB_SEEKER" }, applications = [] } = {}) {
+function mockGets({
+  jobData = job,
+  profile = { role: "JOB_SEEKER" },
+  applications = [],
+  savedJobs = [],
+} = {}) {
   axios.get.mockImplementation((url) => {
     if (typeof url === "string" && url.startsWith("/api/jobs/")) {
       return Promise.resolve({ data: jobData });
@@ -43,6 +48,9 @@ function mockGets({ jobData = job, profile = { role: "JOB_SEEKER" }, application
     }
     if (url === "/api/applications/me") {
       return Promise.resolve({ data: applications });
+    }
+    if (url === "/api/notifications/saved-jobs") {
+      return Promise.resolve({ data: savedJobs });
     }
     if (url === "/api/resume") {
       return Promise.reject({ response: { status: 404 } });
@@ -188,5 +196,36 @@ describe("JobDetails page", () => {
 
     await screen.findByRole("heading", { name: "Data Analyst" });
     expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save job" })).not.toBeInTheDocument();
+  });
+
+  it("saves and unsaves a job for a job seeker", async () => {
+    const user = userEvent.setup();
+    mockGets();
+    axios.post.mockResolvedValue({ data: { saved: true, jobId: 3 } });
+    axios.patch.mockResolvedValue({ data: { jobId: 3, isFavorite: true } });
+    axios.delete.mockResolvedValue({ status: 204 });
+    renderPage();
+
+    const saveButton = await screen.findByRole("button", { name: "Save job" });
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    await user.click(saveButton);
+    expect(axios.post).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
+    await user.click(await screen.findByRole("button", { name: "☆ Favorite" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/3/favorite", { isFavorite: true });
+    expect(await screen.findByRole("button", { name: "★ Favorited" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(await screen.findByRole("button", { name: "Unsave job" }));
+    expect(axios.delete).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
+    expect(await screen.findByRole("button", { name: "Save job" })).toBeInTheDocument();
+  });
+
+  it("shows an application deadline when the job has one", async () => {
+    mockGets({
+      jobData: { ...job, application_deadline: "2026-12-01T15:00:00.000Z" },
+    });
+    renderPage();
+
+    expect(await screen.findByText("Application deadline")).toBeInTheDocument();
+    expect(screen.getByText(/Save this job to be reminded/)).toBeInTheDocument();
   });
 });

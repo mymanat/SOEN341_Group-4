@@ -116,7 +116,6 @@ describe("US-06 — POST /api/jobs/:id/apply", () => {
       resume_id: null,
       cover_letter: "",
       status: "Applied",
-      seeker_status: "Applied",
     });
     expect(db.prepare("SELECT status FROM application_status_history WHERE application_id = ?")
       .all(saved.id)).toEqual([{ status: "Applied" }]);
@@ -248,13 +247,244 @@ describe("US-07 — GET /api/applications/me", () => {
       "Frontend Developer Intern", "Junior Software Developer",
     ]);
     expect(response.body[0].status).toBe("Under Review");
-    expect(response.body[0].seeker_status).toBe("Applied");
   });
+
+  it("filters applications by status", async () => {
+    insertApplication({ jobId: 1, status: "Applied" });
+    insertApplication({ jobId: 2, status: "Interview" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me?status=Interview");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].status).toBe("Interview");
+  });
+
+it("sorts applications oldest first", async () => {
+  insertApplication({
+    jobId: 1,
+    appliedAt: "2026-10-20 10:00:00",
+  });
+
+  insertApplication({
+    jobId: 2,
+    appliedAt: "2026-10-22 10:00:00",
+  });
+
+  const response = await request(appAs())
+    .get("/api/applications/me?sort=oldest");
+
+  expect(response.status).toBe(200);
+  expect(response.body[0].job_id).toBe(1);
+  expect(response.body[1].job_id).toBe(2);
+});
+
+it("rejects an invalid status filter", async () => {
+  const response = await request(appAs())
+    .get("/api/applications/me?status=Opened");
+
+  expect(response.status).toBe(400);
+});
+
+it("rejects an invalid sorting option", async () => {
+  const response = await request(appAs())
+    .get("/api/applications/me?sort=random");
+
+  expect(response.status).toBe(400);
+});
 
   it("requires authentication", async () => {
     const response = await request(appAs({ userId: null }))
       .get("/api/applications/me");
     expect(response.status).toBe(401);
+  });
+});
+
+describe("US-07 — GET /api/applications/me/analytics", () => {
+  it("returns zero counts when the seeker has no applications", async () => {
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics");
+
+    expect(response.status).toBe(200);
+    expect(response.body.totalApplications).toBe(0);
+
+    expect(response.body.statusCounts).toEqual({
+      Applied: 0,
+      "Under Review": 0,
+      Interview: 0,
+      Offered: 0,
+      Rejected: 0,
+    });
+
+    expect(response.body.applicationsOverTime).toEqual([]);
+  });
+
+  it("returns status counts and weekly application totals for the logged-in seeker", async () => {
+    insertApplication({
+      userId: seekerA,
+      jobId: 1,
+      status: "Applied",
+      appliedAt: "2026-10-10 10:00:00",
+    });
+
+    insertApplication({
+      userId: seekerA,
+      jobId: 2,
+      status: "Interview",
+      appliedAt: "2026-10-15 10:00:00",
+    });
+
+    insertApplication({
+      userId: seekerA,
+      jobId: 3,
+      status: "Rejected",
+      appliedAt: "2026-11-02 10:00:00",
+    });
+
+    // Another seeker's application must not be included.
+    insertApplication({
+      userId: seekerB,
+      jobId: 4,
+      status: "Offered",
+      appliedAt: "2026-11-03 10:00:00",
+    });
+
+    const response = await request(appAs({ userId: seekerA }))
+      .get("/api/applications/me/analytics");
+
+    expect(response.status).toBe(200);
+    expect(response.body.totalApplications).toBe(3);
+
+    expect(response.body.statusCounts).toEqual({
+      Applied: 1,
+      "Under Review": 0,
+      Interview: 1,
+      Offered: 0,
+      Rejected: 1,
+    });
+
+    // Default interval is "week"; weeks are labelled by their Monday.
+    expect(response.body.interval).toBe("week");
+    expect(response.body.range).toBe("all");
+    expect(response.body.applicationsOverTime).toEqual([
+      { period: "2026-10-05", count: 1 }, // Sat 10 Oct
+      { period: "2026-10-12", count: 1 }, // Thu 15 Oct
+      { period: "2026-11-02", count: 1 }, // Mon 2 Nov
+    ]);
+  });
+
+  it("groups applications by week with Monday as the first day", async () => {
+    // Sunday 11 Oct belongs to the week of Mon 5 Oct; Monday 12 Oct starts a new week.
+    insertApplication({ jobId: 1, appliedAt: "2026-10-11 23:59:00" });
+    insertApplication({ jobId: 2, appliedAt: "2026-10-12 00:00:00" });
+    insertApplication({ jobId: 3, appliedAt: "2026-10-18 12:00:00" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics?interval=week");
+
+    expect(response.status).toBe(200);
+    expect(response.body.applicationsOverTime).toEqual([
+      { period: "2026-10-05", count: 1 },
+      { period: "2026-10-12", count: 2 },
+    ]);
+  });
+
+  it("groups applications by month when interval=month", async () => {
+    insertApplication({ jobId: 1, appliedAt: "2026-10-10 10:00:00" });
+    insertApplication({ jobId: 2, appliedAt: "2026-10-15 10:00:00" });
+    insertApplication({ jobId: 3, appliedAt: "2026-11-02 10:00:00" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics?interval=month");
+
+    expect(response.status).toBe(200);
+    expect(response.body.interval).toBe("month");
+    expect(response.body.applicationsOverTime).toEqual([
+      { period: "2026-10", count: 2 },
+      { period: "2026-11", count: 1 },
+    ]);
+  });
+
+  it("limits activity to the selected range but keeps all-time totals", async () => {
+    const daysAgo = (days) =>
+      new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 19)
+        .replace("T", " ");
+
+    insertApplication({ jobId: 1, appliedAt: daysAgo(5) });
+    insertApplication({ jobId: 2, appliedAt: daysAgo(60) });
+    insertApplication({ jobId: 3, appliedAt: daysAgo(200) });
+
+    const count = async (range) => {
+      const response = await request(appAs())
+        .get(`/api/applications/me/analytics?range=${range}&interval=month`);
+      expect(response.status).toBe(200);
+      expect(response.body.range).toBe(range);
+      expect(response.body.totalApplications).toBe(3);
+      return response.body.applicationsOverTime
+        .reduce((total, item) => total + item.count, 0);
+    };
+
+    expect(await count("30d")).toBe(1);
+    expect(await count("90d")).toBe(2);
+    expect(await count("180d")).toBe(2);
+    expect(await count("365d")).toBe(3);
+    expect(await count("all")).toBe(3);
+  });
+
+  it("returns an empty activity list when no applications fall in the range", async () => {
+    insertApplication({ jobId: 1, appliedAt: "2020-01-01 10:00:00" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics?range=30d");
+
+    expect(response.status).toBe(200);
+    expect(response.body.totalApplications).toBe(1);
+    expect(response.body.applicationsOverTime).toEqual([]);
+  });
+
+  it.each([
+    ["range=1d"],
+    ["range=forever"],
+    ["range="],
+    ["range=30d&range=90d"],
+    ["interval=day"],
+    ["interval=year"],
+    ["interval="],
+    ["interval=week&interval=month"],
+    ["range=toString"],
+    ["interval=constructor"],
+    ["range=30d&interval=day"],
+  ])("returns 400 for invalid query parameters (%s)", async (query) => {
+    const response = await request(appAs())
+      .get(`/api/applications/me/analytics?${query}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toMatch(/Invalid (range|interval)/);
+  });
+
+  it("checks the role before validating query parameters", async () => {
+    const response = await request(appAs({ role: "RECRUITER" }))
+      .get("/api/applications/me/analytics?range=bogus");
+
+    expect(response.status).toBe(403);
+  });
+
+  it("requires authentication", async () => {
+  const response = await request(appAs({ userId: null }))
+    .get("/api/applications/me/analytics");
+
+  expect(response.status).toBe(401);
+});
+
+  it("rejects recruiters", async () => {
+    const response = await request(
+      appAs({ userId: seekerA, role: "RECRUITER" })
+    ).get("/api/applications/me/analytics");
+
+    expect(response.status).toBe(403);
   });
 });
 
@@ -308,97 +538,6 @@ describe("US-07 — GET /api/applications/:id", () => {
   it("requires authentication", async () => {
     const response = await request(appAs({ userId: null }))
       .get("/api/applications/1");
-    expect(response.status).toBe(401);
-  });
-});
-
-describe("PATCH /api/applications/:id/seeker-status", () => {
-  it("updates the seeker's status without changing the recruiter status or history", async () => {
-    const id = insertApplication({ status: "Under Review" });
-    insertHistory(id, "Applied", "2026-10-20 10:00:00");
-    insertHistory(id, "Under Review", "2026-10-21 10:00:00");
-
-    const response = await request(appAs())
-      .patch(`/api/applications/${id}/seeker-status`)
-      .send({ status: "Interview" });
-
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-      message: "Your status was updated",
-      seeker_status: "Interview",
-    });
-    expect(db.prepare("SELECT status, seeker_status FROM applications WHERE id = ?").get(id))
-      .toEqual({ status: "Under Review", seeker_status: "Interview" });
-    expect(count("application_status_history")).toBe(2);
-  });
-
-  it.each(["Applied", "Under Review", "Interview", "Offered", "Rejected"])(
-    "accepts seeker status '%s'",
-    async (status) => {
-      const id = insertApplication();
-      const response = await request(appAs())
-        .patch(`/api/applications/${id}/seeker-status`)
-        .send({ status });
-      expect(response.status).toBe(200);
-      expect(response.body.seeker_status).toBe(status);
-    },
-  );
-
-  it.each(["Opened", "interview", "", null])(
-    "rejects invalid seeker status %j",
-    async (status) => {
-      const id = insertApplication({ status: "Applied" });
-      const response = await request(appAs())
-        .patch(`/api/applications/${id}/seeker-status`)
-        .send({ status });
-      expect(response.status).toBe(400);
-      expect(db.prepare("SELECT seeker_status FROM applications WHERE id = ?").get(id))
-        .toEqual({ seeker_status: "Applied" });
-    },
-  );
-
-  it("returns 404 for another user's application and does not change it", async () => {
-    const id = insertApplication({ userId: seekerB, status: "Offered" });
-    const response = await request(appAs())
-      .patch(`/api/applications/${id}/seeker-status`)
-      .send({ status: "Rejected" });
-    expect(response.status).toBe(404);
-    expect(response.body.message).toBe("Application not found");
-    expect(db.prepare("SELECT status, seeker_status FROM applications WHERE id = ?").get(id))
-      .toEqual({ status: "Offered", seeker_status: "Applied" });
-  });
-
-  it("returns 404 for a missing application", async () => {
-    const response = await request(appAs())
-      .patch("/api/applications/99999/seeker-status")
-      .send({ status: "Interview" });
-    expect(response.status).toBe(404);
-  });
-
-  it.each(["0", "-1", "abc", "1.5"])(
-    "returns 400 for invalid application ID '%s'",
-    async (id) => {
-      const response = await request(appAs())
-        .patch(`/api/applications/${id}/seeker-status`)
-        .send({ status: "Interview" });
-      expect(response.status).toBe(400);
-    },
-  );
-
-  it("rejects recruiters with 403", async () => {
-    const id = insertApplication();
-    const response = await request(appAs({ role: "RECRUITER" }))
-      .patch(`/api/applications/${id}/seeker-status`)
-      .send({ status: "Rejected" });
-    expect(response.status).toBe(403);
-    expect(db.prepare("SELECT seeker_status FROM applications WHERE id = ?").get(id))
-      .toEqual({ seeker_status: "Applied" });
-  });
-
-  it("requires authentication", async () => {
-    const response = await request(appAs({ userId: null }))
-      .patch("/api/applications/1/seeker-status")
-      .send({ status: "Interview" });
     expect(response.status).toBe(401);
   });
 });

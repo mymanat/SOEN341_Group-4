@@ -50,6 +50,8 @@ CREATE TABLE IF NOT EXISTS applications (
             'Offered',
             'Rejected'
         )),
+    
+    interview_at TEXT,
 
     -- Personal tracking status. The job seeker can change this without
     -- affecting the recruiter-managed status above.
@@ -103,6 +105,7 @@ CREATE TABLE IF NOT EXISTS jobs (
     salary TEXT,
     category TEXT,
     status TEXT NOT NULL DEFAULT 'OPEN',
+    application_deadline TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (recruiter_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -121,3 +124,52 @@ ON jobs(employment_type);
 
 CREATE INDEX IF NOT EXISTS idx_jobs_created_at
 ON jobs(created_at);
+
+
+CREATE TABLE IF NOT EXISTS saved_jobs (
+    user_id INTEGER NOT NULL,
+    job_id INTEGER NOT NULL,
+    saved_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_favorite INTEGER NOT NULL DEFAULT 0 CHECK (is_favorite IN (0, 1)),
+    PRIMARY KEY (user_id, job_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    type TEXT NOT NULL CHECK (type IN (
+        'NEW_APPLICATION', 'APPLICATION_UPDATE',
+        'INTERVIEW_INVITATION', 'DEADLINE_REMINDER'
+    )),
+    title TEXT NOT NULL,
+    message TEXT NOT NULL,
+    link TEXT,
+    is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1)),
+    event_key TEXT UNIQUE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created
+ON notifications(user_id, created_at DESC, id DESC);
+
+CREATE INDEX IF NOT EXISTS idx_notifications_user_unread
+ON notifications(user_id, is_read);
+
+CREATE TABLE IF NOT EXISTS resume_feedbacks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    resume_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    overall_score INTEGER NOT NULL CHECK (overall_score BETWEEN 0 AND 100),
+    strengths TEXT NOT NULL,
+    improvements TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (resume_id) REFERENCES resumes(id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_resume_feedbacks_user
+ON resume_feedbacks(user_id, created_at DESC);
