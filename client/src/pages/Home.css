@@ -238,6 +238,21 @@
   background: #fef2f2;
 }
 
+.home-favorite {
+  flex-shrink: 0;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #1d4ed8;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-favorite:hover:not(:disabled) { background: #eff6ff; }
+.home-favorite:disabled { opacity: 0.7; cursor: not-allowed; }
+
 .home-cancel:disabled {
   opacity: 0.7;
   cursor: not-allowed;

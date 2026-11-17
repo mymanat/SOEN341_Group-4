@@ -13,5 +13,6 @@ router.patch("/:id/read", controller.markNotificationRead);
 router.get("/saved-jobs", controller.listSavedJobs);
 router.post("/saved-jobs/:jobId", controller.saveJob);
 router.delete("/saved-jobs/:jobId", controller.unsaveJob);
+router.patch("/saved-jobs/:jobId/favorite", controller.setJobFavorite);
 
 module.exports = router;

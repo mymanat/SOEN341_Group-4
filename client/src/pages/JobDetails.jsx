@@ -61,6 +61,7 @@ function JobDetails() {
   const [applyError, setApplyError] = useState("");
   const [applySuccess, setApplySuccess] = useState("");
   const [jobSaved, setJobSaved] = useState(false);
+  const [jobFavorited, setJobFavorited] = useState(false);
   const [saveChecked, setSaveChecked] = useState(false);
   const seekerCanSave = isAuthenticated && viewerRole === "JOB_SEEKER";
   const saveScope = seekerCanSave ? `seeker:${id}` : `closed:${viewerRole ?? ""}`;
@@ -68,6 +69,7 @@ function JobDetails() {
   if (trackedSaveScope !== saveScope) {
     setTrackedSaveScope(saveScope);
     setJobSaved(false);
+    setJobFavorited(false);
     setSaveChecked(!seekerCanSave && viewerRole !== "JOB_SEEKER");
   }
   const [isSaving, setIsSaving] = useState(false);
@@ -132,13 +134,15 @@ function JobDetails() {
     axios.get("/api/notifications/saved-jobs").then(
       ({ data }) => {
         if (cancelled) return;
-        const saved = Array.isArray(data) && data.some((item) => String(item.id) === String(id));
-        setJobSaved(saved);
+        const savedJob = Array.isArray(data) && data.find((item) => String(item.id) === String(id));
+        setJobSaved(Boolean(savedJob));
+        setJobFavorited(Boolean(savedJob?.is_favorite));
         setSaveChecked(true);
       },
       () => {
         if (!cancelled) {
           setJobSaved(false);
+          setJobFavorited(false);
           setSaveChecked(true);
         }
       },
@@ -201,12 +205,28 @@ function JobDetails() {
       if (jobSaved) {
         await axios.delete(`/api/notifications/saved-jobs/${id}`);
         setJobSaved(false);
+        setJobFavorited(false);
       } else {
         await axios.post(`/api/notifications/saved-jobs/${id}`);
         setJobSaved(true);
+        setJobFavorited(false);
       }
     } catch (err) {
       setSaveError(err.response?.data?.message || "Could not update this saved job.");
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function toggleFavorite() {
+    setSaveError("");
+    setIsSaving(true);
+    try {
+      const next = !jobFavorited;
+      await axios.patch(`/api/notifications/saved-jobs/${id}/favorite`, { isFavorite: next });
+      setJobFavorited(next);
+    } catch (err) {
+      setSaveError(err.response?.data?.message || "Could not update favorite status.");
     } finally {
       setIsSaving(false);
     }
@@ -374,14 +394,27 @@ function JobDetails() {
           )}
 
           {viewerRole === "JOB_SEEKER" && (
-            <button
-              type="button"
-              className="job-details-save"
-              onClick={toggleSavedJob}
-              disabled={!saveChecked || isSaving}
-            >
-              {jobSaved ? "Unsave job" : "Save job"}
-            </button>
+            <>
+              <button
+                type="button"
+                className="job-details-save"
+                onClick={toggleSavedJob}
+                disabled={!saveChecked || isSaving}
+              >
+                {jobSaved ? "Unsave job" : "Save job"}
+              </button>
+              {jobSaved && (
+                <button
+                  type="button"
+                  className="job-details-save"
+                  onClick={toggleFavorite}
+                  disabled={isSaving}
+                  aria-pressed={jobFavorited}
+                >
+                  {jobFavorited ? "★ Favorited" : "☆ Favorite"}
+                </button>
+              )}
+            </>
           )}
         </div>
 
