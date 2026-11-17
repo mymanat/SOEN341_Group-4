@@ -306,6 +306,56 @@ dialog.home-dialog {
   cursor: not-allowed;
 }
 
+.home-history-toggle {
+  flex-shrink: 0;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #374151;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.home-history-toggle:hover {
+  background: #f9fafb;
+}
+
+.home-history {
+  flex: 1 1 100%;
+  border-top: 1px solid #e5e7eb;
+  padding-top: 14px;
+}
+
+.home-history-note {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.home-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.home-history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-history-date {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
 @media (max-width: 640px) {
   .home-application-main {
     flex: 1 1 100%;

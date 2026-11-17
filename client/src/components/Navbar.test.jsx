@@ -145,3 +145,26 @@ describe("Navbar logout", () => {
     expect(screen.queryByRole("button", { name: "Logout" })).not.toBeInTheDocument();
   });
 });
+
+describe("Navbar dashboard link", () => {
+  it("shows Insights to job seekers", async () => {
+    axios.get.mockImplementation((url) => {
+      if (url === "/api/auth/profile") return Promise.resolve({ data: { role: "JOB_SEEKER" } });
+      return Promise.resolve({ data: { unreadCount: 0, notifications: [], hasMore: false } });
+    });
+    renderNavbar();
+
+    expect(await screen.findByRole("link", { name: "Insights" })).toHaveAttribute("href", "/dashboard");
+  });
+
+  it("does not show Insights to recruiters or guests", async () => {
+    axios.get.mockImplementation((url) => {
+      if (url === "/api/auth/profile") return Promise.resolve({ data: { role: "RECRUITER" } });
+      return Promise.resolve({ data: { unreadCount: 0, notifications: [], hasMore: false } });
+    });
+    renderNavbar();
+
+    expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/recruiter/dashboard");
+    expect(screen.queryByRole("link", { name: "Insights" })).not.toBeInTheDocument();
+  });
+});

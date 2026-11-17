@@ -1,0 +1,125 @@
+CAREERCONNECT - SPRINT 3 AI USAGE LOG
+Author: Luciano Lomelin
+AI tool: Claude Code (Anthropic), Claude Sonnet 5.5, used inside VS Code
+Conversation date: 16 November 2026
+Branch: feature/application-analytics-history
+Scope: Reviewing a teammate's work; pulling task details from GitHub; explaining tests and CI; implementing backend tasks; updating CI; managing GitHub issues; UI/navigation advice and restyling for US-18.
+Prompts are excerpts from the conversation. Responses are summarized. Reflection notes are drafts for review.
+
+========================================================================
+1. Review of a teammate's branch
+Date: 16 November 2026
+Task: Understand what the teammate (David) added on feature/application-analytics-history.
+Purpose: Know the state of US-18 before continuing the work.
+Prompt (excerpt): "My teammate worked on this branch feature/application-analytics-history"
+AI response / explanation: Inspected the branch and found one new commit (47c2d60) touching only the backend: status and sort filters on GET /api/applications/me, and a new GET /api/applications/me/analytics endpoint (status counts, total, applications per month), plus tests and a vitest version bump. Pointed out that the diff against main is large only because main does not yet contain the dev work. Flagged: (a) the list filter uses seeker_status while the analytics group by the recruiter status column; (b) inconsistent role checks; (c) a mis-indented block; (d) no frontend consumes the endpoints yet.
+Validation: Read the diff and schema. Ran the application tests locally (64 passed at that time).
+Decision: No changes were made during the review; the findings were kept for later decisions.
+Reflection (draft): A large diff against main can hide a small change. Checking the author's own commit gives the real scope of the work.
+
+========================================================================
+2. Pulling the tasks for User Story 18
+Date: 16 November 2026
+Task: List the tasks and subtasks under US-18 and describe Task 2.
+Purpose: Plan which parts of US-18 remain.
+Prompt (excerpt): "please pull the tasks under User story 18"
+Prompt (excerpt): "give me the task description, and subtasks of task 2"
+AI response / explanation: Used the GitHub CLI to read issue #527 and the linked task issues (#528-#566): five acceptance tests, Task 1 (API), Task 2 (dashboard frontend), Task 3 (history details), Task 4 (unit tests) and Task 5 (acceptance testing and docs). Compared the list with the teammate's commit. For Task 2, reported each subtask's text and noted that Task 2.8 lists four labels (Pending, Interview, Rejected, To be decided) while saying "three statuses".
+Validation: Output came directly from the GitHub issues. The first listing was cut off, so some subtasks that were already closed were not visible at first (see entry 6).
+Decision: Treat the spec conflicts (status labels, route name /stats vs /me/analytics, seeker_status vs status) as items to settle with the team rather than guess.
+Reflection (draft): Always check the full, untruncated issue list before reporting what is open or closed.
+
+========================================================================
+3. Overview of unit tests and CI
+Date: 16 November 2026
+Task: Summarize the existing automated tests and how CI is implemented.
+Purpose: Understand test coverage and gaps before adding US-18 tests.
+Prompt (excerpt): "give me an overview of the current Unit tests ... (they should be under tests/helpers) as well as an overview of how our CI is implemented"
+AI response / explanation: Corrected the assumption: server/tests/helpers contains only the shared testApp.js (fixtures and app setup); the tests themselves are in server/tests/ and next to the client components. Listed the six server test files and six client test files with their coverage. Explained .github/workflows/ci.yml: Frontend Checks (npm ci, lint, build) and Backend Checks (npm ci, syntax check, db:init, npm test, smoke test), on PRs and pushes to dev/main with Node 22.
+Validation: Ran both suites locally: server 179 tests and client 56 tests, all passing.
+Decision: Noted CI gaps for follow-up: client tests were not run in CI, the syntax check skipped services/*.js, no coverage reporting.
+Reflection (draft): A passing local suite is not the same as CI coverage; the client tests existed but never ran in the pipeline.
+
+========================================================================
+4. Implementing Tasks 1.3 and 1.4 (analytics range, interval, validation)
+Date: 16 November 2026
+Task: Complete the unfinished subtasks #536 (group applications over time) and #537 (validate query parameters).
+Purpose: Meet AT-18.3 (applications per week for a selected range) and return HTTP 400 for bad parameters.
+Prompt (excerpt): "from the part my teammate was supposed to do, I see that subtasks 1.3 and 1.4 are not completed. Please complete and summarize the changes"
+AI response / implementation: In applicationController.js, added optional interval (week default, or month) and range (30d, 90d, 180d, 365d, all; default all). Weeks are labelled by their Monday. The response items changed from { month, count } to { period, count } and now include the applied range and interval. Invalid or repeated values return 400; the role check (403) runs before validation. The period expression and range days come from fixed lookup tables, and the range cutoff is a bound SQL parameter, so no user input is placed in the SQL text. The range limits only the activity series; totals and status counts stay all-time.
+Validation: Updated the existing over-time test and added 16 tests (Monday week boundaries, monthly grouping, range limits, empty range, 11 invalid-parameter cases, 403-before-400). Server suite passed: 195 tests. node --check passed.
+Decision: The range values were chosen by the AI because the task text did not list them; after the explanation the author confirmed the values were acceptable. The route name /api/applications/me/analytics was left unchanged although Task 1.1 says /api/applications/stats; an alias was offered but not added.
+Reflection (draft): When a spec leaves a detail open, state the assumption clearly so the team can confirm it before the frontend depends on it.
+
+========================================================================
+5. Explaining the range values
+Date: 16 November 2026
+Task: Clarify what "range values" meant.
+Prompt (excerpt): "what do you mean by range values? what does it currently have?"
+AI response / explanation: Listed the five accepted values and what each shows, explained they were an assumption because #536 only says "optional range and interval query parameters", and listed open questions (labels, default, chart size with "all").
+Validation: Read directly from ANALYTICS_RANGES in the controller.
+Decision: Author confirmed: "the ranges are good".
+Reflection (draft): Asking the AI to explain its own choices made the assumptions visible and quick to approve.
+
+========================================================================
+6. Closing Task 1 on GitHub
+Date: 16 November 2026
+Task: Mark Task 1 as completed.
+Prompt (excerpt): "the ranges are good, please mark the full task 1 as completed"
+AI response / implementation: Closed #533 and attempted to close #534-#539 with the GitHub CLI.
+Validation: GitHub reported #534-#539 were already closed, so only the parent #533 changed. The AI corrected its earlier statement that those subtasks were open. It also warned that the code changes were not committed or pushed, and that Task 1.1's route name still did not match the issue text.
+Decision: Closing was done because the author asked for it; the remaining mismatches were left as open follow-ups.
+Reflection (draft): Closing an issue and having the code on the branch are separate things; both should be true before a task counts as done.
+
+========================================================================
+7. CI step for client tests and closing #561 / #562
+Date: 16 November 2026
+Task: Complete Task 4.9 (#561, run client tests in CI) and Task 4.10 (#562, allow automated test execution).
+Prompt (excerpt): "Complete subtasks #561 and #562 on branch feature/application-analytics-history ... add a step named 'Run frontend automated tests' with run: npm test to the Frontend Checks job ... right after the lint step ... Do not push, commit or open a pull request yet ... leave the parent Task 4 (#552) open until CI has actually run green."
+AI response / implementation: Added the step "Run frontend automated tests" (run: npm test) to the Frontend Checks job in .github/workflows/ci.yml, directly after the lint step. Ran npm test in server/ and client/. Closed #561 and #562 as completed, assigned both to Luandre11, and confirmed #552 stayed open.
+Validation: Local runs: server 6 files / 195 tests passed; client 9 files / 91 tests passed. The CI step has not run on GitHub yet. Nothing was committed, pushed or opened as a pull request. The AI noticed the client count had grown from 56 to 91 tests and traced it to uncommitted dashboard files in the working tree that it had not written, and recommended staging files deliberately when committing.
+Decision: Follow the instructions exactly: no commit or push; leave Task 4 (#552) open until a green CI run is observed.
+Reflection (draft): Closing subtasks before CI runs is only safe because the parent task stays open as the real check.
+
+========================================================================
+8. Home page versus the new dashboard, and navbar naming
+Date: 16 November 2026
+Task: Decide whether to remove "Your applications" from the Home page now that the dashboard exists, and suggest alternative names for the "My Dashboard" link.
+Prompt (excerpt): "should we remove this view from homepage now that we have the dashboard, additionally give ideas for other names rather than my dashboard (do not change the name)"
+AI response / explanation: Compared the two views. The Home list still offers editing "Your status", cancelling an application and View history; the dashboard only lists applications and offers the breakdown, filter and sort. Recommended keeping the Home list for now (removing it would drop US-06/US-07 behavior and break their tests), optionally later slimming it to a short summary with a link to the dashboard after moving those actions. Suggested name ideas: My Applications, Application Tracker, Insights, Activity, Job Search Stats, Progress, My Job Search, with Application Tracker or Insights as top picks.
+Validation: Inspected ApplicationDashboard.jsx and Home.jsx to confirm which actions exist in each. No files were changed and the navbar name was not changed.
+Decision: Left to the author and team; no code change.
+Reflection (draft): Before removing a feature because a new page overlaps it, check that the new page actually covers every action the old one provides.
+
+========================================================================
+9. Restyling the Insights page (application dashboard)
+Date: 16 November 2026
+Task: Change the front end of the application dashboard, now named "Insights" in the navbar, so its style matches the rest of the project.
+Purpose: Make the page look consistent with the Home, job search and recruiter pages.
+Prompt (excerpt): "change the front-end of our application dashboard now renamed 'Insights' to keep a better style (more in line with our overall project) update the AI_Log to include this latest change."
+AI response / implementation: Read ApplicationDashboard.jsx/.css and compared them with Home.css, JobSearch.css, RecruiterDashboard.css and App.css to find the project's conventions (page background, white cards with a 14px radius and soft shadow, blue #2563eb accent, 36px page title, 22px section titles, compact inline filters, centered empty-state cards). Rewrote ApplicationDashboard.css: sections now sit directly on the page instead of a card inside a card; status cards use the recruiter stats-card look with a hover state; the chart is a white card; filters are compact inline selects (stacked on small screens); empty messages are shown as centered cards; added focus outlines and a tablet breakpoint. In ApplicationDashboard.jsx only three things changed: the heading now reads "Insights" (matching the navbar link), a small blue "Job seeker" label was added above it like the recruiter pages, and a dash-empty class was added to the empty-state messages. No logic, API calls or test hooks were changed.
+Validation: client npm test passed (9 files, 91 tests), npm run lint passed, npm run build succeeded. The page was not opened in a browser by the AI, so the visual result still needs a manual check, including a narrow window.
+Decision: Restyle with CSS and minimal markup changes instead of rebuilding the page, so the existing tests and the data-testid hooks keep working. The Home page list and the route /dashboard were left as they were.
+Reflection (draft): Reusing the project's existing spacing, colors and card patterns is faster and more consistent than inventing a new look; passing tests do not prove the page looks right, so it must be viewed in the browser.
+
+========================================================================
+10. Running the US-18 acceptance tests and collecting proof
+Date: 16 November 2026
+Task: Complete Task 5 (acceptance tests AT-18.1 to AT-18.5, #564-#566) and save the proof.
+Purpose: Show with screenshots and test output that the Insights page meets the user story.
+Prompt (excerpt): "Complete all the tests, and link me where you saved the proof once done (mark tasks as completed and assign to myself)"
+AI response / implementation: Seeded a copy of the development database (the real database was not touched) with demo accounts: a seeker with 10 applications across all statuses and dates, a second seeker with 2 applications, a seeker with none, and a recruiter. Drove the real UI in headless Chrome (Playwright) to log in as each user and take 12 screenshots covering AT-18.1 to AT-18.4. Read the API responses to check the cards against /api/applications/me/analytics. Ran npm test in server/ and client/ and saved the output. Fixed outdated wording in the US-18 issue (AT-18.2 and AT-18.3, page name Insights, endpoint /me/analytics). Wrote documentation/acceptance-tests/US-18/README.md and updated the project README (Insights feature, analytics endpoint, CI now runs the frontend tests).
+Validation: AT-18.1 to AT-18.4 passed (10 applications listed newest first; cards Pending 5, Interview 2, Offered 1, Rejected 2 = 10 and matched the API; 8 weekly bars, 3 monthly bars, 3 bars for the last 30 days; empty state, recruiter 403, logged-out 401 and redirect). Local npm test: server 195 tests, client 91 tests, both exit code 0. The first run failed because the seeded demo users had no profile row, so the account check returned 404; adding profiles to the demo database fixed it (a test-data problem, not an application bug).
+Decision: Left AT-18.5 open for the GitHub Actions evidence. The changes are not committed or pushed, so the pipeline has not run. Task 5.2 (#565), Task 5 and US-18 stay open until the green CI screenshot is added.
+Reflection (draft): Test data that skips the registration flow can miss rows the app expects (here, the profile), so the data should be created the same way the app creates it. A local pass is not the same as CI evidence, so the CI step is tracked separately.
+
+========================================================================
+Summary of changes made by the AI in this conversation
+- server/controllers/applicationController.js: range and interval parameters, validation, weekly or monthly grouping.
+- server/tests/applications.test.js: updated one test and added 16 tests.
+- .github/workflows/ci.yml: added the "Run frontend automated tests" step.
+- client/src/pages/ApplicationDashboard.css and ApplicationDashboard.jsx: restyled the Insights page (entry 9); heading now reads "Insights".
+- GitHub issues: closed #533, #561 and #562; assigned #561 and #562 to Luandre11. Closed #564 and #566.
+- documentation/acceptance-tests/US-18/: README, 12 screenshots and the npm test output (entry 10); README.md updated.
+- AI_Log/Luciano/AI_Log_Luciano_Sprint3.txt: this log.
+All code changes remain uncommitted and unpushed at the time of writing.
