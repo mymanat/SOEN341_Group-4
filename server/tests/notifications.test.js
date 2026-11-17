@@ -188,6 +188,36 @@ describe("Saved jobs and deadline reminders", () => {
     expect(count("saved_jobs")).toBe(1);
   });
 
+  it("lets seekers favorite saved jobs and lists favorites first", async () => {
+    const client = appAs();
+    await request(client).post("/api/notifications/saved-jobs/1").expect(201);
+    await request(client).post("/api/notifications/saved-jobs/2").expect(201);
+
+    await request(client).patch("/api/notifications/saved-jobs/2/favorite")
+      .send({ isFavorite: true }).expect(200, { jobId: 2, isFavorite: true });
+    const favoritesFirst = await request(client).get("/api/notifications/saved-jobs").expect(200);
+    expect(favoritesFirst.body.map((job) => job.id)).toEqual([2, 1]);
+    expect(favoritesFirst.body[0].is_favorite).toBe(1);
+
+    await request(client).patch("/api/notifications/saved-jobs/2/favorite")
+      .send({ isFavorite: false }).expect(200);
+    await request(client).patch("/api/notifications/saved-jobs/1/favorite")
+      .send({ isFavorite: true }).expect(200);
+    const updated = await request(client).get("/api/notifications/saved-jobs").expect(200);
+    expect(updated.body.map((job) => job.id)).toEqual([1, 2]);
+  });
+
+  it("validates favorite updates and limits them to job seekers", async () => {
+    const client = appAs();
+    await request(client).post("/api/notifications/saved-jobs/1");
+    await request(client).patch("/api/notifications/saved-jobs/1/favorite")
+      .send({ isFavorite: "yes" }).expect(400);
+    await request(client).patch("/api/notifications/saved-jobs/2/favorite")
+      .send({ isFavorite: true }).expect(404);
+    await request(appAs(recruiterId, "RECRUITER"))
+      .patch("/api/notifications/saved-jobs/1/favorite").send({ isFavorite: true }).expect(403);
+  });
+
   it("creates one reminder in the 48-hour window, never duplicates", () => {
     db.prepare("INSERT INTO saved_jobs (user_id, job_id) VALUES (?, 1)").run(seekerId);
     db.prepare("UPDATE jobs SET application_deadline = ? WHERE id = 1")

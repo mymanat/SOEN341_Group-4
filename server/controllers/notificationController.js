@@ -70,9 +70,10 @@ function listSavedJobs(req, res) {
   if (req.session.role !== "JOB_SEEKER") return res.status(403).json({ message: "Job seeker access required" });
   try {
     const jobs = db.prepare(`
-      SELECT j.id, j.title, j.company, j.status, j.application_deadline, sj.saved_at
+      SELECT j.id, j.title, j.company, j.status, j.application_deadline,
+        sj.saved_at, sj.is_favorite
       FROM saved_jobs sj JOIN jobs j ON j.id = sj.job_id
-      WHERE sj.user_id = ? ORDER BY sj.saved_at DESC, j.id DESC
+      WHERE sj.user_id = ? ORDER BY sj.is_favorite DESC, sj.saved_at DESC, j.id DESC
     `).all(req.session.userId);
     return res.json(jobs);
   } catch (error) { return fail(res, error); }
@@ -103,7 +104,23 @@ function unsaveJob(req, res) {
   } catch (error) { return fail(res, error); }
 }
 
+function setJobFavorite(req, res) {
+  if (req.session.role !== "JOB_SEEKER") return res.status(403).json({ message: "Job seeker access required" });
+  const jobId = parsePositiveId(req.params.jobId);
+  if (!jobId) return res.status(400).json({ message: "Invalid job ID" });
+  if (typeof req.body?.isFavorite !== "boolean") {
+    return res.status(400).json({ message: "isFavorite must be a boolean" });
+  }
+  try {
+    const result = db.prepare(`
+      UPDATE saved_jobs SET is_favorite = ? WHERE user_id = ? AND job_id = ?
+    `).run(req.body.isFavorite ? 1 : 0, req.session.userId, jobId);
+    if (!result.changes) return res.status(404).json({ message: "Save this job before favoriting it" });
+    return res.json({ jobId, isFavorite: req.body.isFavorite });
+  } catch (error) { return fail(res, error); }
+}
+
 module.exports = {
   listNotifications, getUnreadCount, markNotificationRead, markAllNotificationsRead,
-  listSavedJobs, saveJob, unsaveJob,
+  listSavedJobs, saveJob, unsaveJob, setJobFavorite,
 };
