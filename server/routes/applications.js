@@ -7,7 +7,6 @@ const {
   getMyApplications,
   getApplicationAnalytics,
   getApplicationDetails,
-  updateSeekerStatus,
 } = require("../controllers/applicationController");
 
 const router = express.Router();
@@ -22,7 +21,6 @@ router.get(
   getApplicationAnalytics
 );
 
-router.patch("/applications/:id/seeker-status", requireAuth, updateSeekerStatus);
 router.get("/applications/:id", requireAuth, getApplicationDetails);
 
 module.exports = router;

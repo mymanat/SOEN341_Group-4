@@ -146,8 +146,7 @@
   color: #991b1b;
 }
 
-.home-status-group,
-.home-status-field {
+.home-status-group {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -161,65 +160,6 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #6b7280;
-}
-
-.home-status-select.job-status {
-  min-width: 140px;
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  padding: 4px 28px 4px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  appearance: none;
-  background-color: #f3f4f6;
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 16px) calc(50% - 1px),
-    calc(100% - 11px) calc(50% - 1px);
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-}
-
-.home-status-select.job-status-applied {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-}
-
-.home-status-select.job-status-under-review {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
-.home-status-select.job-status-interview {
-  background-color: #f5f3ff;
-  color: #6d28d9;
-}
-
-.home-status-select.job-status-offered {
-  background-color: #d1fae5;
-  color: #065f46;
-}
-
-.home-status-select.job-status-rejected {
-  background-color: #fee2e2;
-  color: #991b1b;
-}
-
-.home-status-select:hover:not(:disabled) {
-  filter: brightness(0.97);
-}
-
-.home-status-select:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
-}
-
-.home-status-select:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
 }
 
 .home-cancel {
