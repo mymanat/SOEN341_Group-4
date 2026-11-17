@@ -44,6 +44,7 @@ function mockViewer({
   profile = { role: "JOB_SEEKER" },
   applications: apps = applications,
   savedJobs = [],
+  history = () => Promise.resolve({ data: { history: [] } }),
 } = {}) {
   axios.get.mockImplementation((url) => {
     if (url === "/api/auth/profile") {
@@ -57,6 +58,9 @@ function mockViewer({
     }
     if (url === "/api/notifications/saved-jobs") {
       return Promise.resolve({ data: savedJobs });
+    }
+    if (url.startsWith("/api/applications/")) {
+      return history(url);
     }
     return Promise.reject(new Error(`unexpected GET ${url}`));
   });
@@ -208,5 +212,93 @@ describe("Home page applications", () => {
     });
     expect(screen.queryByRole("heading", { name: "Your applications" })).not.toBeInTheDocument();
     expect(axios.get).not.toHaveBeenCalledWith("/api/applications/me");
+  });
+});
+
+describe("Home page status history", () => {
+  const timeline = {
+    history: [
+      { status: "Applied", changed_at: "2026-10-20 10:00:00" },
+      { status: "Under Review", changed_at: "2026-10-21 09:30:00" },
+      { status: "Interview", changed_at: "2026-10-23 14:00:00" },
+    ],
+  };
+
+  it("loads and shows the status history of one application in order", async () => {
+    const history = vi.fn(() => Promise.resolve({ data: timeline }));
+    mockViewer({ history });
+    const user = userEvent.setup();
+    renderHome();
+
+    await screen.findByRole("link", { name: "Data Analyst" });
+    expect(screen.queryByRole("list", { name: "Status history" })).not.toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "View status history for Data Analyst" }),
+    );
+
+    const list = await screen.findByRole("list", { name: "Status history" });
+    expect(history).toHaveBeenCalledWith("/api/applications/8");
+    const entries = within(list).getAllByRole("listitem");
+    expect(entries).toHaveLength(3);
+    expect(entries[0]).toHaveTextContent("Applied");
+    expect(entries[1]).toHaveTextContent("Under Review");
+    expect(entries[2]).toHaveTextContent("Interview");
+    expect(applicationCard("Data Analyst")).toContainElement(list);
+  });
+
+  it("hides the history again when toggled", async () => {
+    mockViewer({ history: () => Promise.resolve({ data: timeline }) });
+    const user = userEvent.setup();
+    renderHome();
+
+    await screen.findByRole("link", { name: "Data Analyst" });
+    const toggle = screen.getByRole("button", { name: "View status history for Data Analyst" });
+    await user.click(toggle);
+    await screen.findByRole("list", { name: "Status history" });
+
+    await user.click(screen.getByRole("button", { name: "Hide status history for Data Analyst" }));
+    expect(screen.queryByRole("list", { name: "Status history" })).not.toBeInTheDocument();
+  });
+
+  it("shows a loading message while the history is being fetched", async () => {
+    mockViewer({ history: () => new Promise(() => {}) });
+    const user = userEvent.setup();
+    renderHome();
+
+    await screen.findByRole("link", { name: "Data Analyst" });
+    await user.click(
+      screen.getByRole("button", { name: "View status history for Data Analyst" }),
+    );
+
+    expect(await screen.findByText("Loading status history...")).toBeInTheDocument();
+  });
+
+  it("shows an error when the history cannot be loaded", async () => {
+    mockViewer({
+      history: () => Promise.reject({ response: { data: { message: "Application not found" } } }),
+    });
+    const user = userEvent.setup();
+    renderHome();
+
+    await screen.findByRole("link", { name: "Data Analyst" });
+    await user.click(
+      screen.getByRole("button", { name: "View status history for Data Analyst" }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Application not found");
+  });
+
+  it("shows an empty message when an application has no history", async () => {
+    mockViewer({ history: () => Promise.resolve({ data: { history: [] } }) });
+    const user = userEvent.setup();
+    renderHome();
+
+    await screen.findByRole("link", { name: "Data Analyst" });
+    await user.click(
+      screen.getByRole("button", { name: "View status history for Data Analyst" }),
+    );
+
+    expect(await screen.findByText("No status history yet.")).toBeInTheDocument();
   });
 });
