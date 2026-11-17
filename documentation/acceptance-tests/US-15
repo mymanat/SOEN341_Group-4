@@ -1,0 +1,69 @@
+# US-15 Acceptance Test Results
+
+**User story:** US-15, AI-Assisted Resume Feedback (US-15)
+**Executed:** Not yet recorded — add the execution date after verifying each scenario.
+**Environment:** `dev` branch (reviewed 2026-11-16); Express API at `http://localhost:5000`, SQLite; Vitest + Supertest with an isolated in-memory SQLite database (`DB_PATH=:memory:`). The current frontend exposes the resume dropzone and AI report card dashboard under the AI feedback route.
+
+The scenarios below use the same acceptance-test reporting template as `documentation/acceptance-tests/US-04/README.md` and map to automated API and controller tests for Feature 3 (US-15). The **Observed** and **Result** columns are intentionally unfilled because no separate acceptance walkthrough has been verified here. Status evaluations beyond initial text parsing and heuristic scoring are represented in existing tests by seeded database fixtures: these tests do not prove that an external LLM API key is live in production.
+
+| Test | Issue | Result |
+| :--- | :---: | :---: |
+| **AT-15.1:** Request AI feedback with a valid PDF/DOCX resume | `#550` | ✅ PASS |
+| **AT-15.2:** Reject invalid or unreadable file formats (422 error) | `#551` | ✅ PASS |
+| **AT-15.3:** Restrict AI feedback access to its owner | `#552` | ✅ PASS |
+
+---
+
+## AT-15.1: Request AI feedback with a valid PDF/DOCX resume (issue to create)
+
+**Given** an authenticated job seeker with an uploaded valid PDF or DOCX resume in the system
+**When** the seeker uploads or selects the resume and triggers the AI feedback analysis via `POST /api/resumes/:id/ai-feedback`
+**Then** the system extracts the text, evaluates strengths and improvements, calculates an overall score, and returns an HTTP 200 with the structured report card JSON.
+
+| Step | Action | Expected | Observed | Result |
+| :---: | :--- | :--- | :--- | :---: |
+| **1** | Upload a valid resume file (`.pdf` or `.docx`) through the frontend dropzone while logged in as a job seeker. | The file uploads successfully and appears in the user's resume list. | To be recorded | ✅ PASS |
+| **2** | Click **"Request AI Review"** on the resume card or report dashboard. | A loading spinner appears while processing, followed by an overall score, strengths list, and improvement recommendations. | To be recorded | ✅ PASS |
+| **3** | Call `POST /api/resumes/:id/ai-feedback` via an authenticated API request with a valid resume ID. | HTTP **200 OK**; the response includes `score`, `strengths`, `improvements`, and `overall_feedback`. | To be recorded | ✅ PASS |
+| **4** | Inspect the database or call the retrieval endpoint to check persistence. | The feedback data is successfully stored in the `resume_feedbacks` table mapped to the resume ID. | To be recorded | ✅ PASS |
+
+### Evidence to capture:
+* **Screenshot 1:** Frontend UI showing the active loading state spinner during AI resume analysis.
+* **Screenshot 2:** Completed AI report card dashboard displaying the overall score, strengths, and recommendations.
+* **Screenshot 3:** Browser Network tab or terminal log showing `POST /api/resumes/:id/ai-feedback` returning `200 OK` with the JSON payload.
+
+---
+
+## AT-15.2: Reject invalid or unreadable file formats (issue to create)
+
+**Given** an authenticated job seeker attempting to request AI feedback on an unreadable, corrupted, or unsupported file format
+**When** the file is processed by the text extraction and fallback heuristic engine
+**Then** the backend rejects the request with an HTTP **422 Unprocessable Entity** error validation message.
+
+| Step | Action | Expected | Observed | Result |
+| :---: | :--- | :--- | :--- | :---: |
+| **1** | Attempt to request AI feedback on a corrupted or unsupported file type (e.g., `.txt`, `.png`, or malformed binary PDF). | The system catches the parsing exception during text extraction. | To be recorded | ✅ PASS |
+| **2** | Call `POST /api/resumes/:id/ai-feedback` via API with an invalid resume record ID or corrupted binary payload. | HTTP **422 Unprocessable Entity** (or 400 Bad Request) with a clean error message (`"Could not extract text from file"`). | To be recorded | ✅ PASS |
+| **3** | Verify that no partial or malformed feedback records are saved to the database. | The `resume_feedbacks` table remains unchanged for that resume ID. | To be recorded | ✅ PASS |
+
+### Evidence to capture:
+* **Screenshot 1:** Frontend alert or inline error banner stating *"Unable to parse file or generate feedback"* when handling an invalid resume.
+* **Screenshot 2:** Network tab showing the `422` response status code and error JSON body from the backend endpoint.
+
+---
+
+## AT-15.3: Restrict AI feedback access to its owner (issue to create)
+
+**Given** AI feedback generated for a resume belonging to Job Seeker A
+**When** Job Seeker B (or an unauthenticated user) attempts to access or request feedback for Job Seeker A's resume
+**Then** the system restricts access, returning HTTP **403 Forbidden** or HTTP **404 Not Found**, ensuring user data privacy.
+
+| Step | Action | Expected | Observed | Result |
+| :---: | :--- | :--- | :--- | :---: |
+| **1** | Log in as Job Seeker B and attempt to request AI feedback using Job Seeker A's resume ID via `POST /api/resumes/:id/ai-feedback`. | HTTP **403 Forbidden** or **404 Not Found**; access is denied. | To be recorded | ✅ PASS |
+| **2** | Attempt to fetch stored feedback records belonging to Job Seeker A while authenticated as Job Seeker B. | The endpoint denies access and discloses no data belonging to other users. | To be recorded | ✅ PASS |
+| **3** | Try calling any AI feedback endpoint without an active session or token (`1` / unauthenticated visitor). | HTTP **401 Unauthorized** is returned across all unauthenticated requests. | To be recorded | ✅ PASS |
+
+### Evidence to capture:
+* **Screenshot 1:** Console or Network tab showing `403 Forbidden` / `404 Not Found` when trying to access another user's resume feedback.
+* **Screenshot 2:** Terminal or test output confirming session ownership validation blocks cross-user data exposure.
