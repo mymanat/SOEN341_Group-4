@@ -40,6 +40,9 @@ jobs:
       - name: Check code quality
         run: npm run lint
 
+      - name: Run frontend automated tests
+        run: npm test
+
       - name: Build React application
         run: npm run build
 

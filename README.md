@@ -49,6 +49,15 @@ Job seekers often manage job listings, resumes, and applications across separate
 
 The database supports these five application statuses: **Applied**, **Under Review**, **Interview**, **Offered**, and **Rejected**. The current frontend shows the status for an individual job; a consolidated **My Applications** page and a recruiter-driven status-update workflow are not yet available on `dev`.
 
+### Sprint 3 — Application analytics and history (Insights page, US-18)
+
+- **Insights page** (`/dashboard`, linked as **Insights** in the navbar), available to signed-in job seekers only. Recruiters see "Job seeker access required" and signed-out visitors are sent to the login page.
+- **Status breakdown:** total applications and the count and share per status. The dashboard shows **Pending** (Applied + Under Review), **Interview**, **Offered** and **Rejected**.
+- **Applications over time:** a bar chart grouped weekly (Monday start) or monthly, for the last 30 days, 90 days, 6 months, year, or all time.
+- **Application history:** every application with company, applied date and status, with a status filter and newest/oldest sorting.
+- **Status timeline:** the Home page "View history" button shows the ordered status history of one application.
+- Acceptance-test evidence is in `documentation/acceptance-tests/US-18/README.md`.
+
 ## Planned / in-progress work
 
 - **Recruiter dashboard and posting management:** Create/manage job postings and view received applications. Work begins in Sprint 2 and may continue into Sprint 3.
@@ -236,7 +245,8 @@ Example: `GET /api/jobs?search=developer&location=Montreal&page=1&limit=10`
 | --- | --- | --- |
 | `POST` | `/api/jobs/:id/apply` | Submit an application (job seeker only) |
 | `DELETE` | `/api/jobs/:id/apply` | Withdraw an application (job seeker only) |
-| `GET` | `/api/applications/me` | Retrieve the signed-in user's applications |
+| `GET` | `/api/applications/me` | Retrieve the signed-in user's applications. Optional `?status=` and `?sort=newest\|oldest` |
+| `GET` | `/api/applications/me/analytics` | Status counts, total, and applications over time (job seeker only). Optional `?range=30d\|90d\|180d\|365d\|all` (default `all`) and `?interval=week\|month` (default `week`) |
 | `GET` | `/api/applications/:id` | Retrieve owned application details and status history |
 
 Example JSON request body for application submission:
@@ -263,7 +273,7 @@ npm test                # Run all backend Vitest tests
 npm run test:watch      # Watch mode
 ```
 
-Current backend test files cover job search, job details, application-controller validation, and application submission/tracking/withdrawal.
+Current backend test files cover job search, job details, application-controller validation, application submission/tracking/withdrawal, and the application analytics endpoint.
 
 **Frontend** (from `client/`):
 
@@ -273,17 +283,17 @@ npm run lint            # ESLint
 npm run build           # Production build validation
 ```
 
-Current frontend test files cover job search and job details, including basic application interactions.
+Current frontend test files cover job search, job details, the Home page, the navbar, recruiter pages, login redirects, and the Insights page (including its route guard and helpers).
 
 ### Continuous Integration
 
 The GitHub Actions workflow is defined in `.github/workflows/ci.yml`. It runs for pull requests targeting `dev` or `main`, and pushes to those branches.
 
-- **Frontend job:** Install dependencies, run ESLint, and build React.
+- **Frontend job:** Install dependencies, run ESLint, run the frontend tests (`npm test`), and build React.
 - **Backend job:** Install dependencies, rebuild the SQLite native module, check JavaScript syntax, initialize the database, run backend tests, and perform an HTTP smoke test.
 - **SonarQube Cloud:** May report a separate quality/security check on pull requests.
 
-Frontend `npm test` is available locally but **is not yet executed by the current CI workflow**. A passing CI run means the configured checks passed, not that every manual acceptance test was completed.
+A passing CI run means the configured checks passed, not that every manual acceptance test was completed.
 
 See the [GitHub Actions tab](https://github.com/mymanat/SOEN341_Group-4/actions) for workflow execution and logs.
 

@@ -43,6 +43,62 @@ function CancelDialog({ onClose, children }) {
   );
 }
 
+function StatusTimeline({ applicationId }) {
+  const [history, setHistory] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+
+    axios
+      .get(`/api/applications/${applicationId}`)
+      .then((response) => {
+        if (cancelled) return;
+        setHistory(Array.isArray(response.data?.history) ? response.data.history : []);
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err.response?.data?.message || "Could not load the status history.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applicationId]);
+
+  if (error) {
+    return (
+      <p className="home-history-note" role="alert">
+        {error}
+      </p>
+    );
+  }
+
+  if (history === null) {
+    return <p className="home-history-note">Loading status history...</p>;
+  }
+
+  if (history.length === 0) {
+    return <p className="home-history-note">No status history yet.</p>;
+  }
+
+  return (
+    <ol className="home-history-list" aria-label="Status history">
+      {history.map((entry, index) => {
+        const label = applicationStatusLabel(entry.status);
+        return (
+          <li key={`${entry.changed_at}-${index}`} className="home-history-item">
+            <span className={`job-status job-status-${applicationStatusClass(label)}`}>
+              {label}
+            </span>
+            <time className="home-history-date">{formatTimestamp(entry.changed_at)}</time>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 function Home() {
   const [authState, setAuthState] = useState("loading");
   const [applications, setApplications] = useState([]);
@@ -54,6 +110,7 @@ function Home() {
   const [pendingCancel, setPendingCancel] = useState(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
+  const [historyId, setHistoryId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -294,12 +351,32 @@ function Home() {
 
                     <button
                       type="button"
+                      className="home-history-toggle"
+                      aria-expanded={historyId === application.id}
+                      aria-label={`${historyId === application.id ? "Hide" : "View"} status history for ${application.job_title}`}
+                      onClick={() =>
+                        setHistoryId((current) =>
+                          current === application.id ? null : application.id,
+                        )
+                      }
+                    >
+                      {historyId === application.id ? "Hide history" : "View history"}
+                    </button>
+
+                    <button
+                      type="button"
                       className="home-cancel"
                       onClick={() => setPendingCancel(application)}
                       disabled={isCancelling || isUpdating}
                     >
                       Cancel
                     </button>
+
+                    {historyId === application.id && (
+                      <div className="home-history">
+                        <StatusTimeline applicationId={application.id} />
+                      </div>
+                    )}
                   </li>
                 );
               })}

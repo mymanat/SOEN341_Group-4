@@ -330,7 +330,7 @@ describe("US-07 — GET /api/applications/me/analytics", () => {
     expect(response.body.applicationsOverTime).toEqual([]);
   });
 
-  it("returns status counts and monthly application totals for the logged-in seeker", async () => {
+  it("returns status counts and weekly application totals for the logged-in seeker", async () => {
     insertApplication({
       userId: seekerA,
       jobId: 1,
@@ -374,10 +374,112 @@ describe("US-07 — GET /api/applications/me/analytics", () => {
       Rejected: 1,
     });
 
+    // Default interval is "week"; weeks are labelled by their Monday.
+    expect(response.body.interval).toBe("week");
+    expect(response.body.range).toBe("all");
     expect(response.body.applicationsOverTime).toEqual([
-      { month: "2026-10", count: 2 },
-      { month: "2026-11", count: 1 },
+      { period: "2026-10-05", count: 1 }, // Sat 10 Oct
+      { period: "2026-10-12", count: 1 }, // Thu 15 Oct
+      { period: "2026-11-02", count: 1 }, // Mon 2 Nov
     ]);
+  });
+
+  it("groups applications by week with Monday as the first day", async () => {
+    // Sunday 11 Oct belongs to the week of Mon 5 Oct; Monday 12 Oct starts a new week.
+    insertApplication({ jobId: 1, appliedAt: "2026-10-11 23:59:00" });
+    insertApplication({ jobId: 2, appliedAt: "2026-10-12 00:00:00" });
+    insertApplication({ jobId: 3, appliedAt: "2026-10-18 12:00:00" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics?interval=week");
+
+    expect(response.status).toBe(200);
+    expect(response.body.applicationsOverTime).toEqual([
+      { period: "2026-10-05", count: 1 },
+      { period: "2026-10-12", count: 2 },
+    ]);
+  });
+
+  it("groups applications by month when interval=month", async () => {
+    insertApplication({ jobId: 1, appliedAt: "2026-10-10 10:00:00" });
+    insertApplication({ jobId: 2, appliedAt: "2026-10-15 10:00:00" });
+    insertApplication({ jobId: 3, appliedAt: "2026-11-02 10:00:00" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics?interval=month");
+
+    expect(response.status).toBe(200);
+    expect(response.body.interval).toBe("month");
+    expect(response.body.applicationsOverTime).toEqual([
+      { period: "2026-10", count: 2 },
+      { period: "2026-11", count: 1 },
+    ]);
+  });
+
+  it("limits activity to the selected range but keeps all-time totals", async () => {
+    const daysAgo = (days) =>
+      new Date(Date.now() - days * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 19)
+        .replace("T", " ");
+
+    insertApplication({ jobId: 1, appliedAt: daysAgo(5) });
+    insertApplication({ jobId: 2, appliedAt: daysAgo(60) });
+    insertApplication({ jobId: 3, appliedAt: daysAgo(200) });
+
+    const count = async (range) => {
+      const response = await request(appAs())
+        .get(`/api/applications/me/analytics?range=${range}&interval=month`);
+      expect(response.status).toBe(200);
+      expect(response.body.range).toBe(range);
+      expect(response.body.totalApplications).toBe(3);
+      return response.body.applicationsOverTime
+        .reduce((total, item) => total + item.count, 0);
+    };
+
+    expect(await count("30d")).toBe(1);
+    expect(await count("90d")).toBe(2);
+    expect(await count("180d")).toBe(2);
+    expect(await count("365d")).toBe(3);
+    expect(await count("all")).toBe(3);
+  });
+
+  it("returns an empty activity list when no applications fall in the range", async () => {
+    insertApplication({ jobId: 1, appliedAt: "2020-01-01 10:00:00" });
+
+    const response = await request(appAs())
+      .get("/api/applications/me/analytics?range=30d");
+
+    expect(response.status).toBe(200);
+    expect(response.body.totalApplications).toBe(1);
+    expect(response.body.applicationsOverTime).toEqual([]);
+  });
+
+  it.each([
+    ["range=1d"],
+    ["range=forever"],
+    ["range="],
+    ["range=30d&range=90d"],
+    ["interval=day"],
+    ["interval=year"],
+    ["interval="],
+    ["interval=week&interval=month"],
+    ["range=toString"],
+    ["interval=constructor"],
+    ["range=30d&interval=day"],
+  ])("returns 400 for invalid query parameters (%s)", async (query) => {
+    const response = await request(appAs())
+      .get(`/api/applications/me/analytics?${query}`);
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toMatch(/Invalid (range|interval)/);
+  });
+
+  it("checks the role before validating query parameters", async () => {
+    const response = await request(appAs({ role: "RECRUITER" }))
+      .get("/api/applications/me/analytics?range=bogus");
+
+    expect(response.status).toBe(403);
   });
 
   it("requires authentication", async () => {

@@ -13,6 +13,17 @@ const SEEKER_STATUSES = [
   "Rejected",
 ];
 
+// Query options for the analytics endpoint.
+// range: how far back the activity chart goes (in days, or "all").
+const ANALYTICS_RANGES = { "30d": 30, "90d": 90, "180d": 180, "365d": 365, all: null };
+const ANALYTICS_INTERVALS = {
+  // Weeks start on Monday: jump to the next Sunday, then back 6 days
+  week: "date(applied_at, 'weekday 0', '-6 days')",
+  month: "strftime('%Y-%m', applied_at)",
+};
+const DEFAULT_ANALYTICS_RANGE = "all";
+const DEFAULT_ANALYTICS_INTERVAL = "week";
+
 function isPositiveId(value) {
   return Number.isSafeInteger(value) && value > 0;
 }
@@ -266,6 +277,24 @@ const getApplicationAnalytics = (req, res) => {
     });
   }
 
+  // Read and validate query parameters
+  const {
+    range = DEFAULT_ANALYTICS_RANGE,
+    interval = DEFAULT_ANALYTICS_INTERVAL,
+  } = req.query;
+
+  if (typeof range !== "string" || !Object.hasOwn(ANALYTICS_RANGES, range)) {
+    return res.status(400).json({
+      message: `Invalid range. Use one of: ${Object.keys(ANALYTICS_RANGES).join(", ")}`,
+    });
+  }
+
+  if (typeof interval !== "string" || !Object.hasOwn(ANALYTICS_INTERVALS, interval)) {
+    return res.status(400).json({
+      message: `Invalid interval. Use one of: ${Object.keys(ANALYTICS_INTERVALS).join(", ")}`,
+    });
+  }
+
   try {
     const userId = req.session.userId;
 
@@ -290,20 +319,33 @@ const getApplicationAnalytics = (req, res) => {
     const totalApplications = Object.values(statusCounts)
       .reduce((total, count) => total + count, 0);
 
-    // Group application submissions by month
+    // Group application submissions by week or month within the chosen range.
+    // Both values come from the fixed lookup tables above, never from user input.
+    const periodExpression = ANALYTICS_INTERVALS[interval];
+    const rangeDays = ANALYTICS_RANGES[range];
+    const params = [userId];
+    let rangeFilter = "";
+
+    if (rangeDays !== null) {
+      rangeFilter = "AND applied_at >= datetime('now', ?)";
+      params.push(`-${rangeDays} days`);
+    }
+
     const applicationsOverTime = db.prepare(`
       SELECT
-        strftime('%Y-%m', applied_at) AS month,
+        ${periodExpression} AS period,
         COUNT(*) AS count
       FROM applications
-      WHERE user_id = ?
-      GROUP BY strftime('%Y-%m', applied_at)
-      ORDER BY month ASC
-    `).all(userId);
+      WHERE user_id = ? ${rangeFilter}
+      GROUP BY period
+      ORDER BY period ASC
+    `).all(...params);
 
     return res.status(200).json({
       totalApplications,
       statusCounts,
+      range,
+      interval,
       applicationsOverTime,
     });
 
