@@ -156,6 +156,20 @@ describe("Recruiter status updates and interview invitations", () => {
     expect(note.message).toContain(interviewAt);
   });
 
+  it("rejects a past interview time without changing the application", async () => {
+    const id = createApplication();
+    const pastInterviewAt = new Date(Date.now() - 60_000).toISOString();
+    const response = await request(appAs(recruiterId, "RECRUITER"))
+      .patch(`/api/recruiter/applications/${id}/status`)
+      .send({ status: "Interview", interviewAt: pastInterviewAt });
+
+    expect(response.status).toBe(400);
+    expect(response.body.message).toBe("Interview time must be in the future");
+    expect(db.prepare("SELECT status, interview_at FROM applications WHERE id = ?").get(id))
+      .toEqual({ status: "Applied", interview_at: null });
+    expect(count("notifications")).toBe(0);
+  });
+
   it("does not create duplicates for an unchanged status", async () => {
     const id = createApplication();
     const recruiter = appAs(recruiterId, "RECRUITER");
