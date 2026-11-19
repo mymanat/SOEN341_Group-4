@@ -70,7 +70,12 @@ Hichem Sehabi:
 - Prepared the Sprint 3 AI usage log.
 
 Luciano Montalvo & David Chinnam:
-- Developed the Interview Availability Viewer (US-14) with scheduling schemas, time-slot retrieval APIs, and recruiter calendar grid components.
+- Completed the Insights dashboard for job seekers (US-18), available at /dashboard and linked as "Insights" in the navbar.
+- David Chinnam: built the application analytics backend (status counts and applications over time) and the status/sort filters on the applications list API.
+- Luciano Montalvo: finished the analytics API with weekly/monthly grouping, a selectable time range and query-parameter validation (HTTP 400 on bad values).
+- Luciano Montalvo: built the Insights page (status breakdown, applications-over-time chart, application history with date, filter and sort, loading/error/empty states), a job-seeker-only route guard, and the status timeline of each application on the Home page.
+- Luciano Montalvo: wrote the unit tests for the analytics API and the Insights page, and added a step to the CI pipeline so the frontend tests run on every pull request.
+- Luciano Montalvo: executed the US-18 acceptance tests (AT-18.1 to AT-18.5) and documented them with screenshots and test output; 
 
 Mymanat Mohammed & Louis Racine:
 - Built notification features (US-10) for job seekers and recruiters
