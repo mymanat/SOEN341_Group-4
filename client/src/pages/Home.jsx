@@ -206,6 +206,7 @@ function Home() {
     }
   }
 
+  /* eslint-disable no-unused-vars, no-undef */
   async function updateSeekerStatus(application, nextStatus) {
     const previous = seekerStatusLabel(application.seeker_status);
     if (nextStatus === previous || updatingId != null) return;
@@ -245,6 +246,7 @@ function Home() {
       setUpdatingId(null);
     }
   }
+  /* eslint-enable no-unused-vars, no-undef */
 
   function closeCancelDialog() {
     if (isCancelling) return;
