@@ -1,6 +1,7 @@
 const db = require("../config/db");
 const { createNotification, NOTIFICATION_TYPES } = require("../services/notificationService");
 const { formatDateTime } = require("../services/dateFormat");
+const { invalidateJobStats } = require("../services/jobStatsService");
 
 const ALLOWED_STATUSES = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 
@@ -67,6 +68,7 @@ function updateApplicationStatus(req, res) {
         eventKey: `application-status:${history.lastInsertRowid}`,
       });
     })();
+    invalidateJobStats(application.job_id);
     return res.json({ message: "Application updated", status, interviewAt: scheduledTime });
   } catch (error) {
     console.error("Unable to update application status:", error);
