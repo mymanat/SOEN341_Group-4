@@ -328,4 +328,134 @@ describe("GET /api/jobs/recommendations", () => {
     expect(jobOne.matchingSkills).toContain("Git");
     expect(jobOne.matchingSkills).toContain("REST APIs");
   });
+
+  // Same session object across requests, like a signed-in browser.
+  function appWithSession() {
+    const session = { userId: seekerId, role: "JOB_SEEKER" };
+    const app = express();
+    app.use((req, _res, next) => {
+      req.session = session;
+      next();
+    });
+    app.use("/api/jobs", jobMatchingRoutes);
+    return app;
+  }
+
+  function mockAi() {
+    process.env.OPENAI_API_KEY = "test-api-key";
+
+    return vi.spyOn(globalThis, "fetch").mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              recommendations: [{ jobId: 1, explanation: "Good match." }],
+            }),
+          },
+        }],
+      }),
+    });
+  }
+
+  it("reuses the session results without calling the AI again", async () => {
+    createSeekerProfile();
+    const aiRequest = mockAi();
+    const app = appWithSession();
+
+    const first = await request(app).get("/api/jobs/recommendations");
+    const second = await request(app).get("/api/jobs/recommendations");
+
+    expect(second.body).toEqual(first.body);
+    expect(aiRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls the AI again after the profile changes", async () => {
+    createSeekerProfile();
+    const aiRequest = mockAi();
+    const app = appWithSession();
+
+    await request(app).get("/api/jobs/recommendations");
+    db.prepare("UPDATE profiles SET skills = ? WHERE user_id = ?")
+      .run("SQL", seekerId);
+    await request(app).get("/api/jobs/recommendations");
+
+    expect(aiRequest).toHaveBeenCalledTimes(2);
+  });
+
+  it("shares one AI call between simultaneous requests", async () => {
+    createSeekerProfile();
+    const aiRequest = mockAi();
+    const app = appWithSession();
+
+    await Promise.all([
+      request(app).get("/api/jobs/recommendations"),
+      request(app).get("/api/jobs/recommendations"),
+    ]);
+
+    expect(aiRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries the AI after a failed request instead of saving the fallback", async () => {
+    createSeekerProfile();
+    const aiRequest = mockAi().mockRejectedValueOnce(new Error("Simulated failure"));
+    const app = appWithSession();
+
+    await request(app).get("/api/jobs/recommendations");
+    const second = await request(app).get("/api/jobs/recommendations");
+
+    expect(aiRequest).toHaveBeenCalledTimes(2);
+    expect(
+      second.body.recommendations.find((item) => item.jobId === 1).matchingMethod,
+    ).toBe("ai-assisted");
+  });
+
+  it("returns AI qualifications and only requirements found in the posting", async () => {
+    createSeekerProfile();
+    const aiRequest = mockAi().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              recommendations: [{
+                jobId: 1,
+                explanation: "Good match.",
+                matchingQualifications: ["Bachelor of Engineering", "react", 42, ""],
+                additionalSkills: ["web applications", "Git", "Security clearance"],
+              }],
+            }),
+          },
+        }],
+      }),
+    });
+
+    const response = await request(appWithSession())
+      .get("/api/jobs/recommendations");
+    const jobOne = response.body.recommendations.find((item) => item.jobId === 1);
+
+    expect(jobOne.matchingQualifications).toEqual(["Bachelor of Engineering"]);
+    // "Git" is already a missing skill and the posting never asks for clearance.
+    expect(jobOne.additionalSkills).toEqual(["web applications"]);
+
+    const sent = JSON.parse(
+      JSON.parse(aiRequest.mock.calls[0][1].body).messages[1].content,
+    );
+    const postingOne = sent.jobPostings.find((posting) => posting.jobId === 1);
+    expect(sent.jobPostings.length).toBeLessThanOrEqual(5);
+    expect(postingOne.matchingSkills).toEqual(jobOne.matchingSkills);
+    expect(postingOne.missingSkills).toEqual(jobOne.missingSkills);
+  });
+
+  it("returns an explanation and empty AI lists without an API key", async () => {
+    createSeekerProfile();
+
+    const response = await request(appWithSession())
+      .get("/api/jobs/recommendations");
+    const jobOne = response.body.recommendations.find((item) => item.jobId === 1);
+
+    expect(jobOne.explanation).toContain("Your background matches");
+    expect(jobOne.matchingQualifications).toEqual([]);
+    expect(jobOne.additionalSkills).toEqual([]);
+  });
 });
