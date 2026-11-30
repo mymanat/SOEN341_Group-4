@@ -255,38 +255,49 @@ const updateProfile = (req, res) => {
   return res.status(200).json({ message: "Profile updated successfully" });
 };
 
+
 const getProfile = (req, res) => {
-  let { username } = req.params;
+  const { username } = req.params;
 
-  // check if user exists
-  const user = db
-    .prepare("SELECT * FROM profiles WHERE username = ?")
-    .get(username);
+  try {
+    const user = db
+      .prepare(`
+        SELECT *
+        FROM profiles
+        WHERE username = ?
+      `)
+      .get(username);
 
-  if (!user) {
-    return res.status(404).json({
-      message: "User not found",
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const isOwner = req.session.userId === user.user_id;
+
+    return res.status(200).json({
+      message: "Profile retrieved successfully",
+      user: {
+        username: user.username,
+        isOwner,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        location: user.location,
+        bio: user.bio,
+        skills: user.skills,
+        experience: user.experience,
+        education: user.education,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Failed to retrieve profile",
     });
   }
-
-  // check ownership
-  req.session.userId == user.user_id ? (isOwner = true) : (isOwner = false);
-
-  return res.status(200).json({
-    message: "Login successful",
-    user: {
-      user: user.userName,
-      isOwner: isOwner,
-      firstName: user.first_name,
-      lastName: user.last_name,
-      location: user.location,
-      bio: user.bio,
-      skills: user.skills,
-      experience: user.experience,
-      education: user.education,
-    },
-  });
 };
+
 
 module.exports = {
   register,
