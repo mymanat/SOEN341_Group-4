@@ -147,6 +147,27 @@ ON notifications(user_id, created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_unread
 ON notifications(user_id, is_read);
 
+-- US-16: job posting statistics.
+-- One row per job seeker per job, so views count unique viewers.
+-- initDB re-applies this file on startup, so existing databases gain these
+-- objects without losing data.
+CREATE TABLE IF NOT EXISTS job_views (
+    job_id INTEGER NOT NULL,
+    viewer_id INTEGER NOT NULL,
+    viewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (job_id, viewer_id),
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+    FOREIGN KEY (viewer_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Per-job application counts are aggregated from these indexes rather than
+-- stored, so they can never drift out of sync with the applications table.
+CREATE INDEX IF NOT EXISTS idx_applications_job_status
+ON applications(job_id, status);
+
+CREATE INDEX IF NOT EXISTS idx_status_history_application_status
+ON application_status_history(application_id, status);
+
 CREATE TABLE IF NOT EXISTS resume_feedbacks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     resume_id INTEGER NOT NULL,
