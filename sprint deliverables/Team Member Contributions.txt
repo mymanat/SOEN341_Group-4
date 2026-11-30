@@ -85,3 +85,32 @@ Mymanat Mohammed & Louis Racine:
 Himesh Premalal:
 - Implemented AI-Assisted Resume Feedback (US-15) backend service, controllers, routes, frontend dropzone/report card UI, and Vitest unit testing suite.
 - Maintained meeting minutes and compiled the Sprint 3 summary report and documentation.
+
+Sprint 4:
+David Chinnam:
+- Finalized and verified User Authentication and Profile Management (US-01, US-02) across the full app.
+- Sprint 4 pull request code reviews, static analysis cleanup, and final testing.
+
+Ethan Rahal:
+- Finalized Job Search and Listings (US-04, US-05), verified search/filter functionality, and audited backlog status.
+- Sprint 4 code reviews and integration testing.
+
+Luciano Montalvo:
+- Finalized Job Application Submission and Tracking (US-06, US-07, US-18), including duplicate application checks, withdraw/reapply flows, and status history.
+- Sprint 4 code reviews and end-to-end validation.
+
+Hichem Sehabi:
+- Finalized Recruiter Dashboard and Job Posting Management (US-09, US-12) and completed acceptance test verification (AT-09.1 to AT-09.4).
+- Sprint 4 pull request reviews and backend maintenance.
+
+Louis Racine:
+- Finalized Notifications and Analytics (US-10, US-18), ensuring timely status updates and dashboard metrics work properly.
+- Sprint 4 testing and code reviews.
+
+Mymanat Mohammed:
+- Implemented the AI Cover Letter Generator (US-17) and coordinated the AI Job Matching feature.
+- Maintained repository organization, CI/CD static analysis checks, and pull request merges.
+
+Himesh Premalal:
+- Finalized AI-Assisted Resume Feedback (US-15)
+- Maintained all team Meeting Minutes, audited the Product Backlog and compiled the Sprint 4 Summary Report and documentation.
