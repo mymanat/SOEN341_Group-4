@@ -173,3 +173,63 @@ CREATE TABLE IF NOT EXISTS resume_feedbacks (
 
 CREATE INDEX IF NOT EXISTS idx_resume_feedbacks_user
 ON resume_feedbacks(user_id, created_at DESC);
+
+-- US-17: AI-generated cover letters
+
+CREATE TABLE IF NOT EXISTS cover_letters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    job_id INTEGER NOT NULL,
+    resume_id INTEGER,
+
+    generated_text TEXT NOT NULL
+        CHECK (length(generated_text) BETWEEN 1 AND 2000),
+
+    draft_text TEXT NOT NULL
+        CHECK (length(draft_text) BETWEEN 1 AND 2000),
+
+    used_resume INTEGER NOT NULL DEFAULT 0
+        CHECK (used_resume IN (0, 1)),
+
+    model TEXT NOT NULL,
+
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CHECK (used_resume = 1 OR resume_id IS NULL),
+
+    FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (job_id)
+        REFERENCES jobs(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (resume_id)
+        REFERENCES resumes(id) ON DELETE SET NULL,
+
+    UNIQUE(user_id, job_id)
+);
+
+CREATE TRIGGER IF NOT EXISTS cover_letter_resume_owner_insert
+BEFORE INSERT ON cover_letters
+WHEN NEW.resume_id IS NOT NULL
+AND NOT EXISTS (
+    SELECT 1 FROM resumes
+    WHERE id = NEW.resume_id
+      AND user_id = NEW.user_id
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Resume does not belong to user');
+END;
+
+CREATE TRIGGER IF NOT EXISTS cover_letter_resume_owner_update
+BEFORE UPDATE OF resume_id, user_id ON cover_letters
+WHEN NEW.resume_id IS NOT NULL
+AND NOT EXISTS (
+    SELECT 1 FROM resumes
+    WHERE id = NEW.resume_id
+      AND user_id = NEW.user_id
+)
+BEGIN
+    SELECT RAISE(ABORT, 'Resume does not belong to user');
+END;
