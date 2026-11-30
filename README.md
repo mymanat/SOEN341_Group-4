@@ -4,7 +4,7 @@
 
 CareerConnect is a web application that brings job searching and job applications into one place. Job seekers can create an account, maintain their professional profile and resume, browse available jobs, submit applications, and view their application status. The platform is being developed incrementally by a seven-member team.
 
-> **Project status:** This README reflects the implementation on the `dev` branch as of October 26, 2026. Some planned features, particularly recruiter management and a consolidated application-tracking dashboard, are not yet implemented.
+> **Project status:** This README reflects the implementation on the `dev` branch as of November 30, 2026. The user stories still planned are listed under [Planned work](#planned-work).
 
 ## Problem and solution
 
@@ -47,22 +47,24 @@ Job seekers often manage job listings, resumes, and applications across separate
 - Retrieve a user's application list and individual status history through authenticated API endpoints.
 - Store the initial **Applied** status and its history entry transactionally.
 
-The database supports these five application statuses: **Applied**, **Under Review**, **Interview**, **Offered**, and **Rejected**. The current frontend shows the status for an individual job; a consolidated **My Applications** page and a recruiter-driven status-update workflow are not yet available on `dev`.
+The database supports these five application statuses: **Applied**, **Under Review**, **Interview**, **Offered**, and **Rejected**. Job seekers see all their applications and each one's status history on the Home page and the Dashboard page (see Sprint 3). Recruiters change an application's status, and can schedule an interview, from the recruiter dashboard. Each change is added to the status history and notifies the job seeker.
 
-### Sprint 3 — Application analytics and history (Insights page, US-18)
+### Sprint 3 — Application analytics and history (Dashboard page, US-18)
 
-- **Insights page** (`/dashboard`, linked as **Insights** in the navbar), available to signed-in job seekers only. Recruiters see "Job seeker access required" and signed-out visitors are sent to the login page.
+- **Dashboard page** (`/dashboard`, linked as **Dashboard** in the navbar), available to signed-in job seekers only. Recruiters see "Job seeker access required" and signed-out visitors are sent to the login page.
 - **Status breakdown:** total applications and the count and share per status. The dashboard shows **Pending** (Applied + Under Review), **Interview**, **Offered** and **Rejected**.
 - **Applications over time:** a bar chart grouped weekly (Monday start) or monthly, for the last 30 days, 90 days, 6 months, year, or all time.
 - **Application history:** every application with company, applied date and status, with a status filter and newest/oldest sorting.
 - **Status timeline:** the Home page "View history" button shows the ordered status history of one application.
 - Acceptance-test evidence is in `documentation/acceptance-tests/US-18/README.md`.
 
-## Planned / in-progress work
+## Planned work
 
-- **Recruiter dashboard and posting management:** Create/manage job postings and view received applications. Work begins in Sprint 2 and may continue into Sprint 3.
-- **Application tracking improvements:** A unified My Applications page, visible history timeline, and authorized recruiter status updates.
-- **Additional backlog ideas:** Saved jobs, application-deadline reminders, and AI-assisted resume feedback or job matching. These are not claimed as implemented Sprint 2 features.
+- **US-05:** More job filters (salary range and date posted).
+- **US-11:** A board where recruiters can discover job seekers.
+- **US-13:** Recruiter messaging with job seekers.
+- **US-14:** Applicants' interview availability for recruiters.
+- **US-16:** Statistics about a job posting for job seekers.
 
 ## Technology stack
 
@@ -260,7 +262,14 @@ Example JSON request body for application submission:
 
 Both fields are optional. When provided, `resumeId` must refer to the signed-in user's stored resume. Successful submission returns HTTP `201` with a confirmation message, an application ID, and `status: "Applied"`. Duplicate applications return HTTP `409`.
 
-**Important:** The five application statuses are supported by the database, but there is currently **no recruiter status-update endpoint** in the merged code.
+### Recruiter applications (authenticated recruiters)
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/recruiter/applications` | Retrieve applications received for the recruiter's own postings |
+| `PATCH` | `/api/recruiter/applications/:id/status` | Update an application's status. Body: `{ "status": "Interview", "interviewAt": "2026-12-05T15:00:00Z" }` (`interviewAt` is optional, allowed only with `Interview`, and must be a future ISO-8601 time with a timezone) |
+
+A status update is accepted only for applications to the recruiter's own postings. It records a status-history entry and sends the job seeker a notification.
 
 ## Testing
 
@@ -283,7 +292,7 @@ npm run lint            # ESLint
 npm run build           # Production build validation
 ```
 
-Current frontend test files cover job search, job details, the Home page, the navbar, recruiter pages, login redirects, and the Insights page (including its route guard and helpers).
+Current frontend test files cover job search, job details, the Home page, the navbar, recruiter pages, login redirects, and the job seeker Dashboard page (including its route guard and helpers).
 
 ### Continuous Integration
 
