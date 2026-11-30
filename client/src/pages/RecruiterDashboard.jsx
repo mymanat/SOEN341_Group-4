@@ -209,7 +209,15 @@ function ApplicationCard({ application, disabled, onUpdated }) {
       {application.interview_at && (
         <p className="recruiter-deadline-note">{`Interview ${formatTimestamp(application.interview_at)}`}</p>
       )}
-      {application.cover_letter && <p className="recruiter-description">{application.cover_letter}</p>}
+      {application.cover_letter && (
+  <details className="recruiter-cover-letter">
+    <summary>View cover letter</summary>
+
+    <p className="recruiter-cover-letter-text">
+      {application.cover_letter}
+    </p>
+  </details>
+)}
       <form className="recruiter-application-form" onSubmit={(event) => { void save(event); }}>
         <label htmlFor={`status-${application.id}`}>
           {`Status for ${name}`}
