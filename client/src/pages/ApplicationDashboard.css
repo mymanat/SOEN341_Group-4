@@ -361,6 +361,17 @@
   font-size: 14px;
 }
 
+.dash-history-interview {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 .dash-history-title:focus-visible,
 .dash-note a:focus-visible {
   outline: 3px solid #93c5fd;
