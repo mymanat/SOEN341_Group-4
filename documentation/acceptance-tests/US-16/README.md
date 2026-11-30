@@ -40,7 +40,7 @@ Response and offer rates are hidden until a posting has **5 applications**, so a
 | 1 | Sign in as a job seeker and open an open job's details page. | Below the requirements, a **Posting statistics** panel appears with four figures and a competition badge. | UI test rendered all four figures (12 views, 6 applicants, 67%, 17%) and a **Medium competition** badge. | ✅ PASS |
 | 2 | Open a job with no views or applications. | Views and applicants show **0**, rates show **—**, and competition is **Low**. | API test returned zeros and **Low**; UI test rendered **0**, **0**, **—**. | ✅ PASS |
 | 3 | Open the same job while logged out, then as a recruiter. | The panel still shows the statistics. | API test returned 200 for visitors, seekers and recruiters; UI tests rendered the panel for visitors and recruiters. | ✅ PASS |
-| 4 | Stop the API server and reload the page. | The job page shows **Statistics are unavailable right now.** without breaking the rest of the page. | UI test showed the fallback message when the statistics request failed. | ✅ PASS |
+| 4 | In Chrome DevTools, open **Network**, right-click the `stats` request and choose **Block request URL**, then reload the page. | The job details still load, and the panel shows **Statistics are unavailable right now.** | UI test showed the fallback message when the statistics request failed. | ✅ PASS |
 
 Screenshots:
 - Step 1: [AT-16.1-step1.png](AT-16.1-step1.png)
