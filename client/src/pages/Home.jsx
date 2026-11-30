@@ -206,48 +206,6 @@ function Home() {
     }
   }
 
-  /* eslint-disable no-unused-vars, no-undef */
-  async function updateSeekerStatus(application, nextStatus) {
-    const previous = seekerStatusLabel(application.seeker_status);
-    if (nextStatus === previous || updatingId != null) return;
-
-    setErrorMessage("");
-    setUpdatingId(application.id);
-    setApplications((current) =>
-      current.map((item) =>
-        item.id === application.id ? { ...item, seeker_status: nextStatus } : item,
-      ),
-    );
-
-    try {
-      const response = await axios.patch(
-        `/api/applications/${application.id}/seeker-status`,
-        { status: nextStatus },
-      );
-      const saved = seekerStatusLabel(response.data?.seeker_status);
-      setApplications((current) =>
-        current.map((item) =>
-          item.id === application.id ? { ...item, seeker_status: saved } : item,
-        ),
-      );
-    } catch (err) {
-      setApplications((current) =>
-        current.map((item) =>
-          item.id === application.id
-            ? { ...item, seeker_status: previous }
-            : item,
-        ),
-      );
-      setErrorMessage(
-        err.response?.data?.message ||
-          "Could not update your status. Please try again.",
-      );
-    } finally {
-      setUpdatingId(null);
-    }
-  }
-  /* eslint-enable no-unused-vars, no-undef */
-
   function closeCancelDialog() {
     if (isCancelling) return;
     setPendingCancel(null);

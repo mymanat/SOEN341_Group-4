@@ -182,7 +182,7 @@ function ApplicationDashboard() {
     <div className="dash-page">
       <header className="dash-header">
         <p className="dash-eyebrow">Job seeker</p>
-        <h1>Insights</h1>
+        <h1>Dashboard</h1>
         <p>Your application history and how your job search is going.</p>
       </header>
 
