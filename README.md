@@ -54,7 +54,7 @@ The database supports these five application statuses: **Applied**, **Under Revi
 - **Dashboard page** (`/dashboard`, linked as **Dashboard** in the navbar), available to signed-in job seekers only. Recruiters see "Job seeker access required" and signed-out visitors are sent to the login page.
 - **Status breakdown:** total applications and the count and share per status. The dashboard shows **Pending** (Applied + Under Review), **Interview**, **Offered** and **Rejected**.
 - **Applications over time:** a bar chart grouped weekly (Monday start) or monthly, for the last 30 days, 90 days, 6 months, year, or all time.
-- **Application history:** every application with company, applied date and status, with a status filter and newest/oldest sorting.
+- **Application history:** every application with company, applied date, status and, for interviews, the scheduled interview time, with a status filter and newest/oldest sorting.
 - **Status timeline:** the Home page "View history" button shows the ordered status history of one application.
 - Acceptance-test evidence is in `documentation/acceptance-tests/US-18/README.md`.
 

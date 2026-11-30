@@ -238,6 +238,7 @@ const getMyApplications = (req, res) => {
         j.title AS job_title,
         j.company AS company,
         a.status,
+        a.interview_at,
         a.applied_at
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
