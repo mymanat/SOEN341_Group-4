@@ -1,5 +1,29 @@
 const db = require("../config/db");
 
+// US-05: hourly rates are compared as yearly pay (40 hours x 52 weeks).
+const HOURS_PER_YEAR = 2080;
+const MAX_MIN_SALARY = 10000000;
+
+/**
+ * Convert free-text salary such as "$65,000 - $75,000", "$24/hour" or "$80k"
+ * to yearly pay. A range counts by its starting pay. Returns null when the
+ * text has no amount, so jobs without a salary never match a salary filter.
+ */
+function annualSalary(salaryText) {
+  if (typeof salaryText !== "string") return null;
+
+  const match = salaryText.replaceAll(",", "").match(/(\d+(?:\.\d+)?)\s*(k)?/i);
+  if (!match) return null;
+
+  let amount = Number(match[1]) * (match[2] ? 1000 : 1);
+  if (/hour|\/hr\b/i.test(salaryText)) amount *= HOURS_PER_YEAR;
+  return amount;
+}
+
+// Make the conversion available to SQL so filtering keeps working with
+// pagination and the total count.
+db.function("annual_salary", { deterministic: true }, annualSalary);
+
 
 function isInvalidPositiveInteger(value) {
   return (
@@ -17,6 +41,7 @@ function getJobs(req, res) {
   "location",
   "category",
   "employment_type",
+  "min_salary",
   "page",
   "limit"
 ]);
@@ -82,6 +107,17 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
   });
 }
 
+    // Validate the minimum yearly salary
+    const minSalaryText = req.query.min_salary;
+    if (
+      minSalaryText !== undefined &&
+      (isInvalidPositiveInteger(minSalaryText) || Number(minSalaryText) > MAX_MIN_SALARY)
+    ) {
+      return res.status(400).json({
+        message: `min_salary must be a whole number between 1 and ${MAX_MIN_SALARY}.`
+      });
+    }
+
     const page = Number(pageText);
     const limit = Number(limitText);
     const offset = (page - 1) * limit;
@@ -126,6 +162,12 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
     if (filters.employment_type) {
       whereSql += " AND employment_type = ?";
       params.push(filters.employment_type);
+    }
+
+    // Filter by minimum yearly salary; jobs with no listed salary are excluded
+    if (minSalaryText !== undefined) {
+      whereSql += " AND annual_salary(salary) >= ?";
+      params.push(Number(minSalaryText));
     }
 
     // Count matching open jobs before pagination
@@ -212,6 +254,7 @@ function getJobById(req, res) {
 }
 
 module.exports = {
+  annualSalary,
   getJobs,
   getJobById
 };
