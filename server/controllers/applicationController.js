@@ -5,6 +5,7 @@ const {
   createNotification,
   NOTIFICATION_TYPES,
 } = require("../services/notificationService");
+const { invalidateJobStats } = require("../services/jobStatsService");
 const APPLICATION_STATUSES = [
   "Applied",
   "Under Review",
@@ -192,6 +193,7 @@ const applyToJob = (req, res) => {
       parsed.resumeId,
       parsed.coverLetter,
     );
+    invalidateJobStats(parsed.jobId);
 
     return res.status(201).json({
       message: "Application submitted successfully",
@@ -443,6 +445,7 @@ const withdrawApplication = (req, res) => {
         userId,
       );
     })();
+    invalidateJobStats(jobId);
 
     return res.status(200).json({
       message: "Application withdrawn",

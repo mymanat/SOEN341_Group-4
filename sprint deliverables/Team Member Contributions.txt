@@ -62,7 +62,8 @@ Himesh Premalal:
 
 Sprint 3:
 Ethan Rahal:
-- Responsible for Recruiter Application Management (US-12), including application tracking workflows, stage transition logic, and applicant review dashboard tables.
+- Implemented Favourite Job Postings (US-08) with full acceptance test documentation.
+- Added validation test coverage for Recruiter Application Management (US-12).
 
 Hichem Sehabi:
 - Completed recruiter job posting management (US-09) started in Sprint 2, adding posting editing and fixing the closing endpoint with recruiter ownership checks (PR #572).
@@ -94,6 +95,8 @@ David Chinnam:
 Ethan Rahal:
 - Finalized Job Search and Listings (US-04, US-05), verified search/filter functionality, and audited backlog status.
 - Sprint 4 code reviews and integration testing.
+- Implemented Job Posting Statistics (US-16) with full acceptance test documentation
+- Added a minimum salary filter to job search (US-05) with acceptance test documentation
 
 Luciano Montalvo:
 - Built the frontend for AI Job Matching Suggestions (US-19) with David, and finalized Job Application Submission and Tracking (US-06, US-07, US-18), including duplicate application checks, withdraw/reapply flows, and status history.
