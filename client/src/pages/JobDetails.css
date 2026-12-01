@@ -16,6 +16,7 @@
 }
 
 .job-details-card {
+  position: relative;
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
@@ -107,6 +108,15 @@
 .job-details-save:hover:not(:disabled) {
   background: #eff6ff;
 }
+
+.job-details-save[aria-pressed="true"] {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.job-details-save[aria-pressed="true"]:hover:enabled { background: #1e40af; }
+.job-details-card:has(> .job-favorite) { padding-top: 40px; }
 
 .job-details-save:disabled {
   opacity: 0.7;
