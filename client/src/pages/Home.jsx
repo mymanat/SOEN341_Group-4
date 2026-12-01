@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import FavoriteButton from "../components/FavoriteButton";
 import axios from "axios";
 import {
   applicationStatusClass,
@@ -288,15 +289,12 @@ function Home() {
                       )}
                     </div>
 
-                    <div className="home-status-group">
-                      <span className="home-status-caption">Status</span>
-                      <span
-                        className={`job-status job-status-${applicationStatusClass(status)}`}
-                        aria-label={`Status for ${application.job_title}`}
-                      >
-                        {status}
-                      </span>
-                    </div>
+                    <span
+                      className={`job-status job-status-${applicationStatusClass(status)}`}
+                      aria-label={`Status for ${application.job_title}`}
+                    >
+                      {status}
+                    </span>
 
                     <button
                       type="button"
@@ -353,28 +351,23 @@ function Home() {
           {savedJobs.length > 0 && (
             <ul className="home-applications">
               {savedJobs.map((job) => (
-                <li key={job.id} className="home-application">
+                <li key={job.id} className="home-application home-saved-job">
                   <div className="home-application-main">
                     <Link to={`/jobs/${job.id}`} className="home-application-title">
                       {job.title}
                     </Link>
                     {job.company && <p className="home-application-company">{job.company}</p>}
-                    {job.is_favorite === 1 && <p className="home-application-company" aria-label="Favorite">★ Favorite</p>}
                     {job.application_deadline && (
                       <p className="home-application-company">
                         {`Deadline ${formatTimestamp(job.application_deadline)}`}
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className="home-favorite"
+                  <FavoriteButton
+                    pressed={Boolean(job.is_favorite)}
                     onClick={() => { void toggleFavorite(job); }}
                     disabled={favoritingId === job.id || unsavingId === job.id}
-                    aria-pressed={Boolean(job.is_favorite)}
-                  >
-                    {favoritingId === job.id ? "Updating..." : job.is_favorite ? "Unfavorite" : "Favorite"}
-                  </button>
+                  />
                   <button
                     type="button"
                     className="home-cancel"

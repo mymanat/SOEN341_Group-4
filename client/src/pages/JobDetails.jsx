@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { displaySalary } from "../utils/salary";
+import FavoriteButton from "../components/FavoriteButton";
 import axios from "axios";
 import { applicationStatusLabel, formatPostedDate, formatTimestamp } from "../utils/jobs";
 import JobStats from "../components/JobStats";
@@ -466,6 +468,14 @@ async function handleCoverLetterAction(action) {
       )}
 
       <div className="job-details-card">
+        {seekerCanSave && (
+          <FavoriteButton
+            pressed={jobFavorited}
+            saved={jobSaved}
+            disabled={!saveChecked || isSaving}
+            onClick={toggleFavorite}
+          />
+        )}
         <div className="job-details-header">
           <div className="job-details-logo">
             {job.company?.[0]?.toUpperCase()}
@@ -508,27 +518,15 @@ async function handleCoverLetterAction(action) {
           )}
 
           {viewerRole === "JOB_SEEKER" && (
-            <>
-              <button
-                type="button"
-                className="job-details-save"
-                onClick={toggleSavedJob}
-                disabled={!saveChecked || isSaving}
-              >
-                {jobSaved ? "Unsave job" : "Save job"}
-              </button>
-              {jobSaved && (
-                <button
-                  type="button"
-                  className="job-details-save"
-                  onClick={toggleFavorite}
-                  disabled={isSaving}
-                  aria-pressed={jobFavorited}
-                >
-                  {jobFavorited ? "★ Favorited" : "☆ Favorite"}
-                </button>
-              )}
-            </>
+            <button
+              type="button"
+              className="job-details-save"
+              aria-pressed={jobSaved}
+              onClick={toggleSavedJob}
+              disabled={!saveChecked || isSaving}
+            >
+              {jobSaved ? "Saved" : "Save job"}
+            </button>
           )}
         </div>
 
@@ -547,7 +545,7 @@ async function handleCoverLetterAction(action) {
           </div>
           <div>
             <span>Salary</span>
-            <strong>{job.salary || "Not listed"}</strong>
+            <strong>{displaySalary(job.salary) || "Not listed"}</strong>
           </div>
           {job.application_deadline && (
             <div>

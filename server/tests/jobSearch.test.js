@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
 import { createRequire } from "node:module";
-import { setupDatabase, createApp, OPEN_JOB_COUNT } from "./helpers/testApp";
+import { db, setupDatabase, createApp, OPEN_JOB_COUNT } from "./helpers/testApp";
 
 const require = createRequire(import.meta.url);
 const { annualSalary } = require("../controllers/jobsController");
@@ -210,6 +210,37 @@ describe("GET /api/jobs - sorting and pagination", () => {
       "Junior Software Developer", // 2026-10-01
       "IT Support Technician" // 2026-09-30
     ]);
+  });
+
+  it("sorts oldest first before paginating", async () => {
+    const result = await request(app).get("/api/jobs").query({ sort: "oldest", limit: 2, page: 2 }).expect(200);
+    expect(titles(result)).toEqual(["Product Designer", "Machine Learning Engineer"]);
+  });
+
+  it("compares pay periods and ranges on the same scale and places missing salaries last", async () => {
+    const salaries = [
+      "CAD 60 / hour", "$65,000 - $75,000", "CAD 1,000 / week", "CAD 3,000 / 2 weeks",
+      "CAD 7,000 / month", "CAD 85,000 / year", null,
+    ];
+    const recruiter = db.prepare("SELECT id FROM users WHERE role = 'RECRUITER' LIMIT 1").get();
+    const insert = db.prepare("INSERT INTO jobs (recruiter_id, title, company, description, salary) VALUES (?, ?, ?, ?, ?)");
+    try {
+      salaries.forEach((salary, index) => insert.run(recruiter.id, String(index), "Sort fixture", "Test", salary));
+      const sorted = (sort, page = 1, limit = 10) => request(app).get("/api/jobs")
+        .query({ search: "Sort fixture", sort, page, limit }).expect(200);
+      expect(titles(await sorted("salary_desc"))).toEqual(["0", "5", "4", "3", "1", "2", "6"]);
+      expect(titles(await sorted("salary_asc"))).toEqual(["2", "1", "3", "4", "5", "0", "6"]);
+      expect(titles(await sorted("salary_desc", 2, 2))).toEqual(["4", "3"]);
+      const filtered = await request(app).get("/api/jobs")
+        .query({ search: "Sort fixture", min_salary: 70000, sort: "salary_asc" }).expect(200);
+      expect(titles(filtered)).toEqual(["3", "4", "5", "0"]);
+    } finally {
+      db.prepare("DELETE FROM jobs WHERE company = ?").run("Sort fixture");
+    }
+  });
+
+  it("rejects unsupported sort orders", async () => {
+    await request(app).get("/api/jobs").query({ sort: "alphabetical" }).expect(400);
   });
 
   it("uses page 1 and a limit of 10 by default", async () => {
