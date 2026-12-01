@@ -99,7 +99,7 @@ function DeadlineEditor({ job, disabled, onUpdated }) {
   );
 }
 
-function PostingActions({ job, isBusy, onRequestClose }) {
+function PostingActions({ job, isBusy, onRequestClose, onStatusChange }) {
   return (
     <div className="recruiter-posting-actions">
       <Link className="recruiter-text-link" to={`/recruiter/jobs/${job.id}/edit`}>Edit posting</Link>
@@ -108,13 +108,18 @@ function PostingActions({ job, isBusy, onRequestClose }) {
           <Link className="recruiter-text-link" to={`/jobs/${job.id}`}>View posting</Link>
           <button className="recruiter-button recruiter-button-secondary" disabled={isBusy} onClick={() => onRequestClose(job.id)}>Close posting</button>
         </>
-      ) : <span>No longer accepting applications</span>}
+      ) : (
+        <button className="recruiter-button recruiter-button-primary" disabled={isBusy}
+          onClick={() => { void onStatusChange(job, "OPEN"); }}>
+          Reopen posting
+        </button>
+      )}
     </div>
   );
 }
 
-function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
-  const isBusy = closingId !== null;
+function PostingCard({ job, confirmId, updatingJobId, onRequestClose, onCancel, onStatusChange, onDeadlineUpdated }) {
+  const isBusy = updatingJobId !== null;
   const statusClass = job.status === "OPEN" ? "recruiter-status-open" : "recruiter-status-closed";
   const statusLabel = STATUS_LABELS[job.status] || job.status;
   const metadata = [
@@ -145,7 +150,7 @@ function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onCl
       )}
       <div className="recruiter-posting-footer">
         <span>{formatPostedDate(job.created_at)}</span>
-        <PostingActions job={job} isBusy={isBusy} onRequestClose={onRequestClose} />
+        <PostingActions job={job} isBusy={isBusy} onRequestClose={onRequestClose} onStatusChange={onStatusChange} />
       </div>
       {confirmId === job.id && (
         <fieldset className="recruiter-confirm" disabled={isBusy}>
@@ -153,8 +158,8 @@ function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onCl
           <p>Close this posting? It will stop accepting new applications.</p>
           <div className="recruiter-posting-actions">
             <button className="recruiter-button recruiter-button-secondary" onClick={onCancel}>Keep open</button>
-            <button className="recruiter-button recruiter-button-primary" onClick={() => { void onClose(job); }}>
-              {closingId === job.id ? "Closing..." : "Confirm close"}
+            <button className="recruiter-button recruiter-button-primary" onClick={() => { void onStatusChange(job, "CLOSED"); }}>
+              {updatingJobId === job.id ? "Closing..." : "Confirm close"}
             </button>
           </div>
         </fieldset>
@@ -209,7 +214,15 @@ function ApplicationCard({ application, disabled, onUpdated }) {
       {application.interview_at && (
         <p className="recruiter-deadline-note">{`Interview ${formatTimestamp(application.interview_at)}`}</p>
       )}
-      {application.cover_letter && <p className="recruiter-description">{application.cover_letter}</p>}
+      {application.cover_letter && (
+  <details className="recruiter-cover-letter">
+    <summary>View cover letter</summary>
+
+    <p className="recruiter-cover-letter-text">
+      {application.cover_letter}
+    </p>
+  </details>
+)}
       <form className="recruiter-application-form" onSubmit={(event) => { void save(event); }}>
         <label htmlFor={`status-${application.id}`}>
           {`Status for ${name}`}
@@ -279,7 +292,7 @@ function ApplicationsSection({ applications, errorMessage, disabled, onRetry, on
   );
 }
 
-function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
+function PostingOverview({ jobs, filter, onFilterChange, confirmId, updatingJobId, onRequestClose, onCancel, onStatusChange, onDeadlineUpdated }) {
   const visibleJobs = jobs.filter((job) => filter === "ALL" || job.status === filter);
   const openCount = jobs.filter((job) => job.status === "OPEN").length;
   const closedCount = jobs.filter((job) => job.status === "CLOSED").length;
@@ -288,8 +301,8 @@ function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, o
     postings = (
       <div className="recruiter-postings">
         {visibleJobs.map((job) => (
-          <PostingCard key={job.id} job={job} confirmId={confirmId} closingId={closingId}
-            onRequestClose={onRequestClose} onCancel={onCancel} onClose={onClose}
+          <PostingCard key={job.id} job={job} confirmId={confirmId} updatingJobId={updatingJobId}
+            onRequestClose={onRequestClose} onCancel={onCancel} onStatusChange={onStatusChange}
             onDeadlineUpdated={onDeadlineUpdated} />
         ))}
       </div>
@@ -334,7 +347,7 @@ function RecruiterDashboard() {
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState("ALL");
   const [confirmId, setConfirmId] = useState(null);
-  const [closingId, setClosingId] = useState(null);
+  const [updatingJobId, setUpdatingJobId] = useState(null);
   const [actionError, setActionError] = useState("");
 
   useEffect(() => {
@@ -418,33 +431,33 @@ function RecruiterDashboard() {
     setSuccessMessage(applicationDeadline ? "Application deadline saved." : "Application deadline removed.");
   };
 
-  const closeJob = async (job) => {
-    setClosingId(job.id);
+  const changeJobStatus = async (job, status) => {
+    setUpdatingJobId(job.id);
     setActionError("");
     setSuccessMessage("");
     try {
-      await axios.patch(`/api/recruiter/jobs/${job.id}/status`, { status: "CLOSED" });
-      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: "CLOSED" } : item));
+      await axios.patch(`/api/recruiter/jobs/${job.id}/status`, { status });
+      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status } : item));
       setConfirmId(null);
-      setSuccessMessage(`"${job.title}" is now closed.`);
+      setSuccessMessage(`"${job.title}" is now ${STATUS_LABELS[status].toLowerCase()}.`);
     } catch (error) {
       if (error.response?.status === 401) {
         navigate("/login", { replace: true });
         return;
       }
-      setActionError("We could not close this posting. Please try again.");
+      setActionError(`We could not ${status === "OPEN" ? "reopen" : "close"} this posting. Please try again.`);
     } finally {
-      setClosingId(null);
+      setUpdatingJobId(null);
     }
   };
 
   let content = (
     <>
       <ApplicationsSection applications={applications} errorMessage={applicationsError}
-        disabled={closingId !== null} onRetry={retry} onUpdated={updateApplication} />
+        disabled={updatingJobId !== null} onRetry={retry} onUpdated={updateApplication} />
       <PostingOverview jobs={jobs} filter={filter} onFilterChange={changeFilter}
-        confirmId={confirmId} closingId={closingId} onRequestClose={requestClose}
-        onCancel={cancelClose} onClose={closeJob} onDeadlineUpdated={updateDeadline} />
+        confirmId={confirmId} updatingJobId={updatingJobId} onRequestClose={requestClose}
+        onCancel={cancelClose} onStatusChange={changeJobStatus} onDeadlineUpdated={updateDeadline} />
     </>
   );
   if (loading) {

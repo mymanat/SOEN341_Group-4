@@ -52,27 +52,16 @@ function initializeDatabase() {
   makeResumeOptional(db);
   // Upgrade existing databases without deleting their data.
   ensureNotificationColumns(db);
-  addSeekerStatus(db);
+  dropSeekerStatus(db);
   db.close();
 }
 
-function addSeekerStatus(db) {
-  const columns = getColumns(db, "applications");
-  if (columns.length === 0 || columns.includes("seeker_status")) {
-    return;
+// The personal seeker_status column belonged to a removed feature.
+// Drop it from local databases created before it was removed.
+function dropSeekerStatus(db) {
+  if (getColumns(db, "applications").includes("seeker_status")) {
+    db.exec("ALTER TABLE applications DROP COLUMN seeker_status");
   }
-
-  db.exec(`
-    ALTER TABLE applications
-    ADD COLUMN seeker_status TEXT NOT NULL DEFAULT 'Applied'
-      CHECK (seeker_status IN (
-        'Applied',
-        'Under Review',
-        'Interview',
-        'Offered',
-        'Rejected'
-      ))
-  `);
 }
 
 function makeResumeOptional(db) {

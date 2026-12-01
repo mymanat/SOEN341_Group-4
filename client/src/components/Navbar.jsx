@@ -44,9 +44,10 @@ function Navbar() {
         <nav className="navbar-links">
           <Link to="/">Home</Link>
           <Link to="/jobs">Jobs</Link>
-          <Link to="/resume">Resume</Link>
+          {user?.role === "JOB_SEEKER" && <Link to="/resume">Resume</Link>}
           <Link to="/profile">Profile</Link>
-          {user?.role === "JOB_SEEKER" && <Link to="/dashboard">Insights</Link>}
+          {user?.role === "JOB_SEEKER" && <Link to="/recommendations">Recommended</Link>}
+          {user?.role === "JOB_SEEKER" && <Link to="/dashboard">Dashboard</Link>}
           {user?.role === "RECRUITER" && <Link to="/recruiter/dashboard">Dashboard</Link>}
           {isSignedIn && <Notifications />}
           {isSignedIn ? (

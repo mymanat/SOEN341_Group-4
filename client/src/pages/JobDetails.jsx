@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { displaySalary } from "../utils/salary";
+import FavoriteButton from "../components/FavoriteButton";
 import axios from "axios";
 import { applicationStatusLabel, formatPostedDate, formatTimestamp } from "../utils/jobs";
+import JobStats from "../components/JobStats";
 import "./JobDetails.css";
 
 function FloatingDialog({ titleId, onClose, children }) {
@@ -55,6 +58,19 @@ function JobDetails() {
   const [showApplyDialog, setShowApplyDialog] = useState(false);
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
+  const [includeResume, setIncludeResume] =
+  useState(false);
+
+const [coverLetterAction, setCoverLetterAction] =
+  useState("");
+
+const [coverLetterMessage, setCoverLetterMessage] =
+  useState("");
+
+const [hasCoverLetterDraft, setHasCoverLetterDraft] =
+  useState(false);
+
+const isCoverLetterBusy = Boolean(coverLetterAction);
   const [attachResume, setAttachResume] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
@@ -186,12 +202,17 @@ function JobDetails() {
   }, [id, isAuthenticated, viewerRole]);
 
   function closeApplyDialog() {
-    if (isSubmitting) return;
-    setShowApplyDialog(false);
-    setApplyError("");
-    setCoverLetter("");
-    setAttachResume(false);
-  }
+  if (isSubmitting || isCoverLetterBusy) return;
+
+  setShowApplyDialog(false);
+  setApplyError("");
+  setCoverLetter("");
+  setAttachResume(false);
+
+  setIncludeResume(false);
+  setCoverLetterMessage("");
+  setHasCoverLetterDraft(false);
+}
 
   function closeWithdrawDialog() {
     if (isWithdrawing) return;
@@ -240,7 +261,9 @@ function JobDetails() {
       navigate("/login", { state: { from: `/jobs/${id}` } });
       return;
     }
-
+    setIncludeResume(false);
+    setCoverLetterMessage("");
+    setHasCoverLetterDraft(false);
     setShowApplyDialog(true);
   }
 
@@ -264,8 +287,101 @@ function JobDetails() {
     }
   }
 
+async function handleCoverLetterAction(action) {
+  if (isCoverLetterBusy || isSubmitting) return;
+
+  if (
+    ["generate", "load"].includes(action) &&
+    coverLetter.trim() &&
+    !window.confirm("Replace the current cover letter text?")
+  ) {
+    return;
+  }
+
+  setApplyError("");
+  setCoverLetterMessage("");
+  setCoverLetterAction(action);
+
+  try {
+    const endpoint = `/api/jobs/${id}/cover-letter`;
+
+    let response;
+
+    if (action === "generate") {
+      response = await axios.post(
+        `${endpoint}/generate`,
+        { includeResume }
+      );
+    } else if (action === "load") {
+      response = await axios.get(endpoint);
+    } else if (action === "save") {
+      response = await axios.patch(endpoint, {
+        coverLetter
+      });
+    } else {
+      return;
+    }
+
+    console.log("Cover letter request status:", response.status);
+
+    const data = response.data;
+
+    if (typeof data?.coverLetter !== "string") {
+      throw new Error("Invalid cover letter response");
+    }
+
+    setCoverLetter(data.coverLetter);
+    setHasCoverLetterDraft(true);
+
+    if (action === "generate") {
+      const source = data.usedResume
+        ? "your profile and resume"
+        : "your profile";
+
+      const method =
+        data.model === "rule-based-fallback"
+          ? "Local template"
+          : "AI";
+
+      setCoverLetterMessage(
+        `${method} cover letter generated using ${source}.`
+      );
+    } else if (action === "load") {
+      setCoverLetterMessage(
+        "Saved cover letter loaded."
+      );
+    } else if (action === "save") {
+      setCoverLetterMessage(
+        "Cover letter draft saved."
+      );
+    }
+  } catch (error) {
+    console.error("Cover letter error:", error.message);
+    console.error("HTTP status:", error.response?.status);
+
+    if (error.response?.status === 401) {
+      setShowApplyDialog(false);
+
+      navigate("/login", {
+        state: { from: `/jobs/${id}` }
+      });
+
+      return;
+    }
+
+    setApplyError(
+      error.response?.data?.message ||
+      error.message ||
+      "Could not process the cover letter."
+    );
+  } finally {
+    setCoverLetterAction("");
+  }
+}
+
   async function handleConfirmApply(event) {
     event.preventDefault();
+      if (isCoverLetterBusy || isSubmitting) return;
     setApplyError("");
     setIsSubmitting(true);
 
@@ -352,6 +468,14 @@ function JobDetails() {
       )}
 
       <div className="job-details-card">
+        {seekerCanSave && (
+          <FavoriteButton
+            pressed={jobFavorited}
+            saved={jobSaved}
+            disabled={!saveChecked || isSaving}
+            onClick={toggleFavorite}
+          />
+        )}
         <div className="job-details-header">
           <div className="job-details-logo">
             {job.company?.[0]?.toUpperCase()}
@@ -394,27 +518,15 @@ function JobDetails() {
           )}
 
           {viewerRole === "JOB_SEEKER" && (
-            <>
-              <button
-                type="button"
-                className="job-details-save"
-                onClick={toggleSavedJob}
-                disabled={!saveChecked || isSaving}
-              >
-                {jobSaved ? "Unsave job" : "Save job"}
-              </button>
-              {jobSaved && (
-                <button
-                  type="button"
-                  className="job-details-save"
-                  onClick={toggleFavorite}
-                  disabled={isSaving}
-                  aria-pressed={jobFavorited}
-                >
-                  {jobFavorited ? "★ Favorited" : "☆ Favorite"}
-                </button>
-              )}
-            </>
+            <button
+              type="button"
+              className="job-details-save"
+              aria-pressed={jobSaved}
+              onClick={toggleSavedJob}
+              disabled={!saveChecked || isSaving}
+            >
+              {jobSaved ? "Saved" : "Save job"}
+            </button>
           )}
         </div>
 
@@ -433,7 +545,7 @@ function JobDetails() {
           </div>
           <div>
             <span>Salary</span>
-            <strong>{job.salary || "Not listed"}</strong>
+            <strong>{displaySalary(job.salary) || "Not listed"}</strong>
           </div>
           {job.application_deadline && (
             <div>
@@ -460,6 +572,14 @@ function JobDetails() {
           <h2>Requirements</h2>
           <p>{job.requirements || "No specific requirements listed."}</p>
         </section>
+
+        {authChecked && (
+          <JobStats
+            jobId={id}
+            recordView={viewerRole === "JOB_SEEKER"}
+            refreshKey={applicationStatus}
+          />
+        )}
 
         <p className="job-details-date">{formatPostedDate(job.created_at)}</p>
       </div>
@@ -502,16 +622,125 @@ function JobDetails() {
           </p>
 
           <form onSubmit={handleConfirmApply}>
+            <div className="ai-cover-letter-panel">
+              <h3>AI Cover Letter Assistant</h3>
+
+              <p>
+                Generate a personalized cover letter based on
+                this job posting and your profile.
+              </p>
+
+              {savedResume ? (
+                <label className="apply-resume-option">
+                  <input
+                    type="checkbox"
+                    checked={includeResume}
+                    disabled={
+                      isCoverLetterBusy || isSubmitting
+                    }
+                    onChange={(event) =>
+                      setIncludeResume(event.target.checked)
+                    }
+                  />
+                  Include my resume in AI generation
+                </label>
+              ) : (
+                <p className="ai-cover-letter-note">
+                  No resume uploaded. Your profile information
+                  will be used instead.
+                </p>
+              )}
+
+              <p className="ai-cover-letter-note">
+                When an AI provider is configured, generation
+                uses your job description, profile and optional
+                resume through the external provider.
+                Otherwise, a local personalized template is used.
+                Review the generated letter before submitting.
+              </p>
+
+              <div className="ai-cover-letter-actions">
+                <button
+                  type="button"
+                  className="ai-generate-button"
+                  onClick={() =>
+                    handleCoverLetterAction("generate")
+                  }
+                  disabled={
+                    isCoverLetterBusy ||
+                    isSubmitting ||
+                    viewerRole !== "JOB_SEEKER"
+                  }
+                >
+                  {coverLetterAction === "generate"
+                    ? "Generating..."
+                    : "Generate with AI"}
+                </button>
+
+                <button
+                  type="button"
+                  className="ai-draft-button"
+                  onClick={() =>
+                    handleCoverLetterAction("load")
+                  }
+                  disabled={
+                    isCoverLetterBusy || isSubmitting
+                  }
+                >
+                  {coverLetterAction === "load"
+                    ? "Loading..."
+                    : "Load saved draft"}
+                </button>
+              </div>
+
+              {coverLetterMessage && (
+                <p
+                  className="ai-cover-letter-success"
+                  role="status"
+                >
+                  {coverLetterMessage}
+                </p>
+              )}
+            </div>
             <label htmlFor="coverLetter">Cover letter (optional)</label>
             <textarea
-              id="coverLetter"
-              name="coverLetter"
-              rows="5"
-              maxLength="2000"
-              value={coverLetter}
-              onChange={(event) => setCoverLetter(event.target.value)}
-              placeholder="Add a short note to the recruiter"
-            />
+            id="coverLetter"
+            name="coverLetter"
+            rows="8"
+            maxLength="2000"
+            value={coverLetter}
+            disabled={
+              isCoverLetterBusy || isSubmitting
+            }
+            onChange={(event) =>
+              setCoverLetter(event.target.value)
+            }
+            placeholder="Write your own cover letter or generate one with AI."
+          />
+
+          <div className="cover-letter-footer">
+            <small>
+              {coverLetter.length}/2000 characters
+            </small>
+
+            <button
+              type="button"
+              className="ai-draft-button"
+              onClick={() =>
+                handleCoverLetterAction("save")
+              }
+              disabled={
+                !hasCoverLetterDraft ||
+                !coverLetter.trim() ||
+                isCoverLetterBusy ||
+                isSubmitting
+              }
+            >
+              {coverLetterAction === "save"
+                ? "Saving..."
+                : "Save draft"}
+            </button>
+          </div>
 
             <label className="apply-resume-option">
               <input
@@ -536,14 +765,14 @@ function JobDetails() {
                 type="button"
                 className="apply-dialog-cancel"
                 onClick={closeApplyDialog}
-                disabled={isSubmitting}
+                disabled={isSubmitting || isCoverLetterBusy}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 className="apply-dialog-submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isCoverLetterBusy}
               >
                 {isSubmitting ? "Submitting..." : "Submit application"}
               </button>

@@ -6,7 +6,15 @@ import { CATEGORIES, EMPLOYMENT_TYPES } from "../utils/jobs";
 import "./JobSearch.css";
 
 const PAGE_SIZE = 6;
-const FILTER_FIELDS = ["search", "location", "category", "employment_type"];
+const FILTER_FIELDS = ["search", "location", "category", "employment_type", "min_salary"];
+
+// Yearly amounts; the API converts hourly rates to yearly pay before comparing.
+const SALARY_OPTIONS = [
+  { value: "40000", label: "$40,000+" },
+  { value: "60000", label: "$60,000+" },
+  { value: "80000", label: "$80,000+" },
+  { value: "100000", label: "$100,000+" },
+];
 
 function readFilters(searchParams) {
   return {
@@ -14,6 +22,7 @@ function readFilters(searchParams) {
     location: searchParams.get("location") || "",
     category: searchParams.get("category") || "",
     employment_type: searchParams.get("employment_type") || "",
+    min_salary: searchParams.get("min_salary") || "",
   };
 }
 
@@ -23,12 +32,14 @@ function JobSearch() {
   const [formData, setFormData] = useState(() => readFilters(searchParams));
 
   const [jobs, setJobs] = useState([]);
+  const [savedJobs, setSavedJobs] = useState(null);
   const [applicationStatuses, setApplicationStatuses] = useState({});
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   const queryString = searchParams.toString();
+  const sort = searchParams.get("sort") || "newest";
   const hasFilters = FILTER_FIELDS.some((field) => searchParams.get(field));
 
   useEffect(() => {
@@ -72,6 +83,24 @@ function JobSearch() {
     return () => { cancelled = true; };
   }, [queryString]);
 
+  useEffect(() => {
+    let cancelled = false;
+    axios.get("/api/notifications/saved-jobs").then(
+      ({ data }) => {
+        if (!cancelled && Array.isArray(data)) {
+          setSavedJobs(Object.fromEntries(data.map((job) => [job.id, Boolean(job.is_favorite)])));
+        }
+      },
+      () => { /* Saved jobs are only available to signed-in job seekers. */ },
+    );
+    return () => { cancelled = true; };
+  }, []);
+
+  async function updateFavorite(id, isFavorite) {
+    await axios.patch(`/api/notifications/saved-jobs/${id}/favorite`, { isFavorite });
+    setSavedJobs((current) => ({ ...current, [id]: isFavorite }));
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -81,7 +110,7 @@ function JobSearch() {
     e.preventDefault();
 
     // Only keep filters that have a value; a new search starts on page 1
-    const params = {};
+    const params = sort === "newest" ? {} : { sort };
     for (const field of FILTER_FIELDS) {
       const value = formData[field].trim();
       if (value) params[field] = value;
@@ -92,6 +121,13 @@ function JobSearch() {
   const handleClear = () => {
     setFormData(readFilters(new URLSearchParams()));
     setSearchParams({});
+  };
+
+  const changeSort = (event) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("sort", event.target.value);
+    params.delete("page");
+    setSearchParams(params);
   };
 
   const goToPage = (page) => {
@@ -146,6 +182,10 @@ function JobSearch() {
               key={job.id}
               job={job}
               searchQuery={queryString}
+              showFavorite={savedJobs !== null}
+              saved={Object.hasOwn(savedJobs ?? {}, job.id)}
+              favorite={Boolean(savedJobs?.[job.id])}
+              onFavorite={updateFavorite}
               applicationStatus={applicationStatuses[job.id] || "Opened"}
             />
           ))}
@@ -188,7 +228,7 @@ function JobSearch() {
         <h1>Find your next role</h1>
         <p>
           Search open positions by keyword, location, category,
-          or employment type.
+          employment type, or minimum salary.
         </p>
       </div>
 
@@ -247,6 +287,31 @@ function JobSearch() {
               {EMPLOYMENT_TYPES.map((type) => (
                 <option key={type} value={type}>{type}</option>
               ))}
+            </select>
+          </div>
+
+          <div className="jobs-field">
+            <label htmlFor="min_salary">Minimum salary</label>
+            <select
+              id="min_salary"
+              name="min_salary"
+              value={formData.min_salary}
+              onChange={handleChange}
+            >
+              <option value="">Any salary</option>
+              {SALARY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="jobs-field">
+            <label htmlFor="job-sort">Sort by</label>
+            <select id="job-sort" value={sort} onChange={changeSort}>
+              <option value="newest">Date posted: most recent first</option>
+              <option value="oldest">Date posted: oldest first</option>
+              <option value="salary_desc">Salary: high to low</option>
+              <option value="salary_asc">Salary: low to high</option>
             </select>
           </div>
 

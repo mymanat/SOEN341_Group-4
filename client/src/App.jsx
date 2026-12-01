@@ -15,6 +15,7 @@ import ResumeUpload from "./pages/ResumeUpload";
 import JobSearch from "./pages/JobSearch";
 import JobDetails from "./pages/JobDetails";
 import ApplicationDashboard from "./pages/ApplicationDashboard";
+import JobRecommendations from "./pages/JobRecommendations";
 
 import "./App.css";
 
@@ -31,11 +32,12 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/resume" element={<ResumeUpload />} />
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/jobs/:id" element={<JobDetails />} />
             <Route element={<SeekerRoute />}>
+              <Route path="/resume" element={<ResumeUpload />} />
               <Route path="/dashboard" element={<ApplicationDashboard />} />
+              <Route path="/recommendations" element={<JobRecommendations />} />
             </Route>
             <Route element={<RecruiterRoute />}>
               <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />

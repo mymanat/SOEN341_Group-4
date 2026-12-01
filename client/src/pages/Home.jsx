@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import FavoriteButton from "../components/FavoriteButton";
 import axios from "axios";
 import {
   applicationStatusClass,
@@ -206,48 +207,6 @@ function Home() {
     }
   }
 
-  /* eslint-disable no-unused-vars, no-undef */
-  async function updateSeekerStatus(application, nextStatus) {
-    const previous = seekerStatusLabel(application.seeker_status);
-    if (nextStatus === previous || updatingId != null) return;
-
-    setErrorMessage("");
-    setUpdatingId(application.id);
-    setApplications((current) =>
-      current.map((item) =>
-        item.id === application.id ? { ...item, seeker_status: nextStatus } : item,
-      ),
-    );
-
-    try {
-      const response = await axios.patch(
-        `/api/applications/${application.id}/seeker-status`,
-        { status: nextStatus },
-      );
-      const saved = seekerStatusLabel(response.data?.seeker_status);
-      setApplications((current) =>
-        current.map((item) =>
-          item.id === application.id ? { ...item, seeker_status: saved } : item,
-        ),
-      );
-    } catch (err) {
-      setApplications((current) =>
-        current.map((item) =>
-          item.id === application.id
-            ? { ...item, seeker_status: previous }
-            : item,
-        ),
-      );
-      setErrorMessage(
-        err.response?.data?.message ||
-          "Could not update your status. Please try again.",
-      );
-    } finally {
-      setUpdatingId(null);
-    }
-  }
-  /* eslint-enable no-unused-vars, no-undef */
-
   function closeCancelDialog() {
     if (isCancelling) return;
     setPendingCancel(null);
@@ -330,15 +289,12 @@ function Home() {
                       )}
                     </div>
 
-                    <div className="home-status-group">
-                      <span className="home-status-caption">Status</span>
-                      <span
-                        className={`job-status job-status-${applicationStatusClass(status)}`}
-                        aria-label={`Status for ${application.job_title}`}
-                      >
-                        {status}
-                      </span>
-                    </div>
+                    <span
+                      className={`job-status job-status-${applicationStatusClass(status)}`}
+                      aria-label={`Status for ${application.job_title}`}
+                    >
+                      {status}
+                    </span>
 
                     <button
                       type="button"
@@ -395,28 +351,23 @@ function Home() {
           {savedJobs.length > 0 && (
             <ul className="home-applications">
               {savedJobs.map((job) => (
-                <li key={job.id} className="home-application">
+                <li key={job.id} className="home-application home-saved-job">
                   <div className="home-application-main">
                     <Link to={`/jobs/${job.id}`} className="home-application-title">
                       {job.title}
                     </Link>
                     {job.company && <p className="home-application-company">{job.company}</p>}
-                    {job.is_favorite === 1 && <p className="home-application-company" aria-label="Favorite">★ Favorite</p>}
                     {job.application_deadline && (
                       <p className="home-application-company">
                         {`Deadline ${formatTimestamp(job.application_deadline)}`}
                       </p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className="home-favorite"
+                  <FavoriteButton
+                    pressed={Boolean(job.is_favorite)}
                     onClick={() => { void toggleFavorite(job); }}
                     disabled={favoritingId === job.id || unsavingId === job.id}
-                    aria-pressed={Boolean(job.is_favorite)}
-                  >
-                    {favoritingId === job.id ? "Updating..." : job.is_favorite ? "Unfavorite" : "Favorite"}
-                  </button>
+                  />
                   <button
                     type="button"
                     className="home-cancel"

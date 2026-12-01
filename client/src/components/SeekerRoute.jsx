@@ -26,7 +26,7 @@ function SeekerRoute() {
     return (
       <section className="jobs-state" aria-live="polite">
         <div className="jobs-spinner" aria-hidden="true" />
-        <p>Loading your dashboard...</p>
+        <p>Checking your account...</p>
       </section>
     );
   }
@@ -34,7 +34,7 @@ function SeekerRoute() {
     return (
       <section className="jobs-state" aria-live="polite">
         <h1>Job seeker access required</h1>
-        <p>Sign in with a job seeker account to see your application dashboard.</p>
+        <p>Sign in with a job seeker account to view this page.</p>
         <Link className="jobs-button-primary" to="/profile">Back to profile</Link>
       </section>
     );
@@ -42,7 +42,7 @@ function SeekerRoute() {
 
   return (
     <section className="jobs-state" aria-live="polite">
-      <h1>Unable to load your dashboard</h1>
+      <h1>Unable to verify your account</h1>
       <p role="alert">We could not check your account. Please try again.</p>
       <button className="jobs-button-secondary" onClick={() => {
         setAccess("loading");
