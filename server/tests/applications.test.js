@@ -249,6 +249,15 @@ describe("US-07 — GET /api/applications/me", () => {
     expect(response.body[0].status).toBe("Under Review");
   });
 
+  it("includes the scheduled interview time", async () => {
+    const id = insertApplication({ jobId: 1, status: "Interview" });
+    db.prepare("UPDATE applications SET interview_at = ? WHERE id = ?")
+      .run("2026-12-02T17:09:00.000Z", id);
+
+    const response = await request(appAs()).get("/api/applications/me");
+    expect(response.body[0].interview_at).toBe("2026-12-02T17:09:00.000Z");
+  });
+
   it("filters applications by status", async () => {
     insertApplication({ jobId: 1, status: "Applied" });
     insertApplication({ jobId: 2, status: "Interview" });

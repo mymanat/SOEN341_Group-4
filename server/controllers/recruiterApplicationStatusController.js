@@ -1,5 +1,7 @@
 const db = require("../config/db");
 const { createNotification, NOTIFICATION_TYPES } = require("../services/notificationService");
+const { formatDateTime } = require("../services/dateFormat");
+const { invalidateJobStats } = require("../services/jobStatsService");
 
 const ALLOWED_STATUSES = ["Applied", "Under Review", "Interview", "Offered", "Rejected"];
 
@@ -59,13 +61,14 @@ function updateApplicationStatus(req, res) {
         title: interview ? "Interview invitation" : "Application status updated",
         message: interview
           ? (scheduledTime
-              ? `Your interview for ${application.job_title} is scheduled for ${scheduledTime}.`
+              ? `Your interview for ${application.job_title} is scheduled for ${formatDateTime(scheduledTime)}.`
               : `Your application for ${application.job_title} has moved to the interview stage.`)
           : `Your application for ${application.job_title} is now ${status}.`,
         link: `/jobs/${application.job_id}`,
         eventKey: `application-status:${history.lastInsertRowid}`,
       });
     })();
+    invalidateJobStats(application.job_id);
     return res.json({ message: "Application updated", status, interviewAt: scheduledTime });
   } catch (error) {
     console.error("Unable to update application status:", error);

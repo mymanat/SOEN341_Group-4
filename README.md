@@ -8,21 +8,11 @@ CareerConnect is a full-stack job search and application tracking platform that 
 [Pull Requests](https://github.com/mymanat/SOEN341_Group-4/pulls) ·
 [CI Workflows](https://github.com/mymanat/SOEN341_Group-4/actions)
 
-> **Project status:** Sprint 4 integration snapshot — November 30, 2026. This document describes the functionality available on the `dev` branch. Use `dev` to evaluate the latest integrated features until the Sprint 4 release is merged into `main`.
+> **Project status:** This README reflects the implementation on the `dev` branch as of October 26, 2026. Some planned features, particularly recruiter management and a consolidated application-tracking dashboard, are not yet implemented.
 
-## Table of contents
+## Problem and solution
 
-- [Implemented features](#implemented-features)
-- [AI-enhanced features](#ai-enhanced-features)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Getting started](#getting-started)
-- [API reference](#api-reference)
-- [Testing and continuous integration](#testing-and-continuous-integration)
-- [Software quality and collaboration](#software-quality-and-collaboration)
-- [Sprint documentation and AI transparency](#sprint-documentation-and-ai-transparency)
-- [Known limitations](#known-limitations)
-- [Team members](#team-members)
+Job seekers often manage job listings, resumes, and applications across separate websites, emails, and spreadsheets. CareerConnect provides a single interface for discovering opportunities and submitting and following up on applications. Future iterations will expand recruiter-facing workflows.
 
 ## Implemented features
 
@@ -49,77 +39,31 @@ CareerConnect is a full-stack job search and application tracking platform that 
 
 **Application submission and tracking (US-06 / US-07)**
 
-- Apply to an open job with an optional resume and cover letter (up to 2,000 characters).
-- Receive submission confirmation and prevent duplicate applications or attachment of another user's resume.
-- Track the recruiter-managed status: **Applied → Under Review → Interview → Offered / Rejected**. Status changes are recorded in the application history; the available statuses are not a mandatory linear sequence.
-- View an individual's applications and status history, withdraw an application, and reapply when the job remains open.
+- Apply to an open job while signed in as a job seeker.
+- Optionally include a cover letter (up to **2,000 characters**) and an uploaded resume.
+- Receive a confirmation after successful submission.
+- Prevent duplicate applications to the same job, submissions to closed jobs, and use of another person's resume.
+- View application status on the associated job-details page.
+- Withdraw an application, then apply again if desired.
+- Retrieve a user's application list and individual status history through authenticated API endpoints.
+- Store the initial **Applied** status and its history entry transactionally.
 
-### Sprint 3 — Recruiter workspace, analytics, notifications, and resume feedback
+The database supports these five application statuses: **Applied**, **Under Review**, **Interview**, **Offered**, and **Rejected**. The current frontend shows the status for an individual job; a consolidated **My Applications** page and a recruiter-driven status-update workflow are not yet available on `dev`.
 
-**Recruiter dashboard and job posting management (US-09 / US-10 / US-12 related workflows)**
+### Sprint 3 — Application analytics and history (Insights page, US-18)
 
-- Create, edit, close, and manage owned postings from the recruiter workspace.
-- Filter the recruiter's posting overview by open or closed status.
-- Review applications for owned jobs, including the candidate's name, email, application date, and submitted cover letter.
-- Update applicant status and optionally schedule a future interview.
-- Configure or remove application deadlines. Closed postings disappear from public search but remain visible in the recruiter's posting history with existing applications preserved.
-- Enforce recruiter role and posting/application ownership on protected endpoints.
+- **Insights page** (`/dashboard`, linked as **Insights** in the navbar), available to signed-in job seekers only. Recruiters see "Job seeker access required" and signed-out visitors are sent to the login page.
+- **Status breakdown:** total applications and the count and share per status. The dashboard shows **Pending** (Applied + Under Review), **Interview**, **Offered** and **Rejected**.
+- **Applications over time:** a bar chart grouped weekly (Monday start) or monthly, for the last 30 days, 90 days, 6 months, year, or all time.
+- **Application history:** every application with company, applied date and status, with a status filter and newest/oldest sorting.
+- **Status timeline:** the Home page "View history" button shows the ordered status history of one application.
+- Acceptance-test evidence is in `documentation/acceptance-tests/US-18/README.md`.
 
-**Application analytics and history dashboard (US-18)**
+## Planned / in-progress work
 
-- View an application status breakdown, including Pending (Applied + Under Review), Interview, Offered, and Rejected.
-- Review all applications, sort by date, filter by status, and view interview times and status history.
-- Analyze application activity grouped by week or month over 30 days, 90 days, 180 days, 365 days, or all time.
-
-**Notifications and reminders**
-
-- Notify recruiters when a new application is successfully submitted.
-- Notify job seekers of application status updates and interview invitations.
-- Save and favorite jobs, and receive reminders within 48 hours of their application deadlines.
-- List notifications, display an unread count in the navigation, and mark individual notifications or all notifications as read.
-- Prevent duplicate event notifications; deadline reminders are generated when notification endpoints are requested rather than by a separate scheduled background worker.
-
-**AI-powered resume feedback (US-15)**
-
-- Analyze an uploaded resume and display a readiness score, summary, strengths, and improvement recommendations.
-- Persist feedback for the authenticated job seeker. Use OpenAI when configured, or the local rule-based analyzer without an API key.
-
-### Sprint 4 — AI enhancements, additional functionality, and quality
-
-- **AI cover letter generation (US-17):** Generate a job-specific cover letter using the job description, professional profile, and optionally the uploaded resume. Edit, save, retrieve, and submit the letter through the existing application flow.
-- **AI job matching recommendations (US-19):** Rank relevant open jobs by detected skill matches and provide explanations, matching qualifications, and skill gaps. Access the Recommended page from the job seeker's navigation.
-- **Job posting statistics (US-16):** Show unique job seeker views, applicant counts, competition level, recruiter response rate, and offer rate for individual postings. Hide rates until at least five applications exist and expose only aggregate statistics.
-- **Enhanced job filtering (US-05):** Filter open postings by minimum annual salary in addition to keyword, location, category, and employment type. Hourly salaries are annualized using 2,080 hours per year; salary ranges use their starting amount.
-- Expanded automated tests, acceptance-test evidence, code review, and maintenance work across the application.
-
-## AI-enhanced features
-
-CareerConnect implements three complementary AI-assisted workflows. All can be demonstrated without a paid API key through local fallback logic. The fallback modes are deterministic or template-based and are not LLM-generated content.
-
-| Feature | Input | Output | Local fallback |
-| --- | --- | --- | --- |
-| Resume feedback (US-15) | Text extracted from a PDF or DOCX resume | Score from 0–100, summary, strengths, improvements | Rule-based assessment of resume sections, action verbs, metrics, and length |
-| Cover letter generator (US-17) | Job title, company, description, requirements, profile, optional resume | Editable, personalized cover letter | Job-specific English template with keyword matching and profile details |
-| Job recommendations (US-19) | Candidate profile, optional extracted resume, eligible open postings | Match score, relevant skills, missing skills, explanation, qualifications | Deterministic skill matching and local explanations |
-
-### Implementation and configuration
-
-- The backend uses `pdf-parse` and `mammoth` to extract PDF and DOCX text.
-- OpenAI requests are made server-side using native `fetch()`. The optional `OPENAI_API_KEY` and `OPENAI_MODEL` settings are shared by all three features; the default model configured in the services is `gpt-4o-mini`.
-- Resume feedback requests structured JSON from the model.
-- Cover letter prompts explicitly prioritize the selected posting, limit output length, and instruct the model not to invent qualifications. One private draft per job seeker and job is stored separately from submitted applications. The generation endpoint limits requests to five per user per minute and handles timeouts and invalid responses.
-- Job matching calculates scores locally from recognized skills, independently of the LLM. OpenAI enriches the highest-ranked job recommendations with explanations and qualifications. The UI displays up to five positive-score matches. The service excludes previously applied-to postings and uses session caching to avoid repeated requests for unchanged inputs.
-- When the API key is absent, all three features use their local algorithms. Recommendations also fall back when the external AI request fails; the resume feedback and cover letter services report configured provider failures rather than silently claiming successful LLM output.
-
-### Validation, privacy, and limitations
-
-- Only an authenticated job seeker may generate or retrieve their own resume feedback, drafts, and recommendations.
-- Cover letter generation uses the resume only when the user selects that option. Including a resume for generation and attaching it to a submitted application are independent actions.
-- With OpenAI configured, relevant profile/job information and applicable extracted resume text are sent to the external provider. Do not upload a real resume for testing without the user's knowledge and authorization; use fictional demonstration data.
-- The API key belongs in the backend environment, never in frontend code or committed files.
-- Users should review generated content before submission. Neither the resume score nor job match percentage is an objective measurement of hiring probability.
-- The local matching vocabulary is finite; aliases, ambiguous terms, and skills outside the list may affect scores. The documented recommendation validation includes expected-failure cases for known limitations.
-- Validation includes mocked provider responses, missing or unreadable resumes, authorization and user isolation, sparse candidate data, failure handling, draft persistence, and matching/ranking behavior. See the linked acceptance-test records below for evidence and limitations.
+- **Recruiter dashboard and posting management:** Create/manage job postings and view received applications. Work begins in Sprint 2 and may continue into Sprint 3.
+- **Application tracking improvements:** A unified My Applications page, visible history timeline, and authorized recruiter status updates.
+- **Additional backlog ideas:** Saved jobs, application-deadline reminders, and AI-assisted resume feedback or job matching. These are not claimed as implemented Sprint 2 features.
 
 ## Technology stack
 
@@ -324,61 +268,15 @@ Application submission body (both fields optional):
 }
 ```
 
-Successful submission returns HTTP 201; duplicate submissions return HTTP 409. Analytics accepts `range=30d|90d|180d|365d|all` and `interval=week|month`.
+Both fields are optional. When provided, `resumeId` must refer to the signed-in user's stored resume. Successful submission returns HTTP `201` with a confirmation message, an application ID, and `status: "Applied"`. Duplicate applications return HTTP `409`.
 
-### AI cover letters (job seeker)
+**Important:** The five application statuses are supported by the database, but there is currently **no recruiter status-update endpoint** in the merged code.
 
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| POST | `/api/jobs/:id/cover-letter/generate` | Generate and save a private draft |
-| GET | `/api/jobs/:id/cover-letter` | Retrieve a saved draft |
-| PATCH | `/api/jobs/:id/cover-letter` | Save edited draft text |
+## Testing
 
-Generation body: `{ "includeResume": true }` (false by default).
+The project has automated frontend tests and backend unit/API tests. Backend tests use an **in-memory SQLite database** configured through `DB_PATH=":memory:"` in `server/vitest.config.mjs`, avoiding changes to the local development database.
 
-Draft update body: `{ "coverLetter": "Edited letter text" }`.
-
-Saving a draft does not submit an application. Only the final submitted letter is shown to the recruiter.
-
-### Recruiter workspace
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET / POST | `/api/recruiter/jobs` | List owned postings or create a posting |
-| GET / PUT | `/api/recruiter/jobs/:id` | Retrieve or edit an owned posting |
-| PATCH | `/api/recruiter/jobs/:id/status` | Close an owned posting |
-| PATCH | `/api/recruiter/jobs/:id/deadline` | Set or remove application deadline |
-| GET | `/api/recruiter/applications` | List applications for owned postings |
-| PATCH | `/api/recruiter/applications/:id/status` | Change applicant status and optional interview time |
-
-Example status update:
-
-```json
-{
-  "status": "Interview",
-  "interviewAt": "2026-12-05T15:00:00Z"
-}
-```
-
-If supplied, the interview time must be a future ISO-8601 timestamp with timezone and is only allowed for Interview status.
-
-### Notifications and saved jobs
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| GET | `/api/notifications` | List own notifications (paginated) |
-| GET | `/api/notifications/unread-count` | Get unread count |
-| PATCH | `/api/notifications/:id/read` | Mark one notification as read |
-| PATCH | `/api/notifications/read-all` | Mark all own notifications as read |
-| GET | `/api/notifications/saved-jobs` | List saved jobs |
-| POST / DELETE | `/api/notifications/saved-jobs/:jobId` | Save or remove a job |
-| PATCH | `/api/notifications/saved-jobs/:jobId/favorite` | Set favorite state (`isFavorite` boolean) |
-
-## Testing and continuous integration
-
-### Backend tests
-
-Run commands **inside the `server/` directory**, not the repository root:
+**Backend** (from `server/`):
 
 ```bash
 cd server
@@ -401,7 +299,7 @@ npm run lint
 npm run build
 ```
 
-Frontend tests exercise React components and pages, route guards, navigation, job search, application details, recruiter workflows, analytics, job statistics, and recommendations.
+Current frontend test files cover job search, job details, the Home page, the navbar, recruiter pages, login redirects, and the Insights page (including its route guard and helpers).
 
 ### Continuous integration pipeline
 

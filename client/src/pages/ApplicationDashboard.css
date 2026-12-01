@@ -1,5 +1,5 @@
 /*
-  Insights page. Follows the Home, job search and recruiter pages:
+  Job seeker dashboard page. Follows the Home, job search and recruiter pages:
   page background #f5f7fb, white cards with a 14px radius and soft shadow,
   blue (#2563eb) accent, 36px page title and 22px section titles.
   Sections sit directly on the page (no card inside a card).
@@ -359,6 +359,17 @@
 .dash-history-date {
   color: #6b7280;
   font-size: 14px;
+}
+
+.dash-history-interview {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .dash-history-title:focus-visible,

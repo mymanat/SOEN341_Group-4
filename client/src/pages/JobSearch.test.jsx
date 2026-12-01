@@ -147,6 +147,22 @@ describe("JobSearch page", () => {
     expect(lastRequestParams()).toEqual({ limit: "6" });
   });
 
+  // US-05
+  it("sends the chosen minimum salary and keeps it in the URL", async () => {
+    const user = userEvent.setup();
+    mockJobsResponse(sampleJobs);
+    renderPage("/jobs?min_salary=60000");
+    await screen.findByText("2 jobs found");
+
+    expect(lastRequestParams()).toEqual({ min_salary: "60000", limit: "6" });
+    expect(screen.getByLabelText("Minimum salary")).toHaveValue("60000");
+
+    await user.selectOptions(screen.getByLabelText("Minimum salary"), "$100,000+");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(lastRequestParams()).toEqual({ min_salary: "100000", limit: "6" });
+  });
+
   it("loads filters from the URL and fills in the form", async () => {
     mockJobsResponse(sampleJobs);
     renderPage("/jobs?search=data&category=Data+Science");
