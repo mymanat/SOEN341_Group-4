@@ -225,12 +225,17 @@ describe("JobDetails page", () => {
 
     const saveButton = await screen.findByRole("button", { name: "Save job" });
     await waitFor(() => expect(saveButton).toBeEnabled());
+    const heart = screen.getByRole("button", { name: "Favorite" });
+    expect(heart).toBeDisabled();
     await user.click(saveButton);
+    expect(saveButton).toHaveTextContent("Saved");
+    expect(saveButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Favorite" })).toBe(heart);
     expect(axios.post).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
-    await user.click(await screen.findByRole("button", { name: "☆ Favorite" }));
+    await user.click(await screen.findByRole("button", { name: "Favorite" }));
     expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/3/favorite", { isFavorite: true });
-    expect(await screen.findByRole("button", { name: "★ Favorited" })).toHaveAttribute("aria-pressed", "true");
-    await user.click(await screen.findByRole("button", { name: "Unsave job" }));
+    expect(await screen.findByRole("button", { name: "Unfavorite" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(await screen.findByRole("button", { name: "Saved" }));
     expect(axios.delete).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
     expect(await screen.findByRole("button", { name: "Save job" })).toBeInTheDocument();
   });

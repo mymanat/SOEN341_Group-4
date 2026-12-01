@@ -32,10 +32,10 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/profile" element={<Profile />} />
-            <Route path="/resume" element={<ResumeUpload />} />
             <Route path="/jobs" element={<JobSearch />} />
             <Route path="/jobs/:id" element={<JobDetails />} />
             <Route element={<SeekerRoute />}>
+              <Route path="/resume" element={<ResumeUpload />} />
               <Route path="/dashboard" element={<ApplicationDashboard />} />
               <Route path="/recommendations" element={<JobRecommendations />} />
             </Route>

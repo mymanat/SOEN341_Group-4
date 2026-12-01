@@ -142,6 +142,7 @@ describe("Navbar logout", () => {
     await waitFor(() => expect(axios.get).toHaveBeenCalledWith("/api/auth/profile"));
     expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Get Started" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Resume" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Logout" })).not.toBeInTheDocument();
   });
 });
@@ -155,6 +156,7 @@ describe("Navbar dashboard link", () => {
     renderNavbar();
 
     expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
+    expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resume");
   });
 
   it("links recruiters only to the recruiter dashboard", async () => {
@@ -166,5 +168,6 @@ describe("Navbar dashboard link", () => {
 
     expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/recruiter/dashboard");
     expect(screen.getAllByRole("link", { name: "Dashboard" })).toHaveLength(1);
+    expect(screen.queryByRole("link", { name: "Resume" })).not.toBeInTheDocument();
   });
 });

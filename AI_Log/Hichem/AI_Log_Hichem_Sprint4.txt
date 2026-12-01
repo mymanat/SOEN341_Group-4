@@ -1,0 +1,124 @@
+﻿CAREERCONNECT - SPRINT 4 AI USAGE LOG
+Hichem Sehabi | 30 November 2026 | America/Toronto
+AI tool: ChatGPT / Codex (OpenAI)
+Project: SOEN 341, Group 4 | Branch: dev
+
+This log covers the work recorded in this session. The prompts are excerpts.
+Hichem specified the behavior and reported problems from the running app.
+Codex generated and modified code and tests, ran checks, and drafted this log.
+
+1. Seeker home, saved jobs, and navigation
+
+Prompts
+  "it should only visually change the save button"
+  "the favorite button should be a small heart in the top right of the job card"
+  "remove the status tag, only keep the actual status"
+  "recruiters should not have a "resume" tab, thats only for seekers"
+
+Changes and decisions
+  Codex changed Save job to show Saved after a successful save. It moved
+  Favorite into a corner heart on search results, job details, and saved jobs.
+  The heart becomes available after saving, consistent with the existing API.
+  Hichem asked to remove the extra Status caption, so an application card now
+  shows just its current stage. Codex restricted the Resume link and page to
+  seekers using the existing route guard.
+
+Validation
+  Home and job-details tests checked the caption, save toggle, and favorite
+  state. Navbar and route tests checked seeker, recruiter, and guest access.
+  Entry 5 records the final visual check in the signed-in preview.
+
+2. Recruiter controls and posting salaries
+
+Prompts
+  "allow recruiters to reopen closed postings"
+  "currency is assumed CAD"
+  "remove the warning text below the salary box"
+
+Changes and decisions
+  Codex extended the existing posting-status endpoint so recruiters can reopen
+  their own postings. The same job record becomes public again. For salaries,
+  Hichem supplied the example CAD 85,000 / year and five pay frequencies.
+  Codex replaced free-text entry with an optional amount and a selector for
+  hourly, weekly, biweekly, monthly, or yearly pay. It removed the hint below
+  the input. Editing another field on a legacy posting preserves its range.
+
+Validation
+  API tests reopened a posting, retrieved its public details, found it in
+  search, and rejected a different recruiter's request. Salary tests covered
+  all five frequencies. A form test checked that entering 26.5 requires a
+  frequency and produces CAD 26.50 / hour when Hourly is selected.
+
+3. Job search sorting and a live API failure
+
+Prompts
+  "allow sorting job postings in job search by salary high low, date posted oldest first most recent first"
+  "sorting gives "something went wrong unsopported query parameter: sort""
+
+Changes and decisions
+  Codex added four sort orders. The server sorts all matching postings before
+  pagination. A change of sort starts on page one. Salary ordering compares
+  annual equivalents using 2,080 hours, 52 weeks, 26 biweekly periods, or
+  12 months per year. Postings without comparable salaries sort last.
+
+Validation and correction
+  Automated tests passed, but Hichem reported an error in the running app.
+  Codex reproduced HTTP 400 through the frontend proxy. The running API still
+  had the old search handler loaded. After restarting it, Codex verified that
+  all four sort requests succeeded through the proxy.
+
+4. Submission review and integration
+
+Prompts
+  "any other loose end to button up before submission?"
+  "fix the conflicts"
+
+Changes and decisions
+  Fetching origin showed local dev was 23 commits behind. Codex backed up the
+  edits in a stash, advanced dev to 03e9f26, and reapplied them. It resolved
+  conflicts in SeekerRoute.jsx, JobSearch.jsx, jobsController.js, and the
+  server's jobSearch.test.js. The local sort initially used the midpoint of a
+  salary range. The team used its lower end for minimum-pay filtering. The
+  integrated code uses the lower end for both operations.
+
+Validation and delivery status
+  A regression test combined minimum salary and ascending salary order. Git
+  reported no unmerged files. Frontend lint and the production build passed.
+  The integrated suites recorded 135 frontend passes and 323 backend passes,
+  with 3 additional backend tests marked as expected failures. The 25
+  implementation files were staged locally. No implementation commit or pull
+  request was published during this session.
+
+5. Recommendations and verification in the local demo
+
+Prompts
+  "why ai recommendations dont work"
+  "idk im viewing the app as set locally, fix it"
+
+Diagnosis and correction
+  The running API interpreted "recommendations" as a numeric job ID. Codex
+  restarted it with the project's development watcher. A signed-out request
+  through the frontend proxy then reached the correct route and returned the
+  expected HTTP 401. The local server had no OpenAI API key configured. The
+  app supports skill-based matching in that configuration. Live AI-generated
+  explanations were not verified.
+
+  Hichem also reported that the old Status caption and Favorite text buttons
+  were still visible. Codex checked the source and rebuilt an outdated
+  production bundle. That check used sample data and missed what Hichem saw.
+  After Hichem raised it again, Codex inspected the actual VS Code preview at
+  localhost:5173 and saw both old controls. Reloading that preview showed
+  Interview by itself and an outlined heart at the top right of each saved-job
+  card. Codex verified the result visually in the signed-in session.
+
+Evidence in the repository
+  client/src/pages/Home.test.jsx and JobDetails.test.jsx - status, save, favorite
+  client/src/components/Navbar.test.jsx and SeekerRoute.test.jsx - role access
+  client/src/pages/Recruiter.test.jsx and server/tests/recruiter.test.js - posting management
+  client/src/pages/JobSearch.test.jsx and server/tests/jobSearch.test.js - sorting and filters
+
+Reflection for author review
+  Testing the exact page used for the demo caught two problems that isolated
+  tests missed: an old API process and an open preview showing earlier controls.
+  The salary merge also showed why a combined test mattered. Filtering and
+  sorting could each pass alone while interpreting a salary range differently.

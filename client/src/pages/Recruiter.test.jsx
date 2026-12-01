@@ -52,6 +52,22 @@ describe("Recruiter frontend", () => {
     expect(screen.getByRole("heading", { name: "Frontend Developer" })).toBeInTheDocument();
   });
 
+  it("reopens a closed posting and moves it into the Open filter", async () => {
+    mockDashboard();
+    axios.patch.mockResolvedValue({ data: { jobId: 2, status: "OPEN" } });
+    showPage(<RecruiterDashboard />);
+    await screen.findByRole("heading", { name: "Product Designer" });
+    const filter = screen.getByLabelText("Status");
+    await userEvent.selectOptions(filter, "CLOSED");
+    await userEvent.click(screen.getByRole("button", { name: "Reopen posting" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/recruiter/jobs/2/status", { status: "OPEN" });
+    await screen.findByText('"Product Designer" is now open.');
+    expect(screen.queryByRole("heading", { name: "Product Designer" })).not.toBeInTheDocument();
+    await userEvent.selectOptions(filter, "OPEN");
+    const posting = screen.getByRole("article", { name: "Product Designer" });
+    expect(within(posting).getByRole("link", { name: "View posting" })).toHaveAttribute("href", "/jobs/2");
+  });
+
   it("saves an application deadline on an open posting", async () => {
     mockDashboard([jobs[0]]);
     axios.patch.mockResolvedValue({
@@ -157,6 +173,21 @@ describe("Recruiter frontend", () => {
     });
   });
 
+  it("requires a pay frequency for a salary and keeps hourly cents", async () => {
+    axios.post.mockResolvedValue({ data: { id: 3 } });
+    showPage(<CreateJob />, "/recruiter/jobs/new");
+    fireEvent.change(screen.getByLabelText("Job title *"), { target: { value: "Developer" } });
+    fireEvent.change(screen.getByLabelText("Company *"), { target: { value: "Maple Tech" } });
+    fireEvent.change(screen.getByLabelText("Job description *"), { target: { value: "Build interfaces" } });
+    fireEvent.change(screen.getByLabelText("Salary (CAD)"), { target: { value: "26.5" } });
+    const submit = screen.getByRole("button", { name: "Publish posting" });
+    await userEvent.click(submit);
+    expect(axios.post).not.toHaveBeenCalled();
+    await userEvent.selectOptions(screen.getByLabelText("Pay frequency"), "hour");
+    await userEvent.click(submit);
+    expect(axios.post).toHaveBeenCalledWith("/api/recruiter/jobs", expect.objectContaining({ salary: "CAD 26.50 / hour" }));
+  });
+
   it("rejects whitespace-only required fields", async () => {
     showPage(<CreateJob />, "/recruiter/jobs/new");
     for (const label of ["Job title *", "Company *", "Job description *"]) {
@@ -209,7 +240,7 @@ describe("Editing job postings", () => {
     expect(screen.getByText("Loading your posting...")).toBeInTheDocument();
     expect(await screen.findByLabelText("Job title *")).toHaveValue("Frontend Developer");
     expect(screen.getByLabelText("Location")).toHaveValue("");
-    expect(screen.getByLabelText("Salary")).toHaveValue("");
+    expect(screen.getByLabelText("Salary (CAD)")).toHaveValue("");
     expect(screen.getByLabelText("Requirements")).toHaveValue("");
     expect(screen.getByLabelText("Category")).toHaveValue("Engineering");
     expect(screen.getByLabelText("Employment type")).toHaveValue("Temporary");
@@ -304,13 +335,14 @@ describe("Editing job postings", () => {
     await userEvent.click(await screen.findByRole("link", { name: "Edit posting" }));
     expect(window.location.pathname).toBe("/recruiter/jobs/1/edit");
     fireEvent.change(await screen.findByLabelText("Job title *"), { target: { value: "Senior Developer" } });
-    fireEvent.change(screen.getByLabelText("Salary"), { target: { value: "CAD 90000/year" } });
+    fireEvent.change(screen.getByLabelText("Salary (CAD)"), { target: { value: "85000" } });
+    await userEvent.selectOptions(screen.getByLabelText("Pay frequency"), "year");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByRole("heading", { name: "Senior Developer" })).toBeInTheDocument();
     expect(screen.getByText("Your job posting has been updated.")).toBeInTheDocument();
     expect(window.location.pathname).toBe("/recruiter/dashboard");
     expect(axios.put).toHaveBeenCalledWith("/api/recruiter/jobs/1", expect.objectContaining({
-      title: "Senior Developer", salary: "CAD 90000/year",
+      title: "Senior Developer", salary: "CAD 85,000 / year",
     }));
   });
 });

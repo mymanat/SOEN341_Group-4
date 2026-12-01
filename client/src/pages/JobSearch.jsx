@@ -32,12 +32,14 @@ function JobSearch() {
   const [formData, setFormData] = useState(() => readFilters(searchParams));
 
   const [jobs, setJobs] = useState([]);
+  const [savedJobs, setSavedJobs] = useState(null);
   const [applicationStatuses, setApplicationStatuses] = useState({});
   const [pagination, setPagination] = useState({ page: 1, totalPages: 0, total: 0 });
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   const queryString = searchParams.toString();
+  const sort = searchParams.get("sort") || "newest";
   const hasFilters = FILTER_FIELDS.some((field) => searchParams.get(field));
 
   useEffect(() => {
@@ -81,6 +83,24 @@ function JobSearch() {
     return () => { cancelled = true; };
   }, [queryString]);
 
+  useEffect(() => {
+    let cancelled = false;
+    axios.get("/api/notifications/saved-jobs").then(
+      ({ data }) => {
+        if (!cancelled && Array.isArray(data)) {
+          setSavedJobs(Object.fromEntries(data.map((job) => [job.id, Boolean(job.is_favorite)])));
+        }
+      },
+      () => { /* Saved jobs are only available to signed-in job seekers. */ },
+    );
+    return () => { cancelled = true; };
+  }, []);
+
+  async function updateFavorite(id, isFavorite) {
+    await axios.patch(`/api/notifications/saved-jobs/${id}/favorite`, { isFavorite });
+    setSavedJobs((current) => ({ ...current, [id]: isFavorite }));
+  }
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -90,7 +110,7 @@ function JobSearch() {
     e.preventDefault();
 
     // Only keep filters that have a value; a new search starts on page 1
-    const params = {};
+    const params = sort === "newest" ? {} : { sort };
     for (const field of FILTER_FIELDS) {
       const value = formData[field].trim();
       if (value) params[field] = value;
@@ -101,6 +121,13 @@ function JobSearch() {
   const handleClear = () => {
     setFormData(readFilters(new URLSearchParams()));
     setSearchParams({});
+  };
+
+  const changeSort = (event) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("sort", event.target.value);
+    params.delete("page");
+    setSearchParams(params);
   };
 
   const goToPage = (page) => {
@@ -155,6 +182,10 @@ function JobSearch() {
               key={job.id}
               job={job}
               searchQuery={queryString}
+              showFavorite={savedJobs !== null}
+              saved={Object.hasOwn(savedJobs ?? {}, job.id)}
+              favorite={Boolean(savedJobs?.[job.id])}
+              onFavorite={updateFavorite}
               applicationStatus={applicationStatuses[job.id] || "Opened"}
             />
           ))}
@@ -271,6 +302,16 @@ function JobSearch() {
               {SALARY_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
               ))}
+            </select>
+          </div>
+
+          <div className="jobs-field">
+            <label htmlFor="job-sort">Sort by</label>
+            <select id="job-sort" value={sort} onChange={changeSort}>
+              <option value="newest">Date posted: most recent first</option>
+              <option value="oldest">Date posted: oldest first</option>
+              <option value="salary_desc">Salary: high to low</option>
+              <option value="salary_asc">Salary: low to high</option>
             </select>
           </div>
 
