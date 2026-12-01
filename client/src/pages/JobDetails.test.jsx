@@ -20,6 +20,17 @@ const job = {
   created_at: "2026-10-02 09:00:00",
 };
 
+const jobStats = {
+  jobId: 3,
+  views: 12,
+  applicants: 6,
+  competitionLevel: "Medium",
+  ratesAvailable: true,
+  responseRate: 67,
+  offerRate: 17,
+  minApplicationsForRates: 5,
+};
+
 function renderPage(entry = "/jobs/3") {
   return render(
     <MemoryRouter initialEntries={[entry]}>
@@ -35,8 +46,12 @@ function mockGets({
   profile = { role: "JOB_SEEKER" },
   applications = [],
   savedJobs = [],
+  stats = jobStats,
 } = {}) {
   axios.get.mockImplementation((url) => {
+    if (typeof url === "string" && url.endsWith("/stats")) {
+      return Promise.resolve({ data: stats });
+    }
     if (typeof url === "string" && url.startsWith("/api/jobs/")) {
       return Promise.resolve({ data: jobData });
     }
@@ -171,7 +186,8 @@ describe("JobDetails page", () => {
     await user.click(applyButton);
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(axios.post).not.toHaveBeenCalled();
+    // Only the background view count may be sent, never an application.
+    expect(axios.post).not.toHaveBeenCalledWith("/api/jobs/3/apply", expect.anything());
   });
 
   it("lets a job seeker withdraw an application", async () => {
@@ -227,5 +243,31 @@ describe("JobDetails page", () => {
 
     expect(await screen.findByText("Application deadline")).toBeInTheDocument();
     expect(screen.getByText(/Save this job to be reminded/)).toBeInTheDocument();
+  });
+
+  // US-16, Task 3.4
+  it("records a job seeker's view and shows the posting statistics", async () => {
+    mockGets();
+    renderPage();
+
+    expect(await screen.findByText("Medium competition")).toBeInTheDocument();
+    expect(axios.post).toHaveBeenCalledWith("/api/jobs/3/view");
+    expect(axios.get).toHaveBeenCalledWith("/api/jobs/3/stats");
+  });
+
+  it("shows statistics to visitors without recording a view", async () => {
+    mockGets({ profile: null });
+    renderPage();
+
+    expect(await screen.findByText("Medium competition")).toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalledWith("/api/jobs/3/view");
+  });
+
+  it("does not record recruiter views", async () => {
+    mockGets({ profile: { role: "RECRUITER" } });
+    renderPage();
+
+    expect(await screen.findByText("Medium competition")).toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalledWith("/api/jobs/3/view");
   });
 });

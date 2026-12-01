@@ -6,7 +6,15 @@ import { CATEGORIES, EMPLOYMENT_TYPES } from "../utils/jobs";
 import "./JobSearch.css";
 
 const PAGE_SIZE = 6;
-const FILTER_FIELDS = ["search", "location", "category", "employment_type"];
+const FILTER_FIELDS = ["search", "location", "category", "employment_type", "min_salary"];
+
+// Yearly amounts; the API converts hourly rates to yearly pay before comparing.
+const SALARY_OPTIONS = [
+  { value: "40000", label: "$40,000+" },
+  { value: "60000", label: "$60,000+" },
+  { value: "80000", label: "$80,000+" },
+  { value: "100000", label: "$100,000+" },
+];
 
 function readFilters(searchParams) {
   return {
@@ -14,6 +22,7 @@ function readFilters(searchParams) {
     location: searchParams.get("location") || "",
     category: searchParams.get("category") || "",
     employment_type: searchParams.get("employment_type") || "",
+    min_salary: searchParams.get("min_salary") || "",
   };
 }
 
@@ -188,7 +197,7 @@ function JobSearch() {
         <h1>Find your next role</h1>
         <p>
           Search open positions by keyword, location, category,
-          or employment type.
+          employment type, or minimum salary.
         </p>
       </div>
 
@@ -246,6 +255,21 @@ function JobSearch() {
               <option value="">All types</option>
               {EMPLOYMENT_TYPES.map((type) => (
                 <option key={type} value={type}>{type}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="jobs-field">
+            <label htmlFor="min_salary">Minimum salary</label>
+            <select
+              id="min_salary"
+              name="min_salary"
+              value={formData.min_salary}
+              onChange={handleChange}
+            >
+              <option value="">Any salary</option>
+              {SALARY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
               ))}
             </select>
           </div>

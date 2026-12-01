@@ -147,17 +147,17 @@ describe("Navbar logout", () => {
 });
 
 describe("Navbar dashboard link", () => {
-  it("shows Insights to job seekers", async () => {
+  it("links job seekers to their dashboard", async () => {
     axios.get.mockImplementation((url) => {
       if (url === "/api/auth/profile") return Promise.resolve({ data: { role: "JOB_SEEKER" } });
       return Promise.resolve({ data: { unreadCount: 0, notifications: [], hasMore: false } });
     });
     renderNavbar();
 
-    expect(await screen.findByRole("link", { name: "Insights" })).toHaveAttribute("href", "/dashboard");
+    expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
   });
 
-  it("does not show Insights to recruiters or guests", async () => {
+  it("links recruiters only to the recruiter dashboard", async () => {
     axios.get.mockImplementation((url) => {
       if (url === "/api/auth/profile") return Promise.resolve({ data: { role: "RECRUITER" } });
       return Promise.resolve({ data: { unreadCount: 0, notifications: [], hasMore: false } });
@@ -165,6 +165,6 @@ describe("Navbar dashboard link", () => {
     renderNavbar();
 
     expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/recruiter/dashboard");
-    expect(screen.queryByRole("link", { name: "Insights" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Dashboard" })).toHaveLength(1);
   });
 });

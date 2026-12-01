@@ -9,6 +9,7 @@ import {
   dashboardStatusClass,
   filterAndSortApplications,
   formatAppliedDate,
+  formatInterviewDate,
   formatPeriod,
   summarizeStatusCounts,
 } from "../utils/dashboard";
@@ -112,6 +113,9 @@ function ApplicationHistory({ applications }) {
         <ul className="dash-history">
           {visible.map((application) => {
             const label = dashboardStatus(application.status);
+            const interviewDate = application.status === "Interview"
+              ? formatInterviewDate(application.interview_at)
+              : "";
             return (
               <li key={application.id} className="dash-history-item">
                 <div className="dash-history-logo" aria-hidden="true">
@@ -123,6 +127,11 @@ function ApplicationHistory({ applications }) {
                   </Link>
                   {application.company && (
                     <span className="dash-history-company">{application.company}</span>
+                  )}
+                  {interviewDate && (
+                    <span className="dash-history-interview">
+                      {`Interview: ${interviewDate}`}
+                    </span>
                   )}
                 </div>
                 <span className="dash-history-date">
@@ -182,7 +191,7 @@ function ApplicationDashboard() {
     <div className="dash-page">
       <header className="dash-header">
         <p className="dash-eyebrow">Job seeker</p>
-        <h1>Insights</h1>
+        <h1>Dashboard</h1>
         <p>Your application history and how your job search is going.</p>
       </header>
 

@@ -1,0 +1,319 @@
+/*
+  Job recommendations page. Follows the dashboard page: page background
+  #f5f7fb, white cards with a 14px radius and soft shadow, blue (#2563eb)
+  accent, 36px page title and 22px section titles.
+*/
+.rec-page {
+  margin: 20px auto;
+}
+
+/* Header */
+.rec-header {
+  margin-bottom: 32px;
+}
+
+.rec-header .rec-eyebrow {
+  margin: 0 0 8px;
+  color: #2563eb;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rec-header h1 {
+  margin: 0;
+  font-size: 36px;
+  color: #111827;
+}
+
+.rec-header p:last-child {
+  margin: 12px 0 0;
+  color: #6b7280;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* Section */
+.rec-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.rec-section h2 {
+  margin: 0;
+  font-size: 22px;
+  color: #111827;
+}
+
+/* Loading, error and empty states */
+.rec-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.rec-state h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #111827;
+}
+
+.rec-state p {
+  margin: 0;
+  max-width: 480px;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.rec-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.rec-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #dbeafe;
+  border-top-color: #2563eb;
+  border-radius: 50%;
+  animation: rec-spin 0.8s linear infinite;
+}
+
+@keyframes rec-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-spinner {
+    animation: none;
+  }
+}
+
+/* Buttons */
+.rec-button {
+  display: inline-block;
+  padding: 10px 18px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.rec-button:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.rec-button-secondary {
+  background: white;
+  color: #2563eb;
+}
+
+.rec-button-secondary:hover {
+  background: #eff6ff;
+}
+
+/* Recommendation list */
+.rec-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rec-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.rec-card:hover {
+  border-color: #2563eb;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+.rec-rank {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rec-card-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rec-card-title {
+  color: #111827;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.rec-card-title:hover {
+  color: #2563eb;
+}
+
+.rec-card-meta {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.rec-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.rec-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rec-group-label {
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rec-explanation {
+  padding: 12px 14px;
+  border-left: 3px solid #2563eb;
+  border-radius: 8px;
+  background: #f5f7fb;
+}
+
+.rec-explanation p {
+  margin: 4px 0 0;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rec-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rec-skill {
+  padding: 3px 10px;
+  border: 1px solid;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rec-skill-match {
+  border-color: #86efac;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.rec-skill-missing {
+  border-color: #fcd34d;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.rec-skill-extra {
+  border-color: #d1d5db;
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.rec-skills-empty {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.rec-match {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 120px;
+  text-align: center;
+}
+
+.rec-score {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rec-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e7eb;
+}
+
+.rec-meter-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #16a34a;
+}
+
+@media (max-width: 600px) {
+  .rec-card {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .rec-match {
+    width: 100%;
+  }
+}
