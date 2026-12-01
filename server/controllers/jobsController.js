@@ -1,7 +1,7 @@
 const db = require("../config/db");
 
-// US-05: hourly rates are compared as yearly pay (40 hours x 52 weeks).
-const HOURS_PER_YEAR = 2080;
+// Annual equivalents assume a 40-hour week and 52 weeks per year.
+const PERIODS_PER_YEAR = { hour: 2080, hr: 2080, week: 52, "2 weeks": 26, month: 12, year: 1 };
 const MAX_MIN_SALARY = 10000000;
 
 /**
@@ -15,15 +15,23 @@ function annualSalary(salaryText) {
   const match = salaryText.replaceAll(",", "").match(/(\d+(?:\.\d+)?)\s*(k)?/i);
   if (!match) return null;
 
-  let amount = Number(match[1]) * (match[2] ? 1000 : 1);
-  if (/hour|\/hr\b/i.test(salaryText)) amount *= HOURS_PER_YEAR;
-  return amount;
+  const amount = Number(match[1]) * (match[2] ? 1000 : 1);
+  const period = salaryText.toLowerCase().match(/\/\s*(2 weeks|hour|hr|week|month|year)\b/)?.[1];
+  const multiplier = PERIODS_PER_YEAR[period] ?? (/hour/i.test(salaryText) ? PERIODS_PER_YEAR.hour : 1);
+  return amount * multiplier;
 }
 
 // Make the conversion available to SQL so filtering keeps working with
 // pagination and the total count.
 db.function("annual_salary", { deterministic: true }, annualSalary);
 
+
+const SORT_ORDERS = {
+  newest: "created_at DESC, id DESC",
+  oldest: "created_at ASC, id ASC",
+  salary_desc: "annual_salary(salary) DESC NULLS LAST, created_at DESC, id DESC",
+  salary_asc: "annual_salary(salary) ASC NULLS LAST, created_at DESC, id DESC",
+};
 
 function isInvalidPositiveInteger(value) {
   return (
@@ -36,15 +44,7 @@ function isInvalidPositiveInteger(value) {
 
 function getJobs(req, res) {
   try {
-    const allowedParams = new Set([
-  "search",
-  "location",
-  "category",
-  "employment_type",
-  "min_salary",
-  "page",
-  "limit"
-]);
+    const allowedParams = new Set(["search", "location", "category", "employment_type", "min_salary", "sort", "page", "limit"]);
 
     // Reject query parameters that are not supported
     const invalidParams = Object.keys(req.query).filter(
@@ -55,6 +55,11 @@ function getJobs(req, res) {
       return res.status(400).json({
         message: `Unsupported query parameter: ${invalidParams.join(", ")}`
       });
+    }
+
+    const sort = req.query.sort ?? "newest";
+    if (typeof sort !== "string" || !Object.hasOwn(SORT_ORDERS, sort)) {
+      return res.status(400).json({ message: "Unsupported sort order." });
     }
 
     // Validate search and filter inputs
@@ -195,7 +200,7 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
         created_at
       FROM jobs
       ${whereSql}
-      ORDER BY created_at DESC, id DESC
+      ORDER BY ${SORT_ORDERS[sort]}
       LIMIT ? OFFSET ?
     `).all(...params, limit, offset);
 

@@ -90,6 +90,26 @@ describe("JobSearch page", () => {
     expect(first.getByText("Opened")).toBeInTheDocument();
   });
 
+  it("toggles the saved job's heart without following the card link", async () => {
+    const user = userEvent.setup();
+    axios.get.mockImplementation(async (url) => {
+      if (url === "/api/jobs") {
+        return { data: { data: sampleJobs, pagination: { page: 1, totalPages: 1, total: 2 } } };
+      }
+      if (url === "/api/notifications/saved-jobs") return { data: [{ id: 1, is_favorite: 0 }] };
+      return { data: [] };
+    });
+    axios.patch.mockResolvedValue({ data: { isFavorite: true } });
+    renderPage();
+
+    const [savedHeart, unsavedHeart] = await screen.findAllByRole("button", { name: "Favorite" });
+    expect(unsavedHeart).toBeDisabled();
+    expect(savedHeart.closest("a")).toBeNull();
+    await user.click(savedHeart);
+    expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/1/favorite", { isFavorite: true });
+    expect(await screen.findByRole("button", { name: "Unfavorite" })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("shows a placeholder when a job has no salary", async () => {
     mockJobsResponse(sampleJobs);
     renderPage();
@@ -104,6 +124,18 @@ describe("JobSearch page", () => {
 
     const card = await screen.findByRole("link", { name: /Data Analyst/ });
     expect(card).toHaveAttribute("href", "/jobs/2");
+  });
+
+  it("restores the sort from the URL and starts on page one after changing it", async () => {
+    mockJobsResponse(sampleJobs);
+    renderPage("/jobs?search=data&page=2&sort=oldest");
+    await screen.findByText("2 jobs found");
+    const sort = screen.getByLabelText("Sort by");
+    expect(sort).toHaveValue("oldest");
+    await userEvent.selectOptions(sort, "salary_desc");
+    expect(lastRequestParams()).toEqual({ search: "data", sort: "salary_desc", limit: "6" });
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(lastRequestParams().sort).toBe("salary_desc");
   });
 
   it("uses singular wording for one result", async () => {
