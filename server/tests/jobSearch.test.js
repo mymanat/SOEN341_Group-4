@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
+import { createRequire } from "node:module";
 import { setupDatabase, createApp, OPEN_JOB_COUNT } from "./helpers/testApp";
+
+const require = createRequire(import.meta.url);
+const { annualSalary } = require("../controllers/jobsController");
 
 let app;
 
@@ -318,5 +322,35 @@ describe("GET /api/jobs - filtering by location and category", () => {
 
     expect(res.status).toBe(400);
     expect(res.body.message).toBe("location must not exceed 100 characters.");
+  });
+});
+
+// US-05: minimum salary filter
+describe("GET /api/jobs - filtering by minimum salary", () => {
+  it("converts salary text to yearly pay", () => {
+    expect(annualSalary("$65,000")).toBe(65000);
+    expect(annualSalary("$70,000 - $82,000")).toBe(70000);
+    expect(annualSalary("$80k")).toBe(80000);
+    expect(annualSalary("$24/hour")).toBe(24 * 2080);
+    expect(annualSalary("$45 - $55/hour")).toBe(45 * 2080);
+    expect(annualSalary("Competitive")).toBeNull();
+    expect(annualSalary(null)).toBeNull();
+  });
+
+  it("returns only open jobs paying at least the minimum, including hourly jobs", async () => {
+    // $50/hour is $104,000 a year; jobs with no salary and closed jobs are excluded
+    const res = await request(app).get("/api/jobs").query({ min_salary: "100000" });
+
+    expect(res.status).toBe(200);
+    expect(titles(res)).toEqual(["UX/UI Designer", "Machine Learning Engineer"]);
+    expect(res.body.pagination.total).toBe(2);
+  });
+
+  it("rejects a minimum salary that is not a positive whole number", async () => {
+    for (const value of ["abc", "0", "-5", "1.5", "10000001"]) {
+      const res = await request(app).get("/api/jobs").query({ min_salary: value });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("min_salary must be a whole number between 1 and 10000000.");
+    }
   });
 });
