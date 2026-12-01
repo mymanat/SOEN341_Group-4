@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import { applicationStatusLabel, formatPostedDate, formatTimestamp } from "../utils/jobs";
+import JobStats from "../components/JobStats";
 import "./JobDetails.css";
 
 function FloatingDialog({ titleId, onClose, children }) {
@@ -573,6 +574,14 @@ async function handleCoverLetterAction(action) {
           <h2>Requirements</h2>
           <p>{job.requirements || "No specific requirements listed."}</p>
         </section>
+
+        {authChecked && (
+          <JobStats
+            jobId={id}
+            recordView={viewerRole === "JOB_SEEKER"}
+            refreshKey={applicationStatus}
+          />
+        )}
 
         <p className="job-details-date">{formatPostedDate(job.created_at)}</p>
       </div>
