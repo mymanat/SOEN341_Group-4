@@ -9,7 +9,7 @@ const fields = [
   ["experience", "Experience"], ["location", "Location"],
 ];
 
-function CandidateResults({ query, navigatePage }) {
+function CandidateResults({ query, navigatePage, retry, clearFilters }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -18,14 +18,22 @@ function CandidateResults({ query, navigatePage }) {
       params: new URLSearchParams(query),
       signal: controller.signal,
     }).then(({ data }) => {
-      if (!controller.signal.aborted) setResult(data);
+      if (controller.signal.aborted) return;
+      if (Array.isArray(data?.candidates)) setResult(data);
+      else setError("The server returned an unreadable candidate list.");
     }).catch((err) => {
       if (!controller.signal.aborted) setError(err.response?.data?.message || "Unable to load candidates. Please try again.");
     });
     return () => controller.abort();
   }, [query]);
 
-  if (error) return <p className="jobs-state" role="alert">{error}</p>;
+  if (error) return (
+    <section className="jobs-state jobs-state-error" role="alert">
+      <h2>Couldn’t load candidates</h2>
+      <p>{error}</p>
+      <button className="jobs-button-secondary" onClick={retry}>Try again</button>
+    </section>
+  );
   if (!result) return <p className="jobs-state" role="status">Loading candidates…</p>;
   const params = new URLSearchParams(query);
   const page = Number(params.get("page") || 1);
@@ -33,9 +41,15 @@ function CandidateResults({ query, navigatePage }) {
   return (
     <>
       {result.candidates.length === 0 && (
-        <p className="jobs-state" role="status">
-          {hasFilters || page > 1 ? "No candidates found." : "No job seekers have listed their profiles yet."}
-        </p>
+        <section className="jobs-state" role="status">
+          <h2>{hasFilters ? "No candidates match your filters" : page > 1 ? "No more candidates" : "No candidates listed yet"}</h2>
+          <p>{hasFilters || page > 1
+            ? "View all listed candidates or try a different search."
+            : "Job seekers appear here after they save their profile with candidate board visibility turned on."}</p>
+          {hasFilters || page > 1
+            ? <button className="jobs-button-secondary" onClick={clearFilters}>Show all candidates</button>
+            : <button className="jobs-button-secondary" onClick={retry}>Refresh candidates</button>}
+        </section>
       )}
       <div className="jobs-grid">
         {result.candidates.map((person) => (
@@ -71,6 +85,12 @@ export default function CandidateBoard() {
   const query = params.toString();
   const [attempt, setAttempt] = useState(0);
 
+  const refresh = () => setAttempt((n) => n + 1);
+  function clearFilters() {
+    setParams({});
+    refresh();
+  }
+
   function search(event) {
     event.preventDefault();
     const next = new URLSearchParams();
@@ -78,7 +98,7 @@ export default function CandidateBoard() {
       if (value.trim()) next.set(key, value.trim());
     }
     setParams(next);
-    setAttempt((n) => n + 1);
+    refresh();
   }
 
   function navigatePage(page) {
@@ -103,12 +123,11 @@ export default function CandidateBoard() {
           <button className="jobs-button-primary" type="submit">Search candidates</button>
           <button className="jobs-button-secondary" type="button" onClick={(event) => {
             event.currentTarget.form.reset();
-            setParams({});
-            setAttempt((n) => n + 1);
+            clearFilters();
           }}>Clear filters</button>
         </div>
       </form>
-      <CandidateResults key={query + ":" + attempt} query={query} navigatePage={navigatePage} />
+      <CandidateResults key={query + ":" + attempt} query={query} navigatePage={navigatePage} retry={refresh} clearFilters={clearFilters} />
     </section>
   );
 }
