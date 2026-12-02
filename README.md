@@ -59,6 +59,10 @@ The database supports these five application statuses: **Applied**, **Under Revi
 - **Status timeline:** the Home page "View history" button shows the ordered status history of one application.
 - Acceptance-test evidence is in `documentation/acceptance-tests/US-18/README.md`.
 
+### Recruiter candidate board (US-11)
+
+Seekers can opt in under **Profile → Edit Profile**. The **Candidates** tab lets recruiters browse listed profiles and combine keyword, skill, qualification, experience, and location filters. New and existing profiles start unlisted.
+
 ## Planned / in-progress work
 
 - **Recruiter dashboard and posting management:** Create/manage job postings and view received applications. Work begins in Sprint 2 and may continue into Sprint 3.
@@ -224,6 +228,10 @@ The API uses the Express server origin (default `http://localhost:3000`). Protec
 | GET / PUT | `/api/auth/profile` | Read or update own profile |
 | GET | `/api/auth/user/:username` | Retrieve a profile by username (authenticated) |
 
+### Recruiter candidate discovery
+
+`GET /api/recruiter/candidates` requires a recruiter session. The optional parameters are `search`, `skill`, `qualification`, `experience`, `location`, and `page`. Each page returns up to 24 professional profiles and a `hasMore` flag.
+
 ### Resumes and AI feedback (job seeker)
 
 | Method | Endpoint | Purpose |
@@ -355,7 +363,7 @@ Sprint 3 focused on integration of the remaining core features and initial gener
 
 - Recruiter posting filters are implemented for open/closed postings. Applicant status/date filtering is not exposed in the inspected recruiter application-list implementation.
 - Salary filtering is a minimum annual salary filter; a separate date-posted filter is not implemented by the inspected job search API.
-- US-11 (candidate discovery board), US-13 (recruiter messaging), and US-14 (candidate availability calendar) were listed as backlog ideas in the prior README; their dedicated routes and pages were not found in the Sprint 4 integration snapshot. Interview scheduling and in-app notifications are supported.
+- US-13 (recruiter messaging) and US-14 (candidate availability calendar) were listed as backlog ideas in the prior README; their dedicated routes and pages were not found in the Sprint 4 integration snapshot. Interview scheduling and in-app notifications are supported.
 - Rule-based AI fallback does not reproduce all capabilities of a generative model. Matching scores depend on the recognized vocabulary; different spellings and context can affect accuracy. The cover letter fallback is English-language.
 - Sessions, rate-limiting state, and recommendation caching are local to the running application. This setup is intended for course demonstration, not a multi-instance production deployment.
 

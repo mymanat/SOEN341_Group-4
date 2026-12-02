@@ -8,13 +8,7 @@ const Profile = () => {
 
   const [profile, setProfile] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    location: "",
-    bio: "",
-    skills: "",
-  });
+  const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(true);
   const [statusMessage, setStatusMessage] = useState({ type: "", text: "" });
 
@@ -26,13 +20,6 @@ const Profile = () => {
         const res = await axios.get("/api/auth/profile");
         if (cancelled) return;
         setProfile(res.data);
-        setFormData({
-          firstName: res.data.first_name || "",
-          lastName: res.data.last_name || "",
-          location: res.data.location || "",
-          bio: res.data.bio || "",
-          skills: res.data.skills || "",
-        });
       } catch (err) {
         if (cancelled) return;
         if (err.response?.status === 401) {
@@ -52,9 +39,23 @@ const Profile = () => {
     return () => { cancelled = true; };
   }, [navigate]);
 
+  const startEditing = () => {
+    setFormData({
+      firstName: profile.first_name || "",
+      lastName: profile.last_name || "",
+      location: profile.location || "",
+      bio: profile.bio || "",
+      skills: profile.skills || "",
+      experience: profile.experience || "",
+      education: profile.education || "",
+      candidate_board_visible: Boolean(profile.candidate_board_visible),
+    });
+    setIsEditing(true);
+  };
+
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type, checked } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
   };
 
   const handleSubmit = async (e) => {
@@ -66,8 +67,9 @@ const Profile = () => {
         location: formData.location,
         bio: formData.bio,
         skills: formData.skills,
-        experience: profile.experience || "",
-        education: profile.education || "",
+        experience: formData.experience,
+        education: formData.education,
+        ...(profile.role === "JOB_SEEKER" && { candidate_board_visible: formData.candidate_board_visible }),
       });
       const res = await axios.get("/api/auth/profile");
       setProfile(res.data);
@@ -112,7 +114,8 @@ const Profile = () => {
             type="button"
             className="btn btn-secondary edit-toggle"
             onClick={() => {
-              setIsEditing(!isEditing);
+              if (isEditing) setIsEditing(false);
+              else startEditing();
               setStatusMessage({ type: "", text: "" });
             }}
           >
@@ -148,6 +151,14 @@ const Profile = () => {
                 )}
               </div>
             </section>
+            {profile.role === "JOB_SEEKER" && (
+              <section className="detail-section">
+                <h4>Candidate board</h4>
+                <p>{profile.candidate_board_visible ? "Listed for recruiters" : "Hidden from the board"}</p>
+                {profile.education && <p><strong>Qualifications:</strong> {profile.education}</p>}
+                {profile.experience && <p><strong>Experience:</strong> {profile.experience}</p>}
+              </section>
+            )}
           </div>
         ) : (
           <form className="profile-form" onSubmit={handleSubmit}>
@@ -208,6 +219,22 @@ const Profile = () => {
               />
             </div>
 
+            {profile.role === "JOB_SEEKER" && (
+              <>
+                <div className="form-group">
+                  <label htmlFor="education">Education and qualifications</label>
+                  <textarea id="education" name="education" value={formData.education} onChange={handleChange} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="experience">Experience</label>
+                  <textarea id="experience" name="experience" value={formData.experience} onChange={handleChange} />
+                </div>
+                <label>
+                  <input type="checkbox" name="candidate_board_visible" checked={formData.candidate_board_visible} onChange={handleChange} />
+                  {" "}List my profile on the recruiter candidate board
+                </label>
+              </>
+            )}
             <div className="form-actions">
               <button type="submit" className="btn btn-primary">
                 Save Changes
