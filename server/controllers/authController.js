@@ -204,6 +204,21 @@ const getOwnProfile = (req, res) => {
   return res.status(200).json(profile);
 };
 
+const updateBoardVisibility = (req, res) => {
+  const { user_id, candidate_board_visible } = req.body || {};
+  if (req.session.role !== "JOB_SEEKER" || user_id !== req.session.userId) {
+    return res.status(403).json({ message: "Sign in again as this job seeker to change board visibility." });
+  }
+  if (typeof candidate_board_visible !== "boolean") {
+    return res.status(400).json({ message: "Choose whether to list this profile." });
+  }
+  const updated = db.prepare(
+    "UPDATE profiles SET candidate_board_visible = ? WHERE user_id = ? RETURNING candidate_board_visible"
+  ).get(Number(candidate_board_visible), req.session.userId);
+  if (!updated) return res.status(404).json({ message: "Profile not found." });
+  return res.json({ candidate_board_visible: Boolean(updated.candidate_board_visible) });
+};
+
 const updateProfile = (req, res) => {
   let { firstname, lastname, location, bio, skills, experience, education } =
     req.body;
@@ -311,6 +326,7 @@ module.exports = {
   login,
   logout,
   updateProfile,
+  updateBoardVisibility,
   getProfile,
   getOwnProfile,
 };
