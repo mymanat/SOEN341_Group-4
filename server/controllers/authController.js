@@ -225,6 +225,11 @@ const updateProfile = (req, res) => {
     });
   }
 
+  const visible = req.body.candidate_board_visible;
+  if (visible !== undefined && (typeof visible !== "boolean" || req.session.role !== "JOB_SEEKER")) {
+    return res.status(400).json({ message: "Invalid candidate board visibility setting" });
+  }
+
   // normalize input
   firstname = firstname.trim();
   lastname = lastname.trim();
@@ -238,7 +243,8 @@ const updateProfile = (req, res) => {
   db.prepare(
     `
         UPDATE profiles
-        SET first_name = ?, last_name = ?, location = ?, bio = ?, skills = ?, experience = ?, education = ?
+        SET first_name = ?, last_name = ?, location = ?, bio = ?, skills = ?, experience = ?, education = ?,
+            candidate_board_visible = COALESCE(?, candidate_board_visible)
         WHERE user_id = ?
     `,
   ).run(
@@ -249,6 +255,7 @@ const updateProfile = (req, res) => {
     skills,
     experience,
     education,
+    visible === undefined ? null : Number(visible),
     userId,
   );
 

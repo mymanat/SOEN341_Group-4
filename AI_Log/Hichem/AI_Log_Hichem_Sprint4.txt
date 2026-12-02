@@ -111,6 +111,20 @@ Diagnosis and correction
   Interview by itself and an outlined heart at the top right of each saved-job
   card. Codex verified the result visually in the signed-in session.
 
+6. Recruiter candidate discovery (2 December 2026)
+
+  Hichem asked to verify US-11 after seeing it marked done, then asked Codex
+  to implement it. The audit found a recruiter applicant list and stored
+  profile fields. Recruiters had no way to discover seekers before they applied.
+  Codex added an opt-in setting under Edit Profile and a recruiter-only
+  Candidates page with keyword search, four filters and expandable profiles.
+  Existing profiles start unlisted. Only board listing fields are returned.
+  Codex added API and React tests for discovery, role access, opt-in and
+  withdrawal, combined filters, pagination, and the seeker profile form.
+  The client build passed. All 137 frontend tests passed in a local-disk
+  copy after workers timed out on the shared drive. The backend suite
+  reported 359 passes and three expected failures.
+
 Evidence in the repository
   client/src/pages/Home.test.jsx and JobDetails.test.jsx - status, save, favorite
   client/src/components/Navbar.test.jsx and SeekerRoute.test.jsx - role access

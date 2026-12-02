@@ -49,6 +49,7 @@ function Navbar() {
           {user?.role === "JOB_SEEKER" && <Link to="/recommendations">Recommended</Link>}
           {user?.role === "JOB_SEEKER" && <Link to="/dashboard">Dashboard</Link>}
           {user?.role === "RECRUITER" && <Link to="/recruiter/dashboard">Dashboard</Link>}
+          {user?.role === "RECRUITER" && <Link to="/recruiter/candidates">Candidates</Link>}
           {isSignedIn && <Notifications />}
           {isSignedIn ? (
             <button

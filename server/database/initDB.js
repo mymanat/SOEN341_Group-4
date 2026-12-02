@@ -52,6 +52,9 @@ function initializeDatabase() {
   makeResumeOptional(db);
   // Upgrade existing databases without deleting their data.
   ensureNotificationColumns(db);
+  if (!getColumns(db, "profiles").includes("candidate_board_visible")) {
+    db.exec("ALTER TABLE profiles ADD COLUMN candidate_board_visible INTEGER NOT NULL DEFAULT 0 CHECK (candidate_board_visible IN (0, 1))");
+  }
   dropSeekerStatus(db);
   db.close();
 }
