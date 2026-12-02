@@ -111,6 +111,35 @@ Diagnosis and correction
   Interview by itself and an outlined heart at the top right of each saved-job
   card. Codex verified the result visually in the signed-in session.
 
+6. Recruiter candidate discovery (2 December 2026)
+
+  Hichem asked to verify US-11 after seeing it marked done, then asked Codex
+  to implement it. The audit found a recruiter applicant list and stored
+  profile fields. Recruiters had no way to discover seekers before they applied.
+  Codex added an opt-in setting under Edit Profile and a recruiter-only
+  Candidates page with keyword search, four filters and expandable profiles.
+  Existing profiles start unlisted. Only board listing fields are returned.
+  Codex added API and React tests for discovery, role access, opt-in and
+  withdrawal, combined filters, pagination, and the seeker profile form.
+  The client build passed. All 137 frontend tests passed in a local-disk
+  copy after workers timed out on the shared drive. The backend suite
+  reported 359 passes and three expected failures.
+
+  Hichem reported that the Candidates tab was blank after a seeker opted in.
+  In the open recruiter preview, only the navbar appeared until a reload.
+  Codex updated Candidates navigation, added empty and retry states, and
+  made the seeker save confirmation check the persisted visibility value.
+  The production build and all 138 frontend tests passed. An isolated browser
+  run verified opt-in, recruiter discovery, a filter miss, and clearing filters.
+
+  A follow-up check found that the selected demo profile was still unlisted.
+  The former checkbox saved only with the full profile form. Codex moved it
+  to an independent, immediately saved setting. The recruiter board now
+  reloads when focused and checks every 15 seconds while visible. An isolated
+  browser test verified that opt-in survived a page reload and appeared on an
+  already-open recruiter board. The production build, 139 frontend tests and
+  four candidate API tests passed.
+
 Evidence in the repository
   client/src/pages/Home.test.jsx and JobDetails.test.jsx - status, save, favorite
   client/src/components/Navbar.test.jsx and SeekerRoute.test.jsx - role access

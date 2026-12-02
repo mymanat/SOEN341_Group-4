@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS profiles (
     skills TEXT,
     experience TEXT,
     education TEXT,
+    candidate_board_visible INTEGER NOT NULL DEFAULT 0 CHECK (candidate_board_visible IN (0, 1)),
     FOREIGN KEY (user_id)
         REFERENCES users(id)
         ON DELETE CASCADE

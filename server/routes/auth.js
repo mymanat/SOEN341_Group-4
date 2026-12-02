@@ -5,6 +5,7 @@ const {
   login,
   logout,
   updateProfile,
+  updateBoardVisibility,
   getProfile,
   getOwnProfile,
 } = require("../controllers/authController");
@@ -17,6 +18,7 @@ router.post("/logout", logout);
 
 router.get("/profile", requireAuth, getOwnProfile);
 router.put("/profile", requireAuth, updateProfile);
+router.patch("/profile/board-visibility", requireAuth, updateBoardVisibility);
 
 router.get("/user/:username", requireAuth, getProfile);
 
