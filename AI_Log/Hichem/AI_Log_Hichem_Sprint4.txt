@@ -132,6 +132,14 @@ Diagnosis and correction
   The production build and all 138 frontend tests passed. An isolated browser
   run verified opt-in, recruiter discovery, a filter miss, and clearing filters.
 
+  A follow-up check found that the selected demo profile was still unlisted.
+  The former checkbox saved only with the full profile form. Codex moved it
+  to an independent, immediately saved setting. The recruiter board now
+  reloads when focused and checks every 15 seconds while visible. An isolated
+  browser test verified that opt-in survived a page reload and appeared on an
+  already-open recruiter board. The production build, 139 frontend tests and
+  four candidate API tests passed.
+
 Evidence in the repository
   client/src/pages/Home.test.jsx and JobDetails.test.jsx - status, save, favorite
   client/src/components/Navbar.test.jsx and SeekerRoute.test.jsx - role access

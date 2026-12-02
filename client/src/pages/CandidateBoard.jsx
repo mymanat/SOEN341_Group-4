@@ -13,18 +13,34 @@ function CandidateResults({ query, navigatePage, retry, clearFilters }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    const controller = new AbortController();
-    axios.get("/api/recruiter/candidates", {
-      params: new URLSearchParams(query),
-      signal: controller.signal,
-    }).then(({ data }) => {
-      if (controller.signal.aborted) return;
-      if (Array.isArray(data?.candidates)) setResult(data);
-      else setError("The server returned an unreadable candidate list.");
-    }).catch((err) => {
-      if (!controller.signal.aborted) setError(err.response?.data?.message || "Unable to load candidates. Please try again.");
-    });
-    return () => controller.abort();
+    let controller;
+    function loadCandidates() {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
+      axios.get("/api/recruiter/candidates", { params: new URLSearchParams(query), signal })
+        .then(({ data }) => {
+          if (signal.aborted) return;
+          if (!Array.isArray(data?.candidates)) throw new Error("Invalid candidate list");
+          setResult(data);
+          setError("");
+        }).catch((err) => {
+          if (!signal.aborted) setError(err.response?.data?.message || "Unable to load candidates. Please try again.");
+        });
+    }
+    function refreshIfVisible() {
+      if (!document.hidden) loadCandidates();
+    }
+    loadCandidates();
+    const timer = window.setInterval(refreshIfVisible, 15000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    window.addEventListener("focus", refreshIfVisible);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+      window.removeEventListener("focus", refreshIfVisible);
+    };
   }, [query]);
 
   if (error) return (
@@ -45,7 +61,7 @@ function CandidateResults({ query, navigatePage, retry, clearFilters }) {
           <h2>{hasFilters ? "No candidates match your filters" : page > 1 ? "No more candidates" : "No candidates listed yet"}</h2>
           <p>{hasFilters || page > 1
             ? "View all listed candidates or try a different search."
-            : "Job seekers appear here after they save their profile with candidate board visibility turned on."}</p>
+            : "Job seekers appear here when they turn on candidate board visibility in their profile."}</p>
           {hasFilters || page > 1
             ? <button className="jobs-button-secondary" onClick={clearFilters}>Show all candidates</button>
             : <button className="jobs-button-secondary" onClick={retry}>Refresh candidates</button>}

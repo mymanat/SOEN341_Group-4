@@ -7,6 +7,9 @@ const Profile = () => {
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingVisibility, setSavingVisibility] = useState(false);
+  const [visibilityError, setVisibilityError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
   const [loading, setLoading] = useState(true);
@@ -48,18 +51,36 @@ const Profile = () => {
       skills: profile.skills || "",
       experience: profile.experience || "",
       education: profile.education || "",
-      candidate_board_visible: Boolean(profile.candidate_board_visible),
     });
     setIsEditing(true);
   };
 
+  const changeVisibility = async (e) => {
+    const visible = e.target.checked;
+    setSavingVisibility(true);
+    setVisibilityError("");
+    try {
+      const { data } = await axios.patch("/api/auth/profile/board-visibility", {
+        user_id: profile.user_id,
+        candidate_board_visible: visible,
+      });
+      if (data?.candidate_board_visible !== visible) throw new Error("Unexpected visibility response");
+      setProfile((current) => ({ ...current, candidate_board_visible: visible }));
+    } catch (err) {
+      setVisibilityError(err.response?.data?.message || "Could not save board visibility. Please try again.");
+    } finally {
+      setSavingVisibility(false);
+    }
+  };
+
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: type === "checkbox" ? checked : value }));
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSavingProfile(true);
     try {
       await axios.put("/api/auth/profile", {
         firstname: formData.firstName,
@@ -69,27 +90,18 @@ const Profile = () => {
         skills: formData.skills,
         experience: formData.experience,
         education: formData.education,
-        ...(profile.role === "JOB_SEEKER" && { candidate_board_visible: formData.candidate_board_visible }),
       });
       const res = await axios.get("/api/auth/profile");
       setProfile(res.data);
-      let text = "Profile updated successfully!";
-      if (profile.role === "JOB_SEEKER" && Boolean(profile.candidate_board_visible) !== formData.candidate_board_visible) {
-        if (Boolean(res.data.candidate_board_visible) !== formData.candidate_board_visible) {
-          setStatusMessage({ type: "error", text: "Your board visibility was not saved. Please try again." });
-          return;
-        }
-        text = formData.candidate_board_visible
-          ? "Profile saved. Recruiters can now find you on the candidate board."
-          : "Profile saved. Your profile is hidden from the candidate board.";
-      }
-      setStatusMessage({ type: "success", text });
+      setStatusMessage({ type: "success", text: "Profile updated successfully!" });
       setIsEditing(false);
     } catch (err) {
       setStatusMessage({
         type: "error",
         text: err.response?.data?.message || "Error saving profile.",
       });
+    } finally {
+      setSavingProfile(false);
     }
   };
 
@@ -133,6 +145,20 @@ const Profile = () => {
           </button>
         </div>
 
+        {profile.role === "JOB_SEEKER" && (
+          <section className="detail-section">
+            <h4>Candidate board</h4>
+            <label>
+              <input type="checkbox" checked={Boolean(profile.candidate_board_visible)}
+                onChange={changeVisibility} disabled={savingVisibility || savingProfile} />
+              {" "}List my profile on the recruiter candidate board
+            </label>
+            <p role="status">{savingVisibility ? "Saving visibility…" :
+              profile.candidate_board_visible ? "Listed for recruiters" : "Hidden from the board"}</p>
+            {visibilityError && <p role="alert">{visibilityError}</p>}
+          </section>
+        )}
+
         {!isEditing ? (
           <div className="profile-details">
             <section className="detail-section">
@@ -163,8 +189,7 @@ const Profile = () => {
             </section>
             {profile.role === "JOB_SEEKER" && (
               <section className="detail-section">
-                <h4>Candidate board</h4>
-                <p>{profile.candidate_board_visible ? "Listed for recruiters" : "Hidden from the board"}</p>
+                <h4>Qualifications and experience</h4>
                 {profile.education && <p><strong>Qualifications:</strong> {profile.education}</p>}
                 {profile.experience && <p><strong>Experience:</strong> {profile.experience}</p>}
               </section>
@@ -239,14 +264,10 @@ const Profile = () => {
                   <label htmlFor="experience">Experience</label>
                   <textarea id="experience" name="experience" value={formData.experience} onChange={handleChange} />
                 </div>
-                <label>
-                  <input type="checkbox" name="candidate_board_visible" checked={formData.candidate_board_visible} onChange={handleChange} />
-                  {" "}List my profile on the recruiter candidate board
-                </label>
               </>
             )}
             <div className="form-actions">
-              <button type="submit" className="btn btn-primary">
+              <button type="submit" className="btn btn-primary" disabled={savingVisibility || savingProfile}>
                 Save Changes
               </button>
             </div>

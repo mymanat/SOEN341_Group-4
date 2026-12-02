@@ -64,6 +64,21 @@ describe("Recruiter candidate discovery", () => {
     expect(await search({ search: "ada" })).toEqual([]);
   });
 
+  it("publishes and withdraws the signed-in seeker's listing independently of profile edits", async () => {
+    const path = "/api/auth/profile/board-visibility";
+    const body = { user_id: 2, candidate_board_visible: true };
+    await request(appFor()).patch(path).send(body).expect(401);
+    await request(recruiter).patch(path).send(body).expect(403);
+    await request(seeker).patch(path).send({ ...body, user_id: 3 }).expect(403);
+    await request(seeker).patch(path).send({ ...body, candidate_board_visible: "true" }).expect(400);
+    await request(seeker).patch(path).send(body).expect(200, { candidate_board_visible: true });
+    const listing = await request(recruiter).get(directory).query({ search: "ada" }).expect(200);
+    expect(listing.body.candidates.map(p => p.username)).toEqual(["ada"]);
+    await request(seeker).patch(path).send({ ...body, candidate_board_visible: false }).expect(200);
+    const withdrawn = await request(recruiter).get(directory).query({ search: "ada" }).expect(200);
+    expect(withdrawn.body.candidates).toEqual([]);
+  });
+
   it("pages through listed seekers without including recruiter profiles", async () => {
     db.prepare("UPDATE profiles SET candidate_board_visible = 1 WHERE user_id = 1").run();
     for (let id = 10; id < 35; id++) {

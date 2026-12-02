@@ -61,7 +61,7 @@ The database supports these five application statuses: **Applied**, **Under Revi
 
 ### Recruiter candidate board (US-11)
 
-Seekers can opt in under **Profile → Edit Profile**. The **Candidates** tab lets recruiters browse listed profiles and combine keyword, skill, qualification, experience, and location filters. New and existing profiles start unlisted.
+Seekers can opt in on **Profile** using **List my profile on the recruiter candidate board**. The setting saves immediately. The **Candidates** tab lets recruiters browse listed profiles and combine keyword, skill, qualification, experience, and location filters. New and existing profiles start unlisted.
 
 ## Planned / in-progress work
 

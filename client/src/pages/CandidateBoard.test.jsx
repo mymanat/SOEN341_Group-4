@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import axios from "axios";
@@ -38,22 +38,37 @@ describe("Candidate board", () => {
     expect(screen.getByRole("button", { name: "Refresh candidates" })).toBeVisible();
   });
 
-  it("lets a seeker publish their qualifications and change their board visibility", async () => {
+  it("saves board visibility immediately and keeps it separate from profile edits", async () => {
     const user = userEvent.setup();
-    const profile = { role: "JOB_SEEKER", first_name: "Ada", last_name: "King", username: "ada", candidate_board_visible: 0 };
+    const profile = { user_id: 2, role: "JOB_SEEKER", first_name: "Ada", last_name: "King", username: "ada", candidate_board_visible: 0 };
     axios.get.mockImplementation(async () => ({ data: { ...profile } }));
-    axios.put.mockImplementation(async (_url, data) => {
-      Object.assign(profile, { candidate_board_visible: Number(data.candidate_board_visible), education: data.education });
+    axios.patch.mockImplementation(async (_url, body) => {
+      profile.candidate_board_visible = Number(body.candidate_board_visible);
+      return { data: { candidate_board_visible: body.candidate_board_visible } };
     });
+    axios.put.mockResolvedValue({});
     render(<MemoryRouter><Profile /></MemoryRouter>);
-    await user.click(await screen.findByRole("button", { name: "Edit Profile" }));
-    const visibility = screen.getByLabelText("List my profile on the recruiter candidate board");
-    expect(visibility).not.toBeChecked();
+    const visibility = await screen.findByLabelText("List my profile on the recruiter candidate board");
     await user.click(visibility);
+    await screen.findByText("Listed for recruiters");
+    expect(axios.patch).toHaveBeenCalledWith("/api/auth/profile/board-visibility", { user_id: 2, candidate_board_visible: true });
+    await user.click(screen.getByRole("button", { name: "Edit Profile" }));
     await user.type(screen.getByLabelText("Education and qualifications"), "BEng");
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
-    await waitFor(() => expect(screen.getByText("Listed for recruiters")).toBeVisible());
-    expect(screen.getByText("Profile saved. Recruiters can now find you on the candidate board.")).toBeVisible();
-    expect(axios.put).toHaveBeenCalledWith("/api/auth/profile", expect.objectContaining({ education: "BEng", candidate_board_visible: true }));
+    await screen.findByText("Profile updated successfully!");
+    expect(axios.put.mock.lastCall[1]).not.toHaveProperty("candidate_board_visible");
+    axios.patch.mockRejectedValueOnce(new Error("offline"));
+    await user.click(visibility);
+    await screen.findByRole("alert");
+    expect(visibility).toBeChecked();
+  });
+
+  it("shows a new listing when the recruiter returns to the board", async () => {
+    axios.get.mockResolvedValueOnce({ data: { candidates: [], hasMore: false } })
+      .mockResolvedValue({ data: { candidates: [{ username: "newseeker" }], hasMore: false } });
+    render(<MemoryRouter><CandidateBoard /></MemoryRouter>);
+    await screen.findByText("No candidates listed yet");
+    fireEvent.focus(window);
+    expect(await screen.findByRole("heading", { name: "newseeker" })).toBeVisible();
   });
 });
