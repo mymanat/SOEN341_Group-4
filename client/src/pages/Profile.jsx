@@ -73,7 +73,17 @@ const Profile = () => {
       });
       const res = await axios.get("/api/auth/profile");
       setProfile(res.data);
-      setStatusMessage({ type: "success", text: "Profile updated successfully!" });
+      let text = "Profile updated successfully!";
+      if (profile.role === "JOB_SEEKER" && Boolean(profile.candidate_board_visible) !== formData.candidate_board_visible) {
+        if (Boolean(res.data.candidate_board_visible) !== formData.candidate_board_visible) {
+          setStatusMessage({ type: "error", text: "Your board visibility was not saved. Please try again." });
+          return;
+        }
+        text = formData.candidate_board_visible
+          ? "Profile saved. Recruiters can now find you on the candidate board."
+          : "Profile saved. Your profile is hidden from the candidate board.";
+      }
+      setStatusMessage({ type: "success", text });
       setIsEditing(false);
     } catch (err) {
       setStatusMessage({

@@ -21,16 +21,27 @@ describe("Candidate board", () => {
     expect(screen.getByText("Analyst")).toBeVisible();
     await user.type(screen.getByLabelText("Skill"), "Java");
     await user.click(screen.getByRole("button", { name: "Search candidates" }));
-    await screen.findByText("No candidates found.");
-    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    await screen.findByRole("heading", { name: "No candidates match your filters" });
+    await user.click(screen.getByRole("button", { name: "Show all candidates" }));
     await screen.findByRole("heading", { name: "Ada" });
     expect(screen.getByLabelText("Skill")).toHaveValue("");
+  });
+
+  it("keeps the filters visible for an invalid response and an empty directory", async () => {
+    axios.get.mockResolvedValueOnce({ data: "<html></html>" })
+      .mockResolvedValueOnce({ data: { candidates: [], hasMore: false } });
+    render(<MemoryRouter><CandidateBoard /></MemoryRouter>);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t load candidates");
+    expect(screen.getByLabelText("Skill")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { name: "No candidates listed yet" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Refresh candidates" })).toBeVisible();
   });
 
   it("lets a seeker publish their qualifications and change their board visibility", async () => {
     const user = userEvent.setup();
     const profile = { role: "JOB_SEEKER", first_name: "Ada", last_name: "King", username: "ada", candidate_board_visible: 0 };
-    axios.get.mockResolvedValue({ data: profile });
+    axios.get.mockImplementation(async () => ({ data: { ...profile } }));
     axios.put.mockImplementation(async (_url, data) => {
       Object.assign(profile, { candidate_board_visible: Number(data.candidate_board_visible), education: data.education });
     });
@@ -42,6 +53,7 @@ describe("Candidate board", () => {
     await user.type(screen.getByLabelText("Education and qualifications"), "BEng");
     await user.click(screen.getByRole("button", { name: "Save Changes" }));
     await waitFor(() => expect(screen.getByText("Listed for recruiters")).toBeVisible());
+    expect(screen.getByText("Profile saved. Recruiters can now find you on the candidate board.")).toBeVisible();
     expect(axios.put).toHaveBeenCalledWith("/api/auth/profile", expect.objectContaining({ education: "BEng", candidate_board_visible: true }));
   });
 });

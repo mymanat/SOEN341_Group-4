@@ -125,6 +125,13 @@ Diagnosis and correction
   copy after workers timed out on the shared drive. The backend suite
   reported 359 passes and three expected failures.
 
+  Hichem reported that the Candidates tab was blank after a seeker opted in.
+  In the open recruiter preview, only the navbar appeared until a reload.
+  Codex updated Candidates navigation, added empty and retry states, and
+  made the seeker save confirmation check the persisted visibility value.
+  The production build and all 138 frontend tests passed. An isolated browser
+  run verified opt-in, recruiter discovery, a filter miss, and clearing filters.
+
 Evidence in the repository
   client/src/pages/Home.test.jsx and JobDetails.test.jsx - status, save, favorite
   client/src/components/Navbar.test.jsx and SeekerRoute.test.jsx - role access
