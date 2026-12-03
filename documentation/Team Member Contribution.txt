@@ -24,8 +24,7 @@ Sprint 1:
   Luciano:
  - Participated in the organization and creation of the Project backlog 
  - Organized the tasks and subtasks for User Stories (2-7) 
- - front-end for US-04 & US-18
- - Implementation of the front-end for the AI-powered job recommendations 
+
 
   Louis:
   - Participated in the brainstorming of user stories
