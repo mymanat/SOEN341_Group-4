@@ -2,8 +2,6 @@
 const db = require("../config/db");
 
 const applyToJob = (req, res) => {
-  const userId = req.session.userId;
-  const { resumeId, coverLetter = "" } = req.body;
   const jobId = Number(req.params.id);
   if (!isPositiveId(jobId)) {
     return { error: { status: 400, message: "A valid job ID is required" } };
@@ -61,38 +59,27 @@ function getApplyConflict({ userId, jobId, resumeId }) {
 }
 
 function insertApplication(userId, jobId, resumeId, coverLetter) {
-  return db.transaction(() => {
+    return db.transaction(() => {
 
-    // 1. Insert the new application
-    const result = db.prepare(`
-      INSERT INTO applications
-        (user_id, job_id, resume_id, cover_letter)
-      VALUES (?, ?, ?, ?)
-    `).run(userId, jobId, resumeId, coverLetter);
+        // 1. Insert the new application
+        const result = db.prepare(`
+            INSERT INTO applications
+                (user_id, job_id, resume_id, cover_letter)
+            VALUES (?, ?, ?, ?)
+        `).run(userId, jobId, resumeId, coverLetter);
 
-    const applicationId = Number(result.lastInsertRowid);
+        const applicationId = Number(result.lastInsertRowid);
 
-    // 2. Insert initial application status history
-    db.prepare(`
-      INSERT INTO application_status_history
-        (application_id, status)
-      VALUES (?, 'Applied')
-    `).run(applicationId);
+        // 2. Insert initial application status history
+        db.prepare(`
+            INSERT INTO application_status_history
+                (application_id, status)
+            VALUES (?, 'Applied')
+        `).run(applicationId);
 
-      return applicationId;
-    });
-
-    const applicationId = createApplication();
-
-    return res.status(201).json({
-      message: "Application submitted successfully",
-      applicationId,
-      status: "Applied",
-    });
-  } catch (error) {
-    return sendApplyError(res, error);
-  }
-};
+        return applicationId;
+    })();
+}
 
 
 const getMyApplications = (req, res) => {
