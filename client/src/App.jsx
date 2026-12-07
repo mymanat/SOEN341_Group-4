@@ -4,6 +4,7 @@ import Navbar from "./components/Navbar";
 import RecruiterRoute from "./components/RecruiterRoute";
 import SeekerRoute from "./components/SeekerRoute";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
+import CandidateBoard from "./pages/CandidateBoard";
 import CreateJob from "./pages/CreateJob";
 import EditJob from "./pages/EditJob";
 
@@ -41,6 +42,7 @@ function App() {
             </Route>
             <Route element={<RecruiterRoute />}>
               <Route path="/recruiter/dashboard" element={<RecruiterDashboard />} />
+              <Route path="/recruiter/candidates" element={<CandidateBoard />} />
               <Route path="/recruiter/jobs/new" element={<CreateJob />} />
               <Route path="/recruiter/jobs/:id/edit" element={<EditJob />} />
             </Route>
