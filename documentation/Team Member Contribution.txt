@@ -25,7 +25,6 @@ Sprint 1:
  - Participated in the organization and creation of the Project backlog 
  - Organized the tasks and subtasks for User Stories (2-7) 
 
-
   Louis:
   - Participated in the brainstorming of user stories
   - Implemented the frontend page of the user registration page

@@ -1,8 +1,5 @@
 # CareerConnect
 
-**SOEN 341 — Software Process | Fall 2026 | Sprint 2**
-
-CareerConnect is a web application that brings job searching and job applications into one place. Job seekers can create an account, maintain their professional profile and resume, browse available jobs, submit applications, and view their application status. The platform is being developed incrementally by a seven-member team.
 **SOEN 341 — Software Process | Concordia University | Fall 2026 | Group 4 | Sprint 4**
 
 CareerConnect is a full-stack job search and application tracking platform that connects job seekers with recruiters. It centralizes professional profiles, resumes, job discovery, applications, recruitment workflows, notifications, analytics, and AI-assisted career tools.
