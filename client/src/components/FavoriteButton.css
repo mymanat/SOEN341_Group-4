@@ -1,0 +1,20 @@
+.job-favorite {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #475569;
+  font: 24px/1 sans-serif;
+  cursor: pointer;
+}
+
+.job-favorite[aria-pressed="true"] { color: #be123c; }
+.job-favorite:hover:enabled { background: #fff1f2; }
+.job-favorite:disabled { cursor: default; }

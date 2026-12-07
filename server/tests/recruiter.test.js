@@ -127,6 +127,19 @@ describe("Creating a job posting", () => {
     });
   });
 
+<<<<<<< HEAD
+=======
+  it.each(["CAD 22.50 / hour", "CAD 950 / week", "CAD 1,900 / 2 weeks", "CAD 5,000 / month", "CAD 85,000 / year"])(
+    "publishes and displays the salary %s", async (salary) => {
+      const app = createApp({ userId: 3, role: "RECRUITER" });
+      const created = await request(app).post("/api/recruiter/jobs")
+        .send({ title: "Designer", company: "Studio", description: "Design products", salary }).expect(201);
+      const job = await request(app).get(`/api/jobs/${created.body.id}`).expect(200);
+      expect(job.body.salary).toBe(salary);
+    },
+  );
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("rejects a posting without a title, company, or description", async () => {
     await request(createApp({ userId: 3, role: "RECRUITER" }))
       .post("/api/recruiter/jobs")
@@ -135,7 +148,11 @@ describe("Creating a job posting", () => {
   });
 });
 
+<<<<<<< HEAD
 describe("Closing a job posting", () => {
+=======
+describe("Changing a job posting status", () => {
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   let jobId;
 
   beforeEach(() => {
@@ -166,6 +183,24 @@ describe("Closing a job posting", () => {
     expect(postings.body).toContainEqual(expect.objectContaining({ id: jobId, status: "CLOSED" }));
   });
 
+<<<<<<< HEAD
+=======
+  it("lets the owner reopen a closed posting and restores it to public search", async () => {
+    const app = createApp({ userId: 3, role: "RECRUITER" });
+    const url = `/api/recruiter/jobs/${jobId}/status`;
+    await request(app).patch(url).send({ status: "CLOSED" }).expect(200);
+    await request(createApp({ userId: 1, role: "RECRUITER" }))
+      .patch(url).send({ status: "OPEN" }).expect(404);
+    await request(app).get(`/api/jobs/${jobId}`).expect(404);
+
+    const reopened = await request(app).patch(url).send({ status: "OPEN" }).expect(200);
+    expect(reopened.body).toMatchObject({ jobId, status: "OPEN" });
+    await request(app).get(`/api/jobs/${jobId}`).expect(200);
+    const search = await request(app).get("/api/jobs?search=Role%20to%20close&limit=50").expect(200);
+    expect(search.body.data.some((job) => job.id === jobId)).toBe(true);
+  });
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("allows retrying a close request", async () => {
     const app = createApp({ userId: 3, role: "RECRUITER" });
     await request(app).patch(`/api/recruiter/jobs/${jobId}/status`)
@@ -198,7 +233,11 @@ describe("Closing a job posting", () => {
       .patch(`/api/recruiter/jobs/${id}/status`).send({ status: "CLOSED" }).expect(400);
   });
 
+<<<<<<< HEAD
   it.each([{}, { status: "OPEN" }, { status: "closed" }, { status: null }, { status: ["CLOSED"] }])(
+=======
+  it.each([{}, { status: "ARCHIVED" }, { status: "closed" }, { status: null }, { status: ["CLOSED"] }])(
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     "rejects an invalid status body %j", async (body) => {
       await request(createApp({ userId: 3, role: "RECRUITER" }))
         .patch(`/api/recruiter/jobs/${jobId}/status`).send(body).expect(400);
@@ -216,7 +255,11 @@ describe("Editing job postings", () => {
   };
   const editedPosting = {
     title: "Updated role", company: "Updated company", location: "Remote",
+<<<<<<< HEAD
     employment_type: "Contract", category: "Design", salary: "CAD 80000/year",
+=======
+    employment_type: "Contract", category: "Design", salary: "CAD 80,000 / year",
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     description: "Updated description", requirements: "Updated requirements",
   };
 
@@ -311,6 +354,10 @@ describe("Editing job postings", () => {
     { description: "x".repeat(6001) },
     { requirements: "x".repeat(3001) },
     { salary: "x".repeat(101) },
+<<<<<<< HEAD
+=======
+    { salary: "USD 80,000 per annum" },
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   ])("rejects invalid fields without partially updating the posting (%#)", async (invalidFields) => {
     const original = db.prepare("SELECT * FROM jobs WHERE id = ?").get(jobId);
     await request(createApp({ userId: 1, role: "RECRUITER" }))

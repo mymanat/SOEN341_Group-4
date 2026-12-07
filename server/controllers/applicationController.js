@@ -1,59 +1,9 @@
 
 const db = require("../config/db");
 
-const {
-  createNotification,
-  NOTIFICATION_TYPES,
-} = require("../services/notificationService");
-const APPLICATION_STATUSES = [
-  "Applied",
-  "Under Review",
-  "Interview",
-  "Offered",
-  "Rejected",
-];
-
-// Query options for the analytics endpoint.
-// range: how far back the activity chart goes (in days, or "all").
-const ANALYTICS_RANGES = { "30d": 30, "90d": 90, "180d": 180, "365d": 365, all: null };
-const ANALYTICS_INTERVALS = {
-  // Weeks start on Monday: jump to the next Sunday, then back 6 days
-  week: "date(applied_at, 'weekday 0', '-6 days')",
-  month: "strftime('%Y-%m', applied_at)",
-};
-const DEFAULT_ANALYTICS_RANGE = "all";
-const DEFAULT_ANALYTICS_INTERVAL = "week";
-
-function isPositiveId(value) {
-  return Number.isSafeInteger(value) && value > 0;
-}
-
-function parseCoverLetter(coverLetter) {
-  if (coverLetter == null) {
-    return { value: "" };
-  }
-
-  if (typeof coverLetter !== "string" || coverLetter.length > 2000) {
-    return { error: { status: 400, message: "Invalid cover letter" } };
-  }
-
-  return { value: coverLetter };
-}
-
-function parseResumeId(rawResumeId) {
-  if (rawResumeId == null || rawResumeId === "") {
-    return { value: null };
-  }
-
-  const resumeId = Number(rawResumeId);
-  if (!isPositiveId(resumeId)) {
-    return { error: { status: 400, message: "Invalid resume selection" } };
-  }
-
-  return { value: resumeId };
-}
-
-function parseApplyRequest(req) {
+const applyToJob = (req, res) => {
+  const userId = req.session.userId;
+  const { resumeId, coverLetter = "" } = req.body;
   const jobId = Number(req.params.id);
   if (!isPositiveId(jobId)) {
     return { error: { status: 400, message: "A valid job ID is required" } };
@@ -129,69 +79,10 @@ function insertApplication(userId, jobId, resumeId, coverLetter) {
       VALUES (?, 'Applied')
     `).run(applicationId);
 
-    // 3. Get the recruiter who owns the job
-    const job = db.prepare(`
-      SELECT recruiter_id, title
-      FROM jobs
-      WHERE id = ?
-    `).get(jobId);
-
-    // 4. Create a notification for the recruiter
-    createNotification({
-      userId: job.recruiter_id,
-      type: NOTIFICATION_TYPES.NEW_APPLICATION,
-      title: "New job application",
-      message: `A candidate applied for ${job.title}.`,
-      link: "/recruiter/dashboard",
-      eventKey: `new-application:${applicationId}`,
+      return applicationId;
     });
 
-    return applicationId;
-
-  })();
-}
-
-function sendApplyError(res, error) {
-  if (error.code === "SQLITE_CONSTRAINT_UNIQUE") {
-    return res.status(409).json({
-      message: "You have already applied for this job",
-    });
-  }
-
-  console.error(error);
-  return res.status(500).json({
-    message: "Failed to submit application",
-  });
-}
-
-const applyToJob = (req, res) => {
-  if (req.session.role !== "JOB_SEEKER") {
-    return res.status(403).json({
-      message: "Only job seekers can apply",
-    });
-  }
-
-  const parsed = parseApplyRequest(req);
-  if (parsed.error) {
-    return res.status(parsed.error.status).json({
-      message: parsed.error.message,
-    });
-  }
-
-  try {
-    const conflict = getApplyConflict(parsed);
-    if (conflict) {
-      return res.status(conflict.status).json({
-        message: conflict.message,
-      });
-    }
-
-    const applicationId = insertApplication(
-      parsed.userId,
-      parsed.jobId,
-      parsed.resumeId,
-      parsed.coverLetter,
-    );
+    const applicationId = createApplication();
 
     return res.status(201).json({
       message: "Application submitted successfully",
@@ -238,6 +129,7 @@ const getMyApplications = (req, res) => {
         j.title AS job_title,
         j.company AS company,
         a.status,
+        a.interview_at,
         a.applied_at
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
@@ -400,56 +292,6 @@ const getApplicationDetails = (req, res) => {
 
     return res.status(500).json({
       message: "Error retrieving application details"
-    });
-  }
-};
-
-const withdrawApplication = (req, res) => {
-  const userId = req.session.userId;
-  const jobId = Number(req.params.id);
-
-  if (req.session.role !== "JOB_SEEKER") {
-    return res.status(403).json({
-      message: "Only job seekers can withdraw applications",
-    });
-  }
-
-  if (!Number.isSafeInteger(jobId) || jobId <= 0) {
-    return res.status(400).json({
-      message: "A valid job ID is required",
-    });
-  }
-
-  try {
-    const application = db
-      .prepare(
-        "SELECT id FROM applications WHERE user_id = ? AND job_id = ?",
-      )
-      .get(userId, jobId);
-
-    if (!application) {
-      return res.status(404).json({
-        message: "Application not found",
-      });
-    }
-
-    db.transaction(() => {
-      db.prepare(
-        "DELETE FROM application_status_history WHERE application_id = ?",
-      ).run(application.id);
-      db.prepare("DELETE FROM applications WHERE id = ? AND user_id = ?").run(
-        application.id,
-        userId,
-      );
-    })();
-
-    return res.status(200).json({
-      message: "Application withdrawn",
-    });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      message: "Failed to withdraw application",
     });
   }
 };

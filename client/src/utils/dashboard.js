@@ -73,6 +73,25 @@ export function formatAppliedDate(value) {
   return parsed.toLocaleDateString();
 }
 
+<<<<<<< HEAD
+=======
+// Interview times are stored as ISO-8601 UTC. Shown in the viewer's own
+// time zone, e.g. "Wed, Dec 2, 2026, 12:09 PM".
+export function formatInterviewDate(value) {
+  if (!value) return "";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return parsed.toLocaleString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 export function filterAndSortApplications(applications, filter, sort) {
   const filtered =
     filter === "all"

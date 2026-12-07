@@ -78,3 +78,30 @@
   .recruiter-filter { width: 100%; }
   .recruiter-filter select { flex: 1; }
 }
+<<<<<<< HEAD
+=======
+
+.recruiter-cover-letter {
+  margin: 16px 0 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 14px 16px;
+}
+
+.recruiter-cover-letter summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.recruiter-cover-letter-text {
+  margin: 16px 0 0;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7

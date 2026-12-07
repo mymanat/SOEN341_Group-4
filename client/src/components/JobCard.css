@@ -1,4 +1,17 @@
+<<<<<<< HEAD
 .job-card {
+=======
+.job-card-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.job-card-wrapper:has(> .job-favorite) .job-card-header { padding-right: 22px; }
+
+.job-card {
+  flex: 1;
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   display: flex;
   flex-direction: column;
   gap: 16px;

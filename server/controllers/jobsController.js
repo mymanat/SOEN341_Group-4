@@ -1,5 +1,40 @@
 const db = require("../config/db");
 
+<<<<<<< HEAD
+=======
+// Annual equivalents assume a 40-hour week and 52 weeks per year.
+const PERIODS_PER_YEAR = { hour: 2080, hr: 2080, week: 52, "2 weeks": 26, month: 12, year: 1 };
+const MAX_MIN_SALARY = 10000000;
+
+/**
+ * Convert free-text salary such as "$65,000 - $75,000", "$24/hour" or "$80k"
+ * to yearly pay. A range counts by its starting pay. Returns null when the
+ * text has no amount, so jobs without a salary never match a salary filter.
+ */
+function annualSalary(salaryText) {
+  if (typeof salaryText !== "string") return null;
+
+  const match = salaryText.replaceAll(",", "").match(/(\d+(?:\.\d+)?)\s*(k)?/i);
+  if (!match) return null;
+
+  const amount = Number(match[1]) * (match[2] ? 1000 : 1);
+  const period = salaryText.toLowerCase().match(/\/\s*(2 weeks|hour|hr|week|month|year)\b/)?.[1];
+  const multiplier = PERIODS_PER_YEAR[period] ?? (/hour/i.test(salaryText) ? PERIODS_PER_YEAR.hour : 1);
+  return amount * multiplier;
+}
+
+// Make the conversion available to SQL so filtering keeps working with
+// pagination and the total count.
+db.function("annual_salary", { deterministic: true }, annualSalary);
+
+
+const SORT_ORDERS = {
+  newest: "created_at DESC, id DESC",
+  oldest: "created_at ASC, id ASC",
+  salary_desc: "annual_salary(salary) DESC NULLS LAST, created_at DESC, id DESC",
+  salary_asc: "annual_salary(salary) ASC NULLS LAST, created_at DESC, id DESC",
+};
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
 function isInvalidPositiveInteger(value) {
   return (
@@ -12,6 +47,7 @@ function isInvalidPositiveInteger(value) {
 
 function getJobs(req, res) {
   try {
+<<<<<<< HEAD
     const allowedParams = new Set([
   "search",
   "location",
@@ -20,6 +56,9 @@ function getJobs(req, res) {
   "page",
   "limit"
 ]);
+=======
+    const allowedParams = new Set(["search", "location", "category", "employment_type", "min_salary", "sort", "page", "limit"]);
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
     // Reject query parameters that are not supported
     const invalidParams = Object.keys(req.query).filter(
@@ -30,6 +69,11 @@ function getJobs(req, res) {
       return res.status(400).json({
         message: `Unsupported query parameter: ${invalidParams.join(", ")}`
       });
+    }
+
+    const sort = req.query.sort ?? "newest";
+    if (typeof sort !== "string" || !Object.hasOwn(SORT_ORDERS, sort)) {
+      return res.status(400).json({ message: "Unsupported sort order." });
     }
 
     // Validate search and filter inputs
@@ -81,6 +125,20 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
     message: "Limit must be an integer between 1 and 50."
   });
 }
+<<<<<<< HEAD
+=======
+
+    // Validate the minimum yearly salary
+    const minSalaryText = req.query.min_salary;
+    if (
+      minSalaryText !== undefined &&
+      (isInvalidPositiveInteger(minSalaryText) || Number(minSalaryText) > MAX_MIN_SALARY)
+    ) {
+      return res.status(400).json({
+        message: `min_salary must be a whole number between 1 and ${MAX_MIN_SALARY}.`
+      });
+    }
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
     const page = Number(pageText);
     const limit = Number(limitText);
@@ -128,6 +186,12 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
       params.push(filters.employment_type);
     }
 
+    // Filter by minimum yearly salary; jobs with no listed salary are excluded
+    if (minSalaryText !== undefined) {
+      whereSql += " AND annual_salary(salary) >= ?";
+      params.push(Number(minSalaryText));
+    }
+
     // Count matching open jobs before pagination
     const countResult = db.prepare(`
       SELECT COUNT(*) AS total
@@ -153,7 +217,7 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
         created_at
       FROM jobs
       ${whereSql}
-      ORDER BY created_at DESC, id DESC
+      ORDER BY ${SORT_ORDERS[sort]}
       LIMIT ? OFFSET ?
     `).all(...params, limit, offset);
 
@@ -212,6 +276,7 @@ function getJobById(req, res) {
 }
 
 module.exports = {
+  annualSalary,
   getJobs,
   getJobById
 };

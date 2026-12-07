@@ -20,6 +20,20 @@ const job = {
   created_at: "2026-10-02 09:00:00",
 };
 
+<<<<<<< HEAD
+=======
+const jobStats = {
+  jobId: 3,
+  views: 12,
+  applicants: 6,
+  competitionLevel: "Medium",
+  ratesAvailable: true,
+  responseRate: 67,
+  offerRate: 17,
+  minApplicationsForRates: 5,
+};
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 function renderPage(entry = "/jobs/3") {
   return render(
     <MemoryRouter initialEntries={[entry]}>
@@ -35,8 +49,17 @@ function mockGets({
   profile = { role: "JOB_SEEKER" },
   applications = [],
   savedJobs = [],
+<<<<<<< HEAD
 } = {}) {
   axios.get.mockImplementation((url) => {
+=======
+  stats = jobStats,
+} = {}) {
+  axios.get.mockImplementation((url) => {
+    if (typeof url === "string" && url.endsWith("/stats")) {
+      return Promise.resolve({ data: stats });
+    }
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     if (typeof url === "string" && url.startsWith("/api/jobs/")) {
       return Promise.resolve({ data: jobData });
     }
@@ -171,7 +194,12 @@ describe("JobDetails page", () => {
     await user.click(applyButton);
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+<<<<<<< HEAD
     expect(axios.post).not.toHaveBeenCalled();
+=======
+    // Only the background view count may be sent, never an application.
+    expect(axios.post).not.toHaveBeenCalledWith("/api/jobs/3/apply", expect.anything());
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   });
 
   it("lets a job seeker withdraw an application", async () => {
@@ -209,12 +237,26 @@ describe("JobDetails page", () => {
 
     const saveButton = await screen.findByRole("button", { name: "Save job" });
     await waitFor(() => expect(saveButton).toBeEnabled());
+<<<<<<< HEAD
     await user.click(saveButton);
     expect(axios.post).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
     await user.click(await screen.findByRole("button", { name: "☆ Favorite" }));
     expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/3/favorite", { isFavorite: true });
     expect(await screen.findByRole("button", { name: "★ Favorited" })).toHaveAttribute("aria-pressed", "true");
     await user.click(await screen.findByRole("button", { name: "Unsave job" }));
+=======
+    const heart = screen.getByRole("button", { name: "Favorite" });
+    expect(heart).toBeDisabled();
+    await user.click(saveButton);
+    expect(saveButton).toHaveTextContent("Saved");
+    expect(saveButton).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Favorite" })).toBe(heart);
+    expect(axios.post).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
+    await user.click(await screen.findByRole("button", { name: "Favorite" }));
+    expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/3/favorite", { isFavorite: true });
+    expect(await screen.findByRole("button", { name: "Unfavorite" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(await screen.findByRole("button", { name: "Saved" }));
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     expect(axios.delete).toHaveBeenCalledWith("/api/notifications/saved-jobs/3");
     expect(await screen.findByRole("button", { name: "Save job" })).toBeInTheDocument();
   });
@@ -228,4 +270,33 @@ describe("JobDetails page", () => {
     expect(await screen.findByText("Application deadline")).toBeInTheDocument();
     expect(screen.getByText(/Save this job to be reminded/)).toBeInTheDocument();
   });
+<<<<<<< HEAD
+=======
+
+  // US-16, Task 3.4
+  it("records a job seeker's view and shows the posting statistics", async () => {
+    mockGets();
+    renderPage();
+
+    expect(await screen.findByText("Medium competition")).toBeInTheDocument();
+    expect(axios.post).toHaveBeenCalledWith("/api/jobs/3/view");
+    expect(axios.get).toHaveBeenCalledWith("/api/jobs/3/stats");
+  });
+
+  it("shows statistics to visitors without recording a view", async () => {
+    mockGets({ profile: null });
+    renderPage();
+
+    expect(await screen.findByText("Medium competition")).toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalledWith("/api/jobs/3/view");
+  });
+
+  it("does not record recruiter views", async () => {
+    mockGets({ profile: { role: "RECRUITER" } });
+    renderPage();
+
+    expect(await screen.findByText("Medium competition")).toBeInTheDocument();
+    expect(axios.post).not.toHaveBeenCalledWith("/api/jobs/3/view");
+  });
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 });

@@ -90,6 +90,29 @@ describe("JobSearch page", () => {
     expect(first.getByText("Opened")).toBeInTheDocument();
   });
 
+<<<<<<< HEAD
+=======
+  it("toggles the saved job's heart without following the card link", async () => {
+    const user = userEvent.setup();
+    axios.get.mockImplementation(async (url) => {
+      if (url === "/api/jobs") {
+        return { data: { data: sampleJobs, pagination: { page: 1, totalPages: 1, total: 2 } } };
+      }
+      if (url === "/api/notifications/saved-jobs") return { data: [{ id: 1, is_favorite: 0 }] };
+      return { data: [] };
+    });
+    axios.patch.mockResolvedValue({ data: { isFavorite: true } });
+    renderPage();
+
+    const [savedHeart, unsavedHeart] = await screen.findAllByRole("button", { name: "Favorite" });
+    expect(unsavedHeart).toBeDisabled();
+    expect(savedHeart.closest("a")).toBeNull();
+    await user.click(savedHeart);
+    expect(axios.patch).toHaveBeenCalledWith("/api/notifications/saved-jobs/1/favorite", { isFavorite: true });
+    expect(await screen.findByRole("button", { name: "Unfavorite" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("shows a placeholder when a job has no salary", async () => {
     mockJobsResponse(sampleJobs);
     renderPage();
@@ -106,6 +129,21 @@ describe("JobSearch page", () => {
     expect(card).toHaveAttribute("href", "/jobs/2");
   });
 
+<<<<<<< HEAD
+=======
+  it("restores the sort from the URL and starts on page one after changing it", async () => {
+    mockJobsResponse(sampleJobs);
+    renderPage("/jobs?search=data&page=2&sort=oldest");
+    await screen.findByText("2 jobs found");
+    const sort = screen.getByLabelText("Sort by");
+    expect(sort).toHaveValue("oldest");
+    await userEvent.selectOptions(sort, "salary_desc");
+    expect(lastRequestParams()).toEqual({ search: "data", sort: "salary_desc", limit: "6" });
+    await userEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(lastRequestParams().sort).toBe("salary_desc");
+  });
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("uses singular wording for one result", async () => {
     mockJobsResponse([sampleJobs[0]]);
     renderPage();
@@ -147,6 +185,25 @@ describe("JobSearch page", () => {
     expect(lastRequestParams()).toEqual({ limit: "6" });
   });
 
+<<<<<<< HEAD
+=======
+  // US-05
+  it("sends the chosen minimum salary and keeps it in the URL", async () => {
+    const user = userEvent.setup();
+    mockJobsResponse(sampleJobs);
+    renderPage("/jobs?min_salary=60000");
+    await screen.findByText("2 jobs found");
+
+    expect(lastRequestParams()).toEqual({ min_salary: "60000", limit: "6" });
+    expect(screen.getByLabelText("Minimum salary")).toHaveValue("60000");
+
+    await user.selectOptions(screen.getByLabelText("Minimum salary"), "$100,000+");
+    await user.click(screen.getByRole("button", { name: "Search" }));
+
+    expect(lastRequestParams()).toEqual({ min_salary: "100000", limit: "6" });
+  });
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("loads filters from the URL and fills in the form", async () => {
     mockJobsResponse(sampleJobs);
     renderPage("/jobs?search=data&category=Data+Science");

@@ -52,6 +52,7 @@ function initializeDatabase() {
   makeResumeOptional(db);
   // Upgrade existing databases without deleting their data.
   ensureNotificationColumns(db);
+<<<<<<< HEAD
   addSeekerStatus(db);
   db.close();
 }
@@ -73,6 +74,21 @@ function addSeekerStatus(db) {
         'Rejected'
       ))
   `);
+=======
+  if (!getColumns(db, "profiles").includes("candidate_board_visible")) {
+    db.exec("ALTER TABLE profiles ADD COLUMN candidate_board_visible INTEGER NOT NULL DEFAULT 0 CHECK (candidate_board_visible IN (0, 1))");
+  }
+  dropSeekerStatus(db);
+  db.close();
+}
+
+// The personal seeker_status column belonged to a removed feature.
+// Drop it from local databases created before it was removed.
+function dropSeekerStatus(db) {
+  if (getColumns(db, "applications").includes("seeker_status")) {
+    db.exec("ALTER TABLE applications DROP COLUMN seeker_status");
+  }
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 }
 
 function makeResumeOptional(db) {

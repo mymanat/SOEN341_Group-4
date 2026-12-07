@@ -204,6 +204,21 @@ const getOwnProfile = (req, res) => {
   return res.status(200).json(profile);
 };
 
+const updateBoardVisibility = (req, res) => {
+  const { user_id, candidate_board_visible } = req.body || {};
+  if (req.session.role !== "JOB_SEEKER" || user_id !== req.session.userId) {
+    return res.status(403).json({ message: "Sign in again as this job seeker to change board visibility." });
+  }
+  if (typeof candidate_board_visible !== "boolean") {
+    return res.status(400).json({ message: "Choose whether to list this profile." });
+  }
+  const updated = db.prepare(
+    "UPDATE profiles SET candidate_board_visible = ? WHERE user_id = ? RETURNING candidate_board_visible"
+  ).get(Number(candidate_board_visible), req.session.userId);
+  if (!updated) return res.status(404).json({ message: "Profile not found." });
+  return res.json({ candidate_board_visible: Boolean(updated.candidate_board_visible) });
+};
+
 const updateProfile = (req, res) => {
   let { firstname, lastname, location, bio, skills, experience, education } =
     req.body;
@@ -225,6 +240,11 @@ const updateProfile = (req, res) => {
     });
   }
 
+  const visible = req.body.candidate_board_visible;
+  if (visible !== undefined && (typeof visible !== "boolean" || req.session.role !== "JOB_SEEKER")) {
+    return res.status(400).json({ message: "Invalid candidate board visibility setting" });
+  }
+
   // normalize input
   firstname = firstname.trim();
   lastname = lastname.trim();
@@ -238,7 +258,8 @@ const updateProfile = (req, res) => {
   db.prepare(
     `
         UPDATE profiles
-        SET first_name = ?, last_name = ?, location = ?, bio = ?, skills = ?, experience = ?, education = ?
+        SET first_name = ?, last_name = ?, location = ?, bio = ?, skills = ?, experience = ?, education = ?,
+            candidate_board_visible = COALESCE(?, candidate_board_visible)
         WHERE user_id = ?
     `,
   ).run(
@@ -249,50 +270,63 @@ const updateProfile = (req, res) => {
     skills,
     experience,
     education,
+    visible === undefined ? null : Number(visible),
     userId,
   );
 
   return res.status(200).json({ message: "Profile updated successfully" });
 };
 
+
 const getProfile = (req, res) => {
-  let { username } = req.params;
+  const { username } = req.params;
 
-  // check if user exists
-  const user = db
-    .prepare("SELECT * FROM profiles WHERE username = ?")
-    .get(username);
+  try {
+    const user = db
+      .prepare(`
+        SELECT *
+        FROM profiles
+        WHERE username = ?
+      `)
+      .get(username);
 
-  if (!user) {
-    return res.status(404).json({
-      message: "User not found",
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const isOwner = req.session.userId === user.user_id;
+
+    return res.status(200).json({
+      message: "Profile retrieved successfully",
+      user: {
+        username: user.username,
+        isOwner,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        location: user.location,
+        bio: user.bio,
+        skills: user.skills,
+        experience: user.experience,
+        education: user.education,
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({
+      message: "Failed to retrieve profile",
     });
   }
-
-  // check ownership
-  req.session.userId == user.user_id ? (isOwner = true) : (isOwner = false);
-
-  return res.status(200).json({
-    message: "Login successful",
-    user: {
-      user: user.userName,
-      isOwner: isOwner,
-      firstName: user.first_name,
-      lastName: user.last_name,
-      location: user.location,
-      bio: user.bio,
-      skills: user.skills,
-      experience: user.experience,
-      education: user.education,
-    },
-  });
 };
+
 
 module.exports = {
   register,
   login,
   logout,
   updateProfile,
+  updateBoardVisibility,
   getProfile,
   getOwnProfile,
 };

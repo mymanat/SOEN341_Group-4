@@ -12,11 +12,21 @@ const { updateApplicationStatus } =
 const { updateJobDeadline } =
   require("../controllers/recruiterDeadlineController");
 
+<<<<<<< HEAD
+=======
+const { listCandidates } = require("../controllers/candidateController");
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 const router = express.Router();
 
 // All routes require an authenticated recruiter
 router.use(requireAuth, requireRecruiter);
 
+<<<<<<< HEAD
+=======
+router.get("/candidates", listCandidates);
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 // Retrieve recruiter's job postings
 router.get("/jobs", getMyJobs);
 

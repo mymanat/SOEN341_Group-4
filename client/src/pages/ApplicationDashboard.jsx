@@ -9,6 +9,10 @@ import {
   dashboardStatusClass,
   filterAndSortApplications,
   formatAppliedDate,
+<<<<<<< HEAD
+=======
+  formatInterviewDate,
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   formatPeriod,
   summarizeStatusCounts,
 } from "../utils/dashboard";
@@ -112,6 +116,12 @@ function ApplicationHistory({ applications }) {
         <ul className="dash-history">
           {visible.map((application) => {
             const label = dashboardStatus(application.status);
+<<<<<<< HEAD
+=======
+            const interviewDate = application.status === "Interview"
+              ? formatInterviewDate(application.interview_at)
+              : "";
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
             return (
               <li key={application.id} className="dash-history-item">
                 <div className="dash-history-logo" aria-hidden="true">
@@ -124,6 +134,14 @@ function ApplicationHistory({ applications }) {
                   {application.company && (
                     <span className="dash-history-company">{application.company}</span>
                   )}
+<<<<<<< HEAD
+=======
+                  {interviewDate && (
+                    <span className="dash-history-interview">
+                      {`Interview: ${interviewDate}`}
+                    </span>
+                  )}
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
                 </div>
                 <span className="dash-history-date">
                   {`Applied ${formatAppliedDate(application.applied_at)}`}
@@ -182,7 +200,11 @@ function ApplicationDashboard() {
     <div className="dash-page">
       <header className="dash-header">
         <p className="dash-eyebrow">Job seeker</p>
+<<<<<<< HEAD
         <h1>Insights</h1>
+=======
+        <h1>Dashboard</h1>
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
         <p>Your application history and how your job search is going.</p>
       </header>
 

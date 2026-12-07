@@ -9,7 +9,11 @@ vi.mock("axios");
 
 const applications = [
   { id: 3, job_id: 7, job_title: "Data Analyst", company: "Laurentian Insights", status: "Rejected", applied_at: "2026-11-02 10:00:00" },
+<<<<<<< HEAD
   { id: 2, job_id: 2, job_title: "QA Tester", company: "Northwind Cloud", status: "Interview", applied_at: "2026-10-15 10:00:00" },
+=======
+  { id: 2, job_id: 2, job_title: "QA Tester", company: "Northwind Cloud", status: "Interview", interview_at: "2026-12-02T17:09:00.000Z", applied_at: "2026-10-15 10:00:00" },
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   { id: 1, job_id: 1, job_title: "Junior Developer", company: "Maple Tech", status: "Under Review", applied_at: "2026-10-10 10:00:00" },
 ];
 
@@ -132,6 +136,20 @@ describe("ApplicationDashboard history", () => {
     expect(screen.getAllByText(/^Applied /)).toHaveLength(3);
   });
 
+<<<<<<< HEAD
+=======
+  it("shows the scheduled interview date only for interview applications", async () => {
+    mockApi();
+    renderDashboard();
+    await screen.findByRole("link", { name: "QA Tester" });
+
+    const interviews = screen.getAllByText(/^Interview: /);
+    expect(interviews).toHaveLength(1);
+    expect(interviews[0]).toHaveTextContent(/Dec 2, 2026/);
+    expect(interviews[0].closest("li")).toHaveTextContent("QA Tester");
+  });
+
+>>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("sorts oldest first when asked", async () => {
     mockApi();
     const user = userEvent.setup();
