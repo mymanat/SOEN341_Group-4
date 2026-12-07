@@ -52,29 +52,6 @@ function initializeDatabase() {
   makeResumeOptional(db);
   // Upgrade existing databases without deleting their data.
   ensureNotificationColumns(db);
-<<<<<<< HEAD
-  addSeekerStatus(db);
-  db.close();
-}
-
-function addSeekerStatus(db) {
-  const columns = getColumns(db, "applications");
-  if (columns.length === 0 || columns.includes("seeker_status")) {
-    return;
-  }
-
-  db.exec(`
-    ALTER TABLE applications
-    ADD COLUMN seeker_status TEXT NOT NULL DEFAULT 'Applied'
-      CHECK (seeker_status IN (
-        'Applied',
-        'Under Review',
-        'Interview',
-        'Offered',
-        'Rejected'
-      ))
-  `);
-=======
   if (!getColumns(db, "profiles").includes("candidate_board_visible")) {
     db.exec("ALTER TABLE profiles ADD COLUMN candidate_board_visible INTEGER NOT NULL DEFAULT 0 CHECK (candidate_board_visible IN (0, 1))");
   }
@@ -88,7 +65,6 @@ function dropSeekerStatus(db) {
   if (getColumns(db, "applications").includes("seeker_status")) {
     db.exec("ALTER TABLE applications DROP COLUMN seeker_status");
   }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 }
 
 function makeResumeOptional(db) {

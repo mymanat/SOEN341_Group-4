@@ -16,10 +16,7 @@
 }
 
 .job-details-card {
-<<<<<<< HEAD
-=======
   position: relative;
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   background: white;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
@@ -112,8 +109,6 @@
   background: #eff6ff;
 }
 
-<<<<<<< HEAD
-=======
 .job-details-save[aria-pressed="true"] {
   background: #1d4ed8;
   border-color: #1d4ed8;
@@ -123,7 +118,6 @@
 .job-details-save[aria-pressed="true"]:hover:enabled { background: #1e40af; }
 .job-details-card:has(> .job-favorite) { padding-top: 40px; }
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 .job-details-save:disabled {
   opacity: 0.7;
   cursor: not-allowed;
@@ -419,8 +413,6 @@ dialog.apply-dialog {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-<<<<<<< HEAD
-=======
 
 /* US-17 — AI Cover Letter Assistant */
 
@@ -506,4 +498,3 @@ dialog.apply-dialog {
 .cover-letter-footer small {
   color: #64748b;
 }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7

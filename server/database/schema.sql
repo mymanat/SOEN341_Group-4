@@ -53,20 +53,6 @@ CREATE TABLE IF NOT EXISTS applications (
         )),
     
     interview_at TEXT,
-<<<<<<< HEAD
-
-    -- Personal tracking status. The job seeker can change this without
-    -- affecting the recruiter-managed status above.
-    seeker_status TEXT NOT NULL DEFAULT 'Applied'
-        CHECK (seeker_status IN (
-            'Applied',
-            'Under Review',
-            'Interview',
-            'Offered',
-            'Rejected'
-        )),
-=======
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
     applied_at DATETIME DEFAULT CURRENT_TIMESTAMP,
 
@@ -162,8 +148,6 @@ ON notifications(user_id, created_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_unread
 ON notifications(user_id, is_read);
 
-<<<<<<< HEAD
-=======
 -- US-16: job posting statistics.
 -- One row per job seeker per job, so views count unique viewers.
 -- initDB re-applies this file on startup, so existing databases gain these
@@ -185,7 +169,6 @@ ON applications(job_id, status);
 CREATE INDEX IF NOT EXISTS idx_status_history_application_status
 ON application_status_history(application_id, status);
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 CREATE TABLE IF NOT EXISTS resume_feedbacks (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     resume_id INTEGER NOT NULL,
@@ -201,8 +184,6 @@ CREATE TABLE IF NOT EXISTS resume_feedbacks (
 
 CREATE INDEX IF NOT EXISTS idx_resume_feedbacks_user
 ON resume_feedbacks(user_id, created_at DESC);
-<<<<<<< HEAD
-=======
 
 -- US-17: AI-generated cover letters
 
@@ -263,4 +244,3 @@ AND NOT EXISTS (
 BEGIN
     SELECT RAISE(ABORT, 'Resume does not belong to user');
 END;
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7

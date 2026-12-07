@@ -1,15 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-<<<<<<< HEAD
-import axios from "axios";
-import { applicationStatusLabel, formatPostedDate, formatTimestamp } from "../utils/jobs";
-=======
 import { displaySalary } from "../utils/salary";
 import FavoriteButton from "../components/FavoriteButton";
 import axios from "axios";
 import { applicationStatusLabel, formatPostedDate, formatTimestamp } from "../utils/jobs";
 import JobStats from "../components/JobStats";
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 import "./JobDetails.css";
 
 function FloatingDialog({ titleId, onClose, children }) {
@@ -63,8 +58,6 @@ function JobDetails() {
   const [showApplyDialog, setShowApplyDialog] = useState(false);
   const [showWithdrawDialog, setShowWithdrawDialog] = useState(false);
   const [coverLetter, setCoverLetter] = useState("");
-<<<<<<< HEAD
-=======
   const [includeResume, setIncludeResume] =
   useState(false);
 
@@ -78,7 +71,6 @@ const [hasCoverLetterDraft, setHasCoverLetterDraft] =
   useState(false);
 
 const isCoverLetterBusy = Boolean(coverLetterAction);
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   const [attachResume, setAttachResume] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
@@ -210,14 +202,6 @@ const isCoverLetterBusy = Boolean(coverLetterAction);
   }, [id, isAuthenticated, viewerRole]);
 
   function closeApplyDialog() {
-<<<<<<< HEAD
-    if (isSubmitting) return;
-    setShowApplyDialog(false);
-    setApplyError("");
-    setCoverLetter("");
-    setAttachResume(false);
-  }
-=======
   if (isSubmitting || isCoverLetterBusy) return;
 
   setShowApplyDialog(false);
@@ -229,7 +213,6 @@ const isCoverLetterBusy = Boolean(coverLetterAction);
   setCoverLetterMessage("");
   setHasCoverLetterDraft(false);
 }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
   function closeWithdrawDialog() {
     if (isWithdrawing) return;
@@ -278,13 +261,9 @@ const isCoverLetterBusy = Boolean(coverLetterAction);
       navigate("/login", { state: { from: `/jobs/${id}` } });
       return;
     }
-<<<<<<< HEAD
-
-=======
     setIncludeResume(false);
     setCoverLetterMessage("");
     setHasCoverLetterDraft(false);
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     setShowApplyDialog(true);
   }
 
@@ -308,10 +287,6 @@ const isCoverLetterBusy = Boolean(coverLetterAction);
     }
   }
 
-<<<<<<< HEAD
-  async function handleConfirmApply(event) {
-    event.preventDefault();
-=======
 async function handleCoverLetterAction(action) {
   if (isCoverLetterBusy || isSubmitting) return;
 
@@ -407,7 +382,6 @@ async function handleCoverLetterAction(action) {
   async function handleConfirmApply(event) {
     event.preventDefault();
       if (isCoverLetterBusy || isSubmitting) return;
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     setApplyError("");
     setIsSubmitting(true);
 
@@ -494,8 +468,6 @@ async function handleCoverLetterAction(action) {
       )}
 
       <div className="job-details-card">
-<<<<<<< HEAD
-=======
         {seekerCanSave && (
           <FavoriteButton
             pressed={jobFavorited}
@@ -504,7 +476,6 @@ async function handleCoverLetterAction(action) {
             onClick={toggleFavorite}
           />
         )}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
         <div className="job-details-header">
           <div className="job-details-logo">
             {job.company?.[0]?.toUpperCase()}
@@ -547,29 +518,6 @@ async function handleCoverLetterAction(action) {
           )}
 
           {viewerRole === "JOB_SEEKER" && (
-<<<<<<< HEAD
-            <>
-              <button
-                type="button"
-                className="job-details-save"
-                onClick={toggleSavedJob}
-                disabled={!saveChecked || isSaving}
-              >
-                {jobSaved ? "Unsave job" : "Save job"}
-              </button>
-              {jobSaved && (
-                <button
-                  type="button"
-                  className="job-details-save"
-                  onClick={toggleFavorite}
-                  disabled={isSaving}
-                  aria-pressed={jobFavorited}
-                >
-                  {jobFavorited ? "★ Favorited" : "☆ Favorite"}
-                </button>
-              )}
-            </>
-=======
             <button
               type="button"
               className="job-details-save"
@@ -579,7 +527,6 @@ async function handleCoverLetterAction(action) {
             >
               {jobSaved ? "Saved" : "Save job"}
             </button>
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
           )}
         </div>
 
@@ -598,11 +545,7 @@ async function handleCoverLetterAction(action) {
           </div>
           <div>
             <span>Salary</span>
-<<<<<<< HEAD
-            <strong>{job.salary || "Not listed"}</strong>
-=======
             <strong>{displaySalary(job.salary) || "Not listed"}</strong>
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
           </div>
           {job.application_deadline && (
             <div>
@@ -630,8 +573,6 @@ async function handleCoverLetterAction(action) {
           <p>{job.requirements || "No specific requirements listed."}</p>
         </section>
 
-<<<<<<< HEAD
-=======
         {authChecked && (
           <JobStats
             jobId={id}
@@ -640,7 +581,6 @@ async function handleCoverLetterAction(action) {
           />
         )}
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
         <p className="job-details-date">{formatPostedDate(job.created_at)}</p>
       </div>
 
@@ -682,18 +622,6 @@ async function handleCoverLetterAction(action) {
           </p>
 
           <form onSubmit={handleConfirmApply}>
-<<<<<<< HEAD
-            <label htmlFor="coverLetter">Cover letter (optional)</label>
-            <textarea
-              id="coverLetter"
-              name="coverLetter"
-              rows="5"
-              maxLength="2000"
-              value={coverLetter}
-              onChange={(event) => setCoverLetter(event.target.value)}
-              placeholder="Add a short note to the recruiter"
-            />
-=======
             <div className="ai-cover-letter-panel">
               <h3>AI Cover Letter Assistant</h3>
 
@@ -813,7 +741,6 @@ async function handleCoverLetterAction(action) {
                 : "Save draft"}
             </button>
           </div>
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
             <label className="apply-resume-option">
               <input
@@ -838,22 +765,14 @@ async function handleCoverLetterAction(action) {
                 type="button"
                 className="apply-dialog-cancel"
                 onClick={closeApplyDialog}
-<<<<<<< HEAD
-                disabled={isSubmitting}
-=======
                 disabled={isSubmitting || isCoverLetterBusy}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 className="apply-dialog-submit"
-<<<<<<< HEAD
-                disabled={isSubmitting}
-=======
                 disabled={isSubmitting || isCoverLetterBusy}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
               >
                 {isSubmitting ? "Submitting..." : "Submit application"}
               </button>

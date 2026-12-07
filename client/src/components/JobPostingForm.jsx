@@ -2,20 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import { CATEGORIES, EMPLOYMENT_TYPES } from "../utils/jobs";
-<<<<<<< HEAD
-=======
 import { AMOUNT_PATTERN, PAY_FREQUENCIES, formatSalary, parseSalary } from "../utils/salary";
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 import "../pages/RecruiterDashboard.css";
 import "../pages/CreateJob.css";
 
 const INITIAL_FORM = {
   title: "", company: "", location: "", employment_type: "",
-<<<<<<< HEAD
-  category: "", salary: "", description: "", requirements: "",
-=======
   category: "", description: "", requirements: "",
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 };
 
 function JobPostingForm({ job }) {
@@ -26,13 +19,10 @@ function JobPostingForm({ job }) {
   const [form, setForm] = useState(() => Object.fromEntries(
     Object.keys(INITIAL_FORM).map((field) => [field, job?.[field] ?? ""]),
   ));
-<<<<<<< HEAD
-=======
   const existingSalary = parseSalary(job?.salary);
   const [amount, setAmount] = useState(existingSalary?.amount ?? "");
   const [frequency, setFrequency] = useState(existingSalary?.frequency ?? "");
   const [keepLegacySalary, setKeepLegacySalary] = useState(Boolean(job?.salary && !existingSalary));
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -50,8 +40,6 @@ function JobPostingForm({ job }) {
       setErrorMessage("Enter a job title, company name, and description. These fields cannot be blank.");
       return;
     }
-<<<<<<< HEAD
-=======
     payload.salary = keepLegacySalary ? job.salary : "";
     if (amount) {
       if (!new RegExp(`^${AMOUNT_PATTERN}$`).test(amount) || !Object.hasOwn(PAY_FREQUENCIES, frequency)) {
@@ -60,7 +48,6 @@ function JobPostingForm({ job }) {
       }
       payload.salary = formatSalary(amount, frequency);
     }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     setIsSubmitting(true);
     try {
       if (isEditing) {
@@ -135,13 +122,6 @@ function JobPostingForm({ job }) {
                 {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
             </div>
-<<<<<<< HEAD
-            <div className="create-job-field">
-              <label htmlFor="job-salary">Salary</label>
-              <input id="job-salary" name="salary" value={form.salary} onChange={handleChange} placeholder="e.g. CAD 65,000–80,000 / year" maxLength={100} aria-describedby="salary-hint" />
-              <span id="salary-hint" className="create-job-hint">Include the currency and pay period.</span>
-            </div>
-=======
             {keepLegacySalary ? (
               <div className="create-job-field">
                 <span>Salary</span>
@@ -170,7 +150,6 @@ function JobPostingForm({ job }) {
                 </div>
               </div>
             )}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
           </div>
         </fieldset>
         <fieldset className="create-job-fields" disabled={isSubmitting}>

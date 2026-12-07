@@ -81,10 +81,7 @@ describe("Home page applications", () => {
     expect(screen.getByText("Laurentian Insights")).toBeInTheDocument();
 
     const analyst = applicationCard("Data Analyst");
-<<<<<<< HEAD
-=======
     expect(within(analyst).queryByText(/^status$/i)).not.toBeInTheDocument();
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     expect(within(analyst).getByLabelText("Status for Data Analyst")).toHaveTextContent(
       "Under Review",
     );

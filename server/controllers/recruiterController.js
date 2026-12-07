@@ -11,12 +11,9 @@ const FIELD_LIMITS = {
   requirements: 3000,
 };
 
-<<<<<<< HEAD
-=======
 const CAD_SALARY = /^CAD (?:0|[1-9]\d{0,2}(?:,\d{3})*)(?:\.\d{2})? \/ (?:hour|week|2 weeks|month|year)$/;
 const SALARY_ERROR = "Enter a CAD amount and select a supported pay frequency.";
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 function readPostingField(body, field, required) {
   const value = body?.[field];
   if (value == null || value === "") {
@@ -71,15 +68,12 @@ const updateJob = (req, res) => {
   if (error) return res.status(400).json({ message: error });
 
   try {
-<<<<<<< HEAD
-=======
     if (posting.salary && !CAD_SALARY.test(posting.salary)) {
       const current = db.prepare("SELECT salary FROM jobs WHERE id = ? AND recruiter_id = ?")
         .get(jobId, req.session.userId);
       if (!current) return res.status(404).json({ message: "Job not found" });
       if (current.salary !== posting.salary) return res.status(400).json({ message: SALARY_ERROR });
     }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     const result = db.prepare(`
       UPDATE jobs SET
         title = ?, company = ?, location = ?, employment_type = ?,
@@ -169,12 +163,9 @@ const createJob = (req, res) => {
   if (error) return res.status(400).json({ message: error });
 
   try {
-<<<<<<< HEAD
-=======
     if (posting.salary && !CAD_SALARY.test(posting.salary)) {
       return res.status(400).json({ message: SALARY_ERROR });
     }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     const result = db.prepare(`
       INSERT INTO jobs (
         recruiter_id, title, company, location, employment_type,
@@ -206,30 +197,13 @@ const updateJobStatus = (req, res) => {
   if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(jobId)) {
     return res.status(400).json({ message: "Invalid job ID" });
   }
-<<<<<<< HEAD
-  if (req.body?.status !== "CLOSED") {
-    return res.status(400).json({ message: "Status must be CLOSED" });
-=======
   const status = req.body?.status;
   if (status !== "OPEN" && status !== "CLOSED") {
     return res.status(400).json({ message: "Status must be OPEN or CLOSED" });
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   }
 
   try {
     const result = db.prepare(`
-<<<<<<< HEAD
-      UPDATE jobs SET status = 'CLOSED'
-      WHERE id = ? AND recruiter_id = ?
-    `).run(jobId, req.session.userId);
-    if (result.changes === 0) {
-      return res.status(404).json({ message: "Job not found" });
-    }
-    return res.status(200).json({ message: "Job posting closed", jobId, status: "CLOSED" });
-  } catch (error) {
-    console.error("Error closing job posting:", error);
-    return res.status(500).json({ message: "Unable to close your posting" });
-=======
       UPDATE jobs SET status = ?
       WHERE id = ? AND recruiter_id = ?
     `).run(status, jobId, req.session.userId);
@@ -240,7 +214,6 @@ const updateJobStatus = (req, res) => {
   } catch (error) {
     console.error("Error updating job status:", error);
     return res.status(500).json({ message: "Unable to update the posting status" });
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   }
 };
 

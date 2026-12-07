@@ -78,8 +78,6 @@
   .recruiter-filter { width: 100%; }
   .recruiter-filter select { flex: 1; }
 }
-<<<<<<< HEAD
-=======
 
 .recruiter-cover-letter {
   margin: 16px 0 20px;
@@ -104,4 +102,3 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7

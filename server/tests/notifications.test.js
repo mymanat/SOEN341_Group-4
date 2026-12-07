@@ -10,10 +10,7 @@ const notificationRoutes = require("../routes/notifications");
 const applicationRoutes = require("../routes/applications");
 const recruiterRoutes = require("../routes/recruiter");
 const { generateDeadlineReminders } = require("../services/reminderService");
-<<<<<<< HEAD
-=======
 const { formatDateTime } = require("../services/dateFormat");
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
 let recruiterId;
 let seekerId;
@@ -157,9 +154,6 @@ describe("Recruiter status updates and interview invitations", () => {
     expect(response.status).toBe(200);
     const note = db.prepare("SELECT * FROM notifications WHERE user_id = ?").get(seekerId);
     expect(note.type).toBe("INTERVIEW_INVITATION");
-<<<<<<< HEAD
-    expect(note.message).toContain(interviewAt);
-=======
     expect(note.message).toContain(formatDateTime(interviewAt));
     expect(note.message).not.toContain(interviewAt);
   });
@@ -167,7 +161,6 @@ describe("Recruiter status updates and interview invitations", () => {
   it("formats interview times as readable text", () => {
     expect(formatDateTime("2026-12-02T17:09:00.000Z"))
       .toBe("Wednesday, December 2, 2026 at 12:09 PM EST");
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   });
 
   it("rejects a past interview time without changing the application", async () => {

@@ -62,12 +62,8 @@ Himesh Premalal:
 
 Sprint 3:
 Ethan Rahal:
-<<<<<<< HEAD
-- Responsible for Recruiter Application Management (US-12), including application tracking workflows, stage transition logic, and applicant review dashboard tables.
-=======
 - Implemented Favourite Job Postings (US-08) with full acceptance test documentation.
 - Added validation test coverage for Recruiter Application Management (US-12).
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
 Hichem Sehabi:
 - Completed recruiter job posting management (US-09) started in Sprint 2, adding posting editing and fixing the closing endpoint with recruiter ownership checks (PR #572).
@@ -90,8 +86,6 @@ Mymanat Mohammed & Louis Racine:
 Himesh Premalal:
 - Implemented AI-Assisted Resume Feedback (US-15) backend service, controllers, routes, frontend dropzone/report card UI, and Vitest unit testing suite.
 - Maintained meeting minutes and compiled the Sprint 3 summary report and documentation.
-<<<<<<< HEAD
-=======
 
 Sprint 4:
 David Chinnam:
@@ -123,4 +117,3 @@ Mymanat Mohammed:
 Himesh Premalal:
 - Finalized AI-Assisted Resume Feedback (US-15).
 - Maintained all team Meeting Minutes, audited the Product Backlog, and compiled the Sprint 4 Summary Report and documentation.
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7

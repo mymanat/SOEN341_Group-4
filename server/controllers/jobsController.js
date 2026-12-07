@@ -1,7 +1,5 @@
 const db = require("../config/db");
 
-<<<<<<< HEAD
-=======
 // Annual equivalents assume a 40-hour week and 52 weeks per year.
 const PERIODS_PER_YEAR = { hour: 2080, hr: 2080, week: 52, "2 weeks": 26, month: 12, year: 1 };
 const MAX_MIN_SALARY = 10000000;
@@ -34,7 +32,6 @@ const SORT_ORDERS = {
   salary_desc: "annual_salary(salary) DESC NULLS LAST, created_at DESC, id DESC",
   salary_asc: "annual_salary(salary) ASC NULLS LAST, created_at DESC, id DESC",
 };
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
 function isInvalidPositiveInteger(value) {
   return (
@@ -47,18 +44,7 @@ function isInvalidPositiveInteger(value) {
 
 function getJobs(req, res) {
   try {
-<<<<<<< HEAD
-    const allowedParams = new Set([
-  "search",
-  "location",
-  "category",
-  "employment_type",
-  "page",
-  "limit"
-]);
-=======
     const allowedParams = new Set(["search", "location", "category", "employment_type", "min_salary", "sort", "page", "limit"]);
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
     // Reject query parameters that are not supported
     const invalidParams = Object.keys(req.query).filter(
@@ -125,8 +111,6 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
     message: "Limit must be an integer between 1 and 50."
   });
 }
-<<<<<<< HEAD
-=======
 
     // Validate the minimum yearly salary
     const minSalaryText = req.query.min_salary;
@@ -138,7 +122,6 @@ if (isInvalidPositiveInteger(limitText) || Number(limitText) > 50) {
         message: `min_salary must be a whole number between 1 and ${MAX_MIN_SALARY}.`
       });
     }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
     const page = Number(pageText);
     const limit = Number(limitText);

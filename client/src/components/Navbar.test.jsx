@@ -142,38 +142,24 @@ describe("Navbar logout", () => {
     await waitFor(() => expect(axios.get).toHaveBeenCalledWith("/api/auth/profile"));
     expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Get Started" })).toBeInTheDocument();
-<<<<<<< HEAD
-=======
     expect(screen.queryByRole("link", { name: "Resume" })).not.toBeInTheDocument();
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     expect(screen.queryByRole("button", { name: "Logout" })).not.toBeInTheDocument();
   });
 });
 
 describe("Navbar dashboard link", () => {
-<<<<<<< HEAD
-  it("shows Insights to job seekers", async () => {
-=======
   it("links job seekers to their dashboard", async () => {
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     axios.get.mockImplementation((url) => {
       if (url === "/api/auth/profile") return Promise.resolve({ data: { role: "JOB_SEEKER" } });
       return Promise.resolve({ data: { unreadCount: 0, notifications: [], hasMore: false } });
     });
     renderNavbar();
 
-<<<<<<< HEAD
-    expect(await screen.findByRole("link", { name: "Insights" })).toHaveAttribute("href", "/dashboard");
-  });
-
-  it("does not show Insights to recruiters or guests", async () => {
-=======
     expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "Resume" })).toHaveAttribute("href", "/resume");
   });
 
   it("links recruiters only to the recruiter dashboard", async () => {
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     axios.get.mockImplementation((url) => {
       if (url === "/api/auth/profile") return Promise.resolve({ data: { role: "RECRUITER" } });
       return Promise.resolve({ data: { unreadCount: 0, notifications: [], hasMore: false } });
@@ -181,11 +167,7 @@ describe("Navbar dashboard link", () => {
     renderNavbar();
 
     expect(await screen.findByRole("link", { name: "Dashboard" })).toHaveAttribute("href", "/recruiter/dashboard");
-<<<<<<< HEAD
-    expect(screen.queryByRole("link", { name: "Insights" })).not.toBeInTheDocument();
-=======
     expect(screen.getAllByRole("link", { name: "Dashboard" })).toHaveLength(1);
     expect(screen.queryByRole("link", { name: "Resume" })).not.toBeInTheDocument();
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   });
 });

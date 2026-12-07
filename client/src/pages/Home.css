@@ -146,25 +146,6 @@
   color: #991b1b;
 }
 
-<<<<<<< HEAD
-.home-status-group {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.home-status-caption {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #6b7280;
-}
-
-=======
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 .home-cancel {
   flex-shrink: 0;
   border: 1px solid #fecaca;
@@ -181,29 +162,11 @@
   background: #fef2f2;
 }
 
-<<<<<<< HEAD
-.home-favorite {
-  flex-shrink: 0;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 8px 14px;
-  background: #fff;
-  color: #1d4ed8;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.home-favorite:hover:not(:disabled) { background: #eff6ff; }
-.home-favorite:disabled { opacity: 0.7; cursor: not-allowed; }
-
-=======
 .home-application.home-saved-job {
   position: relative;
   padding-right: 48px;
 }
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 .home-cancel:disabled {
   opacity: 0.7;
   cursor: not-allowed;

@@ -99,11 +99,7 @@ function DeadlineEditor({ job, disabled, onUpdated }) {
   );
 }
 
-<<<<<<< HEAD
-function PostingActions({ job, isBusy, onRequestClose }) {
-=======
 function PostingActions({ job, isBusy, onRequestClose, onStatusChange }) {
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   return (
     <div className="recruiter-posting-actions">
       <Link className="recruiter-text-link" to={`/recruiter/jobs/${job.id}/edit`}>Edit posting</Link>
@@ -112,27 +108,18 @@ function PostingActions({ job, isBusy, onRequestClose, onStatusChange }) {
           <Link className="recruiter-text-link" to={`/jobs/${job.id}`}>View posting</Link>
           <button className="recruiter-button recruiter-button-secondary" disabled={isBusy} onClick={() => onRequestClose(job.id)}>Close posting</button>
         </>
-<<<<<<< HEAD
-      ) : <span>No longer accepting applications</span>}
-=======
       ) : (
         <button className="recruiter-button recruiter-button-primary" disabled={isBusy}
           onClick={() => { void onStatusChange(job, "OPEN"); }}>
           Reopen posting
         </button>
       )}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     </div>
   );
 }
 
-<<<<<<< HEAD
-function PostingCard({ job, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
-  const isBusy = closingId !== null;
-=======
 function PostingCard({ job, confirmId, updatingJobId, onRequestClose, onCancel, onStatusChange, onDeadlineUpdated }) {
   const isBusy = updatingJobId !== null;
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   const statusClass = job.status === "OPEN" ? "recruiter-status-open" : "recruiter-status-closed";
   const statusLabel = STATUS_LABELS[job.status] || job.status;
   const metadata = [
@@ -163,11 +150,7 @@ function PostingCard({ job, confirmId, updatingJobId, onRequestClose, onCancel, 
       )}
       <div className="recruiter-posting-footer">
         <span>{formatPostedDate(job.created_at)}</span>
-<<<<<<< HEAD
-        <PostingActions job={job} isBusy={isBusy} onRequestClose={onRequestClose} />
-=======
         <PostingActions job={job} isBusy={isBusy} onRequestClose={onRequestClose} onStatusChange={onStatusChange} />
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
       </div>
       {confirmId === job.id && (
         <fieldset className="recruiter-confirm" disabled={isBusy}>
@@ -175,13 +158,8 @@ function PostingCard({ job, confirmId, updatingJobId, onRequestClose, onCancel, 
           <p>Close this posting? It will stop accepting new applications.</p>
           <div className="recruiter-posting-actions">
             <button className="recruiter-button recruiter-button-secondary" onClick={onCancel}>Keep open</button>
-<<<<<<< HEAD
-            <button className="recruiter-button recruiter-button-primary" onClick={() => { void onClose(job); }}>
-              {closingId === job.id ? "Closing..." : "Confirm close"}
-=======
             <button className="recruiter-button recruiter-button-primary" onClick={() => { void onStatusChange(job, "CLOSED"); }}>
               {updatingJobId === job.id ? "Closing..." : "Confirm close"}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
             </button>
           </div>
         </fieldset>
@@ -236,9 +214,6 @@ function ApplicationCard({ application, disabled, onUpdated }) {
       {application.interview_at && (
         <p className="recruiter-deadline-note">{`Interview ${formatTimestamp(application.interview_at)}`}</p>
       )}
-<<<<<<< HEAD
-      {application.cover_letter && <p className="recruiter-description">{application.cover_letter}</p>}
-=======
       {application.cover_letter && (
   <details className="recruiter-cover-letter">
     <summary>View cover letter</summary>
@@ -248,7 +223,6 @@ function ApplicationCard({ application, disabled, onUpdated }) {
     </p>
   </details>
 )}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
       <form className="recruiter-application-form" onSubmit={(event) => { void save(event); }}>
         <label htmlFor={`status-${application.id}`}>
           {`Status for ${name}`}
@@ -318,11 +292,7 @@ function ApplicationsSection({ applications, errorMessage, disabled, onRetry, on
   );
 }
 
-<<<<<<< HEAD
-function PostingOverview({ jobs, filter, onFilterChange, confirmId, closingId, onRequestClose, onCancel, onClose, onDeadlineUpdated }) {
-=======
 function PostingOverview({ jobs, filter, onFilterChange, confirmId, updatingJobId, onRequestClose, onCancel, onStatusChange, onDeadlineUpdated }) {
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   const visibleJobs = jobs.filter((job) => filter === "ALL" || job.status === filter);
   const openCount = jobs.filter((job) => job.status === "OPEN").length;
   const closedCount = jobs.filter((job) => job.status === "CLOSED").length;
@@ -331,13 +301,8 @@ function PostingOverview({ jobs, filter, onFilterChange, confirmId, updatingJobI
     postings = (
       <div className="recruiter-postings">
         {visibleJobs.map((job) => (
-<<<<<<< HEAD
-          <PostingCard key={job.id} job={job} confirmId={confirmId} closingId={closingId}
-            onRequestClose={onRequestClose} onCancel={onCancel} onClose={onClose}
-=======
           <PostingCard key={job.id} job={job} confirmId={confirmId} updatingJobId={updatingJobId}
             onRequestClose={onRequestClose} onCancel={onCancel} onStatusChange={onStatusChange}
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
             onDeadlineUpdated={onDeadlineUpdated} />
         ))}
       </div>
@@ -382,11 +347,7 @@ function RecruiterDashboard() {
   const [attempt, setAttempt] = useState(0);
   const [filter, setFilter] = useState("ALL");
   const [confirmId, setConfirmId] = useState(null);
-<<<<<<< HEAD
-  const [closingId, setClosingId] = useState(null);
-=======
   const [updatingJobId, setUpdatingJobId] = useState(null);
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   const [actionError, setActionError] = useState("");
 
   useEffect(() => {
@@ -470,17 +431,6 @@ function RecruiterDashboard() {
     setSuccessMessage(applicationDeadline ? "Application deadline saved." : "Application deadline removed.");
   };
 
-<<<<<<< HEAD
-  const closeJob = async (job) => {
-    setClosingId(job.id);
-    setActionError("");
-    setSuccessMessage("");
-    try {
-      await axios.patch(`/api/recruiter/jobs/${job.id}/status`, { status: "CLOSED" });
-      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: "CLOSED" } : item));
-      setConfirmId(null);
-      setSuccessMessage(`"${job.title}" is now closed.`);
-=======
   const changeJobStatus = async (job, status) => {
     setUpdatingJobId(job.id);
     setActionError("");
@@ -490,38 +440,24 @@ function RecruiterDashboard() {
       setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status } : item));
       setConfirmId(null);
       setSuccessMessage(`"${job.title}" is now ${STATUS_LABELS[status].toLowerCase()}.`);
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     } catch (error) {
       if (error.response?.status === 401) {
         navigate("/login", { replace: true });
         return;
       }
-<<<<<<< HEAD
-      setActionError("We could not close this posting. Please try again.");
-    } finally {
-      setClosingId(null);
-=======
       setActionError(`We could not ${status === "OPEN" ? "reopen" : "close"} this posting. Please try again.`);
     } finally {
       setUpdatingJobId(null);
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     }
   };
 
   let content = (
     <>
       <ApplicationsSection applications={applications} errorMessage={applicationsError}
-<<<<<<< HEAD
-        disabled={closingId !== null} onRetry={retry} onUpdated={updateApplication} />
-      <PostingOverview jobs={jobs} filter={filter} onFilterChange={changeFilter}
-        confirmId={confirmId} closingId={closingId} onRequestClose={requestClose}
-        onCancel={cancelClose} onClose={closeJob} onDeadlineUpdated={updateDeadline} />
-=======
         disabled={updatingJobId !== null} onRetry={retry} onUpdated={updateApplication} />
       <PostingOverview jobs={jobs} filter={filter} onFilterChange={changeFilter}
         confirmId={confirmId} updatingJobId={updatingJobId} onRequestClose={requestClose}
         onCancel={cancelClose} onStatusChange={changeJobStatus} onDeadlineUpdated={updateDeadline} />
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
     </>
   );
   if (loading) {

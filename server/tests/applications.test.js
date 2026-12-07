@@ -249,8 +249,6 @@ describe("US-07 — GET /api/applications/me", () => {
     expect(response.body[0].status).toBe("Under Review");
   });
 
-<<<<<<< HEAD
-=======
   it("includes the scheduled interview time", async () => {
     const id = insertApplication({ jobId: 1, status: "Interview" });
     db.prepare("UPDATE applications SET interview_at = ? WHERE id = ?")
@@ -260,7 +258,6 @@ describe("US-07 — GET /api/applications/me", () => {
     expect(response.body[0].interview_at).toBe("2026-12-02T17:09:00.000Z");
   });
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("filters applications by status", async () => {
     insertApplication({ jobId: 1, status: "Applied" });
     insertApplication({ jobId: 2, status: "Interview" });

@@ -90,8 +90,6 @@ describe("JobSearch page", () => {
     expect(first.getByText("Opened")).toBeInTheDocument();
   });
 
-<<<<<<< HEAD
-=======
   it("toggles the saved job's heart without following the card link", async () => {
     const user = userEvent.setup();
     axios.get.mockImplementation(async (url) => {
@@ -112,7 +110,6 @@ describe("JobSearch page", () => {
     expect(await screen.findByRole("button", { name: "Unfavorite" })).toHaveAttribute("aria-pressed", "true");
   });
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("shows a placeholder when a job has no salary", async () => {
     mockJobsResponse(sampleJobs);
     renderPage();
@@ -129,8 +126,6 @@ describe("JobSearch page", () => {
     expect(card).toHaveAttribute("href", "/jobs/2");
   });
 
-<<<<<<< HEAD
-=======
   it("restores the sort from the URL and starts on page one after changing it", async () => {
     mockJobsResponse(sampleJobs);
     renderPage("/jobs?search=data&page=2&sort=oldest");
@@ -143,7 +138,6 @@ describe("JobSearch page", () => {
     expect(lastRequestParams().sort).toBe("salary_desc");
   });
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("uses singular wording for one result", async () => {
     mockJobsResponse([sampleJobs[0]]);
     renderPage();
@@ -185,8 +179,6 @@ describe("JobSearch page", () => {
     expect(lastRequestParams()).toEqual({ limit: "6" });
   });
 
-<<<<<<< HEAD
-=======
   // US-05
   it("sends the chosen minimum salary and keeps it in the URL", async () => {
     const user = userEvent.setup();
@@ -203,7 +195,6 @@ describe("JobSearch page", () => {
     expect(lastRequestParams()).toEqual({ min_salary: "100000", limit: "6" });
   });
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("loads filters from the URL and fills in the form", async () => {
     mockJobsResponse(sampleJobs);
     renderPage("/jobs?search=data&category=Data+Science");

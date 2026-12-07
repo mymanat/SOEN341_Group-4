@@ -11,11 +11,7 @@
 .create-job-field textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
 .create-job-field input:focus, .create-job-field select:focus, .create-job-field textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
 .create-job-fields:disabled { opacity: 0.7; }
-<<<<<<< HEAD
-.create-job-hint { color: #6b7280; font-size: 13px; line-height: 1.5; }
-=======
 .create-job-salary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 .create-job-footer { border-top: 1px solid #e5e7eb; padding-top: 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
 .create-job-footer p { margin: 0; max-width: 300px; color: #6b7280; font-size: 14px; line-height: 1.6; }
 .create-job-actions { display: flex; gap: 12px; }

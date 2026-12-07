@@ -1,14 +1,10 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import request from "supertest";
-<<<<<<< HEAD
-import { setupDatabase, createApp, OPEN_JOB_COUNT } from "./helpers/testApp";
-=======
 import { createRequire } from "node:module";
 import { db, setupDatabase, createApp, OPEN_JOB_COUNT } from "./helpers/testApp";
 
 const require = createRequire(import.meta.url);
 const { annualSalary } = require("../controllers/jobsController");
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
 
 let app;
 
@@ -216,8 +212,6 @@ describe("GET /api/jobs - sorting and pagination", () => {
     ]);
   });
 
-<<<<<<< HEAD
-=======
   it("sorts oldest first before paginating", async () => {
     const result = await request(app).get("/api/jobs").query({ sort: "oldest", limit: 2, page: 2 }).expect(200);
     expect(titles(result)).toEqual(["Product Designer", "Machine Learning Engineer"]);
@@ -249,7 +243,6 @@ describe("GET /api/jobs - sorting and pagination", () => {
     await request(app).get("/api/jobs").query({ sort: "alphabetical" }).expect(400);
   });
 
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
   it("uses page 1 and a limit of 10 by default", async () => {
     const res = await request(app).get("/api/jobs");
 
@@ -362,8 +355,6 @@ describe("GET /api/jobs - filtering by location and category", () => {
     expect(res.body.message).toBe("location must not exceed 100 characters.");
   });
 });
-<<<<<<< HEAD
-=======
 
 // US-05: minimum salary filter
 describe("GET /api/jobs - filtering by minimum salary", () => {
@@ -394,4 +385,3 @@ describe("GET /api/jobs - filtering by minimum salary", () => {
     }
   });
 });
->>>>>>> 84a771d01b2fa083b60c610502f37bc0f43ee6d7
